@@ -2,43 +2,86 @@ import Link from "next/link";
 import { clsx } from "clsx";
 import { db } from "@/lib/data";
 import { ago } from "@/lib/season";
-import { Label } from "@/components/ui/bits";
+import { groupOf, type InboxGroup } from "@/lib/notify/rules";
+import type { Notification } from "@/lib/types";
+import { Avatar, Label } from "@/components/ui/bits";
 import { FundiMini } from "@/components/ui/fundi-mark";
+import { IconCheck } from "@/components/ui/icons";
 import { markInboxRead } from "@/app/actions";
 
 export const metadata = { title: "inbox" };
 
-const DOT: Record<string, string> = { task_late: "bg-red", fundi: "bg-mint", seal: "bg-cobalt", wave_open: "bg-cobalt" };
+// Figma 08.01 · people first, fundi second, season news last.
+// Nothing is urgent unless a person is waiting on you: only that gets the red dot.
+const GROUPS: { id: InboxGroup; label: string }[] = [
+  { id: "needs_you", label: "needs you" },
+  { id: "fundi", label: "fundi" },
+  { id: "season", label: "season" },
+];
+
+function Lead({ n }: { n: Notification }) {
+  if (n.actor) return <Avatar src={n.actor.avatarUrl} name={n.actor.name} size={36} />;
+  const box = "grid size-9 shrink-0 place-items-center";
+  if (n.kind === "fundi") return <span className={box}><FundiMini size={18} color="#12935b" /></span>;
+  if (n.kind === "seal" || n.kind === "badge") return <span className={clsx(box, "text-cobalt")}><IconCheck size={16} /></span>;
+  if (n.kind === "demo_day" || n.kind === "wave_open")
+    return (
+      <span className={clsx(box, "text-cobalt")}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><rect x="3.5" y="5" width="17" height="15" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
+      </span>
+    );
+  return <span className={box}><span className={clsx("size-2 rounded-full", n.kind === "task_late" ? "bg-red" : "bg-ink")} /></span>;
+}
 
 export default async function Inbox() {
-  const items = await db.notifications();
+  const [items, viewer] = await Promise.all([db.notifications(), db.viewer()]);
+  const waiting = items.filter((n) => !n.read && groupOf(n) === "needs_you").length;
   const unread = items.filter((n) => !n.read).length;
   return (
     <div className="px-5 pt-6 lg:px-10 lg:pt-10">
       <div className="flex items-end justify-between">
         <div>
-          <Label tone="cobalt">{unread ? `${unread} new` : "all caught up"}</Label>
+          <Label tone="cobalt">{waiting ? `${waiting} need you` : unread ? `${unread} new` : "all caught up"}</Label>
           <h1 className="t-title mt-1">inbox</h1>
         </div>
-        {unread > 0 && <form action={markInboxRead}><button className="t-label text-cobalt">mark all read</button></form>}
+        <div className="flex items-center gap-3">
+          {unread > 0 && <form action={markInboxRead}><button className="t-label text-cobalt">mark all read</button></form>}
+          <Link href="/inbox/settings" aria-label="notification settings" className="grid size-9 place-items-center rounded-full text-grey hover:text-ink">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden><circle cx="12" cy="12" r="3" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" /></svg>
+          </Link>
+          <Link href="/profile" aria-label="profile" className="lg:hidden"><Avatar src={viewer!.avatarUrl} name={viewer!.name} size={36} /></Link>
+        </div>
       </div>
-      <ul className="mt-4">
-        {items.map((n) => (
-          <li key={n.id}>
-            <Link href={n.href ?? "#"} className="flex gap-3 border-b border-line py-4">
-              <span className="mt-1.5 grid size-4 shrink-0 place-items-center">
-                {n.kind === "fundi" ? <FundiMini size={14} color="#12935b" /> : <span className={clsx("size-2 rounded-full", n.read ? "bg-line" : DOT[n.kind] ?? "bg-ink")} />}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className={clsx("text-[14px]", !n.read && "font-medium")}>{n.title}</p>
-                {n.body && <p className="t-small text-grey">{n.body}</p>}
-              </div>
-              <span className="t-label shrink-0 text-grey">{ago(n.createdAt)}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      {!items.length && <p className="t-small py-16 text-center text-grey">nothing yet. joins, late tasks and fundi land here.</p>}
+
+      {GROUPS.map((g) => {
+        const rows = items.filter((n) => groupOf(n) === g.id);
+        if (!rows.length) return null;
+        return (
+          <section key={g.id} className="mt-6">
+            <Label>{g.label}</Label>
+            <ul className="mt-1">
+              {rows.map((n) => (
+                <li key={n.id}>
+                  <Link href={n.href ? `/inbox/open/${n.id}` : "#"} className="flex items-center gap-3 border-b border-line py-3.5">
+                    <Lead n={n} />
+                    <div className="min-w-0 flex-1">
+                      <p className={clsx("truncate text-[14px]", !n.read && "font-medium")}>{n.title}</p>
+                      {n.body && <p className="t-small truncate text-grey">{n.body}</p>}
+                    </div>
+                    {!n.read && g.id === "needs_you" ? (
+                      <span className="t-label flex shrink-0 items-center gap-1.5 text-cobalt"><span className="size-1.5 rounded-full bg-red" />new</span>
+                    ) : (
+                      <span className="t-label shrink-0 text-grey">{ago(n.createdAt)}</span>
+                    )}
+                    <span className="text-grey" aria-hidden>›</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+      {!items.length && <p className="t-small py-16 text-center text-grey">nothing yet. joins, mentions and fundi land here.</p>}
     </div>
   );
 }
