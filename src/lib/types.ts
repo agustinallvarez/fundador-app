@@ -43,8 +43,15 @@ export interface Idea {
   members: Member[];
   spots: Spot[];
   season: Season | null;
-  plan: { week: number; title: string }[]; // 8-week outline, grouped
+  plan: { week: number; title: string }[]; // season outline, grouped
   createdAt: string;
+  // projects module (leader tools). Optional so older callers keep working.
+  approval?: boolean; // leader picks who joins (founder+); off = instant join
+  pausedUntil?: string | null; // season clock stopped for this team until this date
+  pausedDays?: number; // days already paused this season (max 14)
+  pauseNote?: string | null;
+  closedAt?: string | null;
+  editedAt?: string | null;
 }
 
 export interface Season {
@@ -52,7 +59,8 @@ export interface Season {
   name: string;
   startsOn: string;
   demoDay: string;
-  weeks: number;
+  weeks: number; // build + test weeks (8..12). launch runs until demo day
+  demoDayWeek?: number; // 12..16, defaults to 16
 }
 
 export interface Task {
