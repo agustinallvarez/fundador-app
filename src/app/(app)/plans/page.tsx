@@ -5,6 +5,9 @@ import { addDays, checkoutTerms, monthlyFor, REMIND_DAYS_BEFORE, shortDate, mone
 import { AvatarStack, Label } from "@/components/ui/bits";
 import { TopBar } from "@/components/app/top-bar";
 import { PlanPicker, type PlanOption } from "./plan-picker";
+import { WebBilling } from "./web-billing";
+import { isNativeApp, nativeCanLinkToWebCheckout } from "@/lib/native";
+import { SITE_URL } from "@/lib/env";
 
 export const metadata = { title: "plans" };
 
@@ -17,7 +20,7 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
   const reason = String(sp.for ?? "discover");
   const slug = typeof sp.idea === "string" ? sp.idea : null;
   const skill = typeof sp.skill === "string" ? sp.skill : "";
-  const [viewer, b, idea] = await Promise.all([db.viewer(), db.billing(), slug ? db.getIdea(slug) : null]);
+  const [viewer, b, idea, native] = await Promise.all([db.viewer(), db.billing(), slug ? db.getIdea(slug) : null, isNativeApp()]);
 
   const subscribed = !!b.subscribedTier && b.status !== "canceled";
   const isFounding = !!b.founding;
@@ -77,12 +80,17 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
         <p className="t-small mt-2 text-grey">{head.body}</p>
         {idea && <div className="mt-3"><AvatarStack people={idea.members.map((m) => m.user)} size={30} openSpots={1} /></div>}
 
-        <PlanPicker plans={plans} preselect={preselect} next={next} />
+        {native ? (
+          // store apps never show prices or checkout: billing happens on the web (see src/lib/native.ts)
+          <WebBilling canLink={nativeCanLinkToWebCheckout} webUrl={`${SITE_URL}/plans?for=${reason}`} />
+        ) : (
+          <PlanPicker plans={plans} preselect={preselect} next={next} />
+        )}
 
         <Link href={skipHref} className="mt-4 block text-center text-[14px] text-cobalt">
           {reason === "onboarding" ? "look around first" : reason === "change" ? "keep my plan" : "not now"}
         </Link>
-        {b.testMode && <p className="t-label mt-6 text-center text-grey/70">test mode · no real charges</p>}
+        {b.testMode && !native && <p className="t-label mt-6 text-center text-grey/70">test mode · no real charges</p>}
       </div>
     </div>
   );

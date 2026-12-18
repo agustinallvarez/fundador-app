@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { db } from "@/lib/data";
 import { daysLeft, shortDate, weekday } from "@/lib/billing";
+import { isNativeApp } from "@/lib/native";
 
 // One quiet line above the app when billing needs the member (13.04, 13.05, 13.08).
 // Only the member sees it; never shown to their team.
 export async function BillingStrip() {
+  if (await isNativeApp()) return null;
   const b = await db.billing();
   let msg: { text: string; href: string; red?: boolean } | null = null;
   if (b.status === "past_due") {

@@ -6,6 +6,7 @@ import { SKILLS, type Skill } from "@/lib/types";
 import { Avatar, Chip, Label } from "@/components/ui/bits";
 import { IdeaCard } from "@/components/ui/idea-card";
 import { ButtonLink } from "@/components/ui/button";
+import { isNativeApp } from "@/lib/native";
 
 export const metadata = { title: "discover" };
 
@@ -16,6 +17,7 @@ export default async function Discover({ searchParams }: PageProps<"/discover">)
   const city = typeof sp.city === "string" ? sp.city : undefined;
   const ideas = await db.listIdeas({ skill, city });
   const locked = !hasPlan(viewer.plan);
+  const native = await isNativeApp(); // no prices inside the store apps
   const visible = locked ? ideas.slice(0, VISIBLE_IDEAS_WITHOUT_PLAN) : ideas;
   const hidden = locked ? ideas.slice(VISIBLE_IDEAS_WITHOUT_PLAN) : [];
   const q = (patch: Record<string, string | undefined>) => {
@@ -67,8 +69,8 @@ export default async function Discover({ searchParams }: PageProps<"/discover">)
           </div>
           <div className={clsx("absolute inset-x-0 top-6 mx-auto max-w-[400px] rounded-card border border-line bg-white p-4 shadow-[0_20px_50px_-20px_rgba(11,11,13,.25)]")}>
             <p className="flex items-center gap-2 text-[15px] font-medium"><span className="size-2 rounded-full bg-cobalt" />{hidden.length} more ideas need {skill}</p>
-            <p className="t-small mt-1 text-grey">see every idea and join one with builder. 7 days free.</p>
-            <ButtonLink href="/plans?for=discover" className="mt-3 h-11">unlock with builder · $9</ButtonLink>
+            <p className="t-small mt-1 text-grey">{native ? "see every idea and join one with a membership." : "see every idea and join one with builder. 7 days free."}</p>
+            <ButtonLink href="/plans?for=discover" className="mt-3 h-11">{native ? "see all ideas" : "unlock with builder · $9"}</ButtonLink>
           </div>
         </div>
       )}
