@@ -12,7 +12,7 @@ export default async function Checkin({ params }: PageProps<"/projects/[slug]/ch
   const { idea, viewer, week, tasks } = await loadProject(slug);
   const mine = tasks.filter((t) => t.week === week && t.owner?.id === viewer.id);
   return (
-    <div>
+    <div className="lg:max-w-[720px] lg:pt-6">
       <TopBar back={`/projects/${slug}`} title="friday check-in" close />
       <form action={sendCheckin} className="px-5 pb-10 lg:px-10">
         <input type="hidden" name="ideaId" value={idea.id} />

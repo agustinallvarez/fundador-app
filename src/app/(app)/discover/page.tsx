@@ -6,6 +6,7 @@ import { SKILLS, type Skill } from "@/lib/types";
 import { Avatar, Chip, Label } from "@/components/ui/bits";
 import { IdeaCard } from "@/components/ui/idea-card";
 import { ButtonLink } from "@/components/ui/button";
+import { IdeaCta, IdeaPanel } from "@/components/app/idea-panel";
 import { isNativeApp } from "@/lib/native";
 
 export const metadata = { title: "discover" };
@@ -20,6 +21,8 @@ export default async function Discover({ searchParams }: PageProps<"/discover">)
   const native = await isNativeApp(); // no prices inside the store apps
   const visible = locked ? ideas.slice(0, VISIBLE_IDEAS_WITHOUT_PLAN) : ideas;
   const hidden = locked ? ideas.slice(VISIBLE_IDEAS_WITHOUT_PLAN) : [];
+  // desktop: the selected idea opens in the right panel (?idea=slug), first one by default
+  const selected = visible.find((i) => i.slug === sp.idea) ?? visible[0] ?? null;
   const q = (patch: Record<string, string | undefined>) => {
     const p = new URLSearchParams({ ...(skill && { skill }), ...(city && { city }), ...patch } as Record<string, string>);
     Object.entries(patch).forEach(([k, v]) => !v && p.delete(k));
@@ -27,7 +30,8 @@ export default async function Discover({ searchParams }: PageProps<"/discover">)
   };
 
   return (
-    <div className="px-5 pt-6 lg:px-10 lg:pt-10">
+    <div className="px-5 pt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(360px,488px)] lg:gap-8 lg:px-10 lg:pt-10">
+    <div className="min-w-0">
       <div className="flex items-start justify-between">
         <div>
           <Label tone="cobalt">discover · {ideas[0]?.season?.name ?? "season i"}</Label>
@@ -52,10 +56,13 @@ export default async function Discover({ searchParams }: PageProps<"/discover">)
         </p>
       )}
 
-      <div className="mt-4 grid gap-3 lg:grid-cols-2">
-        {visible.map((idea, i) => <IdeaCard key={idea.id} idea={idea} highlight={i === 0} cta={i === 0 ? "join" : "view"} />)}
+      <div className="mt-4 grid gap-3 lg:mt-5 lg:gap-4">
+        {visible.map((idea) => {
+          const on = idea.slug === selected?.slug;
+          return <IdeaCard key={idea.id} idea={idea} highlight={on} cta={on ? "join" : "view"} desktopHref={q({ idea: idea.slug })} />;
+        })}
         {visible.length === 0 && (
-          <div className="rounded-card border border-dashed border-line p-8 text-center lg:col-span-2">
+          <div className="rounded-card border border-dashed border-line p-8 text-center">
             <p className="t-h2">no open {skill} spots here yet.</p>
             <p className="t-small mt-1 text-grey">try another city, or post your own idea.</p>
           </div>
@@ -64,7 +71,7 @@ export default async function Discover({ searchParams }: PageProps<"/discover">)
 
       {hidden.length > 0 && (
         <div className="relative mt-3">
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="grid gap-3 lg:gap-4">
             {hidden.slice(0, 2).map((idea) => <IdeaCard key={idea.id} idea={idea} blurred />)}
           </div>
           <div className={clsx("absolute inset-x-0 top-6 mx-auto max-w-[400px] rounded-card border border-line bg-white p-4 shadow-[0_20px_50px_-20px_rgba(11,11,13,.25)]")}>
@@ -73,6 +80,18 @@ export default async function Discover({ searchParams }: PageProps<"/discover">)
             <ButtonLink href="/plans?for=discover" className="mt-3 h-11">{native ? "see all ideas" : "unlock with builder · $9"}</ButtonLink>
           </div>
         </div>
+      )}
+    </div>
+
+      {selected && (
+        <aside className="hidden lg:block">
+          <div className="sticky top-10 flex max-h-[calc(100dvh-80px)] flex-col rounded-card border border-line bg-white">
+            <div className="min-h-0 flex-1 overflow-y-auto p-7">
+              <IdeaPanel idea={selected} viewer={viewer} size="panel" />
+            </div>
+            <div className="p-7 pt-0"><IdeaCta idea={selected} viewer={viewer} /></div>
+          </div>
+        </aside>
       )}
     </div>
   );

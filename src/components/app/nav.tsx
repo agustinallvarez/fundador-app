@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
-import { IconDiscover, IconFundi, IconInbox, IconProjects } from "@/components/ui/icons";
+import type { ReactNode } from "react";
+import { IconDiscover, IconFundi, IconInbox, IconPlus, IconProjects } from "@/components/ui/icons";
 import { Avatar } from "@/components/ui/bits";
 
 const TABS = [
@@ -41,37 +42,71 @@ export function TabBar({ unread }: { unread: number }) {
   );
 }
 
-/** Desktop sidebar (Figma 11 · desktop). */
-export function Sidebar({ unread, viewer }: { unread: number; viewer: { name: string; avatarUrl: string | null; plan: string } }) {
+export type SeasonMini = { name: string; week: number; weeks: number; demoInDays: number } | null;
+
+/** Desktop shell: turns the whole page black on fundi, like Figma 11.03. */
+export function AppShell({ children }: { children: ReactNode }) {
+  const dark = useActive()("/fundi");
+  return <div className={clsx("min-h-dvh lg:pl-[240px]", dark && "lg:bg-night")}>{children}</div>;
+}
+
+/** Desktop sidebar (Figma 11 + 19): wordmark, 4 tabs, season mini, post, me. 240 wide. */
+export function Sidebar({ unread, viewer, season }: { unread: number; viewer: { name: string; avatarUrl: string | null; plan: string }; season: SeasonMini }) {
   const active = useActive();
+  const dark = active("/fundi");
   return (
-    <aside className="fixed inset-y-0 left-0 hidden w-[232px] flex-col border-r border-line bg-white px-4 py-6 lg:flex">
-      <Link href="/discover" className="mb-8 flex items-center gap-2 px-2">
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden><ellipse cx="12" cy="12.5" rx="10" ry="3.8" fill="none" stroke="#2433ff" strokeWidth="1.8" strokeDasharray="0.1 2.4" strokeLinecap="round" /><line x1="12" y1="1.5" x2="12" y2="22.5" stroke="#2433ff" strokeWidth="1.8" strokeDasharray="0.1 2.4" strokeLinecap="round" /></svg>
-        <span className="text-[15px] font-medium tracking-tight">fundador</span>
-      </Link>
-      <ul className="space-y-0.5">
+    <aside className={clsx("fixed inset-y-0 left-0 z-40 hidden w-[240px] flex-col border-r px-4 pb-5 pt-7 lg:flex", dark ? "border-white/10 bg-night text-white" : "border-line bg-white")}>
+      <Link href="/discover" className="t-label px-3 text-[12px] font-medium uppercase tracking-[0.18em]" style={{ textTransform: "uppercase" }}>fundador</Link>
+      <ul className="mt-9 space-y-1.5">
         {TABS.map(({ href, label, Icon }) => {
           const on = active(href);
+          const fundi = href === "/fundi";
           return (
             <li key={href}>
-              <Link href={href} className={clsx("flex h-10 items-center gap-3 rounded-[10px] px-2.5 text-[14px]", on ? "bg-fog text-ink" : "text-grey hover:text-ink")}>
-                <Icon size={18} className={on ? (href === "/fundi" ? "text-[#12935b]" : "text-cobalt") : ""} />
+              <Link
+                href={href}
+                aria-current={on ? "page" : undefined}
+                className={clsx(
+                  "flex h-[38px] items-center gap-2.5 rounded-[10px] px-3 text-[14px] transition-colors",
+                  on ? (fundi ? "bg-night2 text-mint" : "bg-cobalt-tint text-cobalt") : dark ? "text-white/55 hover:text-white" : "text-grey hover:bg-fog hover:text-ink",
+                )}
+              >
+                <Icon size={20} />
                 {label}
-                {href === "/inbox" && unread > 0 && <span className="t-label ml-auto rounded-pill bg-red px-1.5 text-white">{unread}</span>}
+                {href === "/inbox" && unread > 0 && <span className="t-label ml-auto grid h-5 min-w-5 place-items-center rounded-pill bg-red px-1.5 text-white">{unread}</span>}
               </Link>
             </li>
           );
         })}
       </ul>
-      <Link href="/post" className="mt-6 flex h-10 items-center justify-center gap-2 rounded-pill bg-cobalt text-[14px] font-medium text-white">+ post your idea</Link>
-      <Link href="/profile" className="mt-auto flex items-center gap-2.5 rounded-[10px] p-2 hover:bg-fog">
-        <Avatar src={viewer.avatarUrl} name={viewer.name} size={30} />
-        <div className="min-w-0">
-          <p className="truncate text-[13px] font-medium">{viewer.name}</p>
-          <p className="t-label text-grey">{viewer.plan === "none" ? "no plan" : viewer.plan}</p>
-        </div>
+
+      {season && (
+        <Link href="/projects" className={clsx("mt-11 block rounded-card p-3.5", dark ? "bg-night2" : "bg-fog")}>
+          <p className={clsx("t-label", dark ? "text-white/45" : "text-grey")}>{season.name}</p>
+          <p className="mt-1 text-[17px] font-medium tracking-tight">week {String(season.week).padStart(2, "0")} / {season.weeks}</p>
+          <div className="mt-3 flex gap-1">
+            {Array.from({ length: season.weeks }).map((_, i) => (
+              <span key={i} className={clsx("h-1 flex-1 rounded-full", i < season.week ? (dark ? "bg-mint" : "bg-cobalt") : dark ? "bg-white/12" : "bg-line")} />
+            ))}
+          </div>
+          <p className={clsx("t-label mt-3", dark ? "text-white/45" : "text-grey")}>demo day in {season.demoInDays} days</p>
+        </Link>
+      )}
+
+      <Link href="/post" className={clsx("mt-4 flex h-[38px] items-center gap-2.5 rounded-[10px] px-3 text-[14px]", dark ? "text-white/55 hover:text-white" : "text-grey hover:bg-fog hover:text-ink")}>
+        <IconPlus size={20} /> post your idea
       </Link>
+
+      <div className="mt-auto space-y-1">
+        <Link href="/settings" className={clsx("flex h-[34px] items-center rounded-[10px] px-3 text-[13px]", active("/settings") ? "bg-cobalt-tint text-cobalt" : dark ? "text-white/45 hover:text-white" : "text-grey hover:text-ink")}>settings</Link>
+        <Link href="/profile" className={clsx("flex items-center gap-2.5 rounded-[10px] p-2", dark ? "hover:bg-night2" : "hover:bg-fog", active("/profile") && (dark ? "bg-night2" : "bg-fog"))}>
+          <Avatar src={viewer.avatarUrl} name={viewer.name} size={32} />
+          <div className="min-w-0">
+            <p className="truncate text-[13px] font-medium">{viewer.name}</p>
+            <p className={clsx("t-label", dark ? "text-white/45" : "text-grey")}>{viewer.plan === "none" ? "no plan" : viewer.plan}</p>
+          </div>
+        </Link>
+      </div>
     </aside>
   );
 }
