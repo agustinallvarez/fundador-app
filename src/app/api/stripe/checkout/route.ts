@@ -1,32 +1,21 @@
 import { NextResponse, type NextRequest } from "next/server";
-import Stripe from "stripe";
-import { createClient } from "@/lib/supabase/server";
-import { TRIAL_DAYS } from "@/lib/plans";
+import { billing, isPaidTier } from "@/lib/billing";
+import { stripeConfigured } from "@/lib/billing/stripe";
+import { isDemo } from "@/lib/env";
 
-// Creates a Stripe Checkout session with a 7-day trial. Prices come from env:
-// STRIPE_PRICE_BUILDER / STRIPE_PRICE_FOUNDER / STRIPE_PRICE_STUDIO (+ STRIPE_COUPON_FOUNDING).
-// Payments module: customer portal, founding-100 coupon logic, proration.
+// GET /api/stripe/checkout?tier=builder&next=/discover
+// Link-friendly entry (emails, the web). The app itself uses the startPlan server action.
 export async function GET(req: NextRequest) {
   const url = new URL(req.url);
-  const tier = url.searchParams.get("tier") as "builder" | "founder" | "studio" | null;
+  const tier = url.searchParams.get("tier");
   const nextParam = url.searchParams.get("next") ?? "/discover";
   const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/discover";
-  const price = tier && process.env[`STRIPE_PRICE_${tier.toUpperCase()}`];
-  if (!process.env.STRIPE_SECRET_KEY || !price) return NextResponse.json({ error: "stripe not configured" }, { status: 501 });
-
-  const sb = await createClient();
-  const { data } = await sb.auth.getUser();
-  if (!data.user) return NextResponse.redirect(new URL("/signin", url.origin));
-
-  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-  const session = await stripe.checkout.sessions.create({
-    mode: "subscription",
-    line_items: [{ price, quantity: 1 }],
-    subscription_data: { trial_period_days: TRIAL_DAYS, metadata: { user_id: data.user.id, tier: tier! } },
-    customer_email: data.user.email,
-    client_reference_id: data.user.id,
-    success_url: `${url.origin}${next}`,
-    cancel_url: `${url.origin}/plans`,
-  });
-  return NextResponse.redirect(session.url!, 303);
+  if (!isPaidTier(tier)) return NextResponse.redirect(new URL("/plans", url.origin));
+  if (!isDemo && !stripeConfigured()) return NextResponse.json({ error: "stripe not configured" }, { status: 501 });
+  try {
+    const to = await billing.start(tier, next, url.origin);
+    return NextResponse.redirect(new URL(to, url.origin), 303);
+  } catch {
+    return NextResponse.redirect(new URL("/signin", url.origin));
+  }
 }

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/data";
 import { isDemo } from "@/lib/env";
 import { HOURS, SKILLS, type PlanTier } from "@/lib/types";
+import { startPlan } from "./(app)/billing/actions";
 
 const skill = z.enum(SKILLS);
 
@@ -67,18 +68,9 @@ export async function markInboxRead() {
   revalidatePath("/", "layout");
 }
 
-/**
- * Start a 7-day trial. Demo: flips a cookie. Live: creates a Stripe Checkout
- * session (owned by the payments module, see /src/app/api/stripe).
- */
+/** Start a plan from any paywall. Owned by the payments module (src/lib/billing). */
 export async function startTrial(tier: Exclude<PlanTier, "none">, next: string) {
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/discover";
-  if (isDemo) {
-    await db.setPlan!(tier);
-    revalidatePath("/", "layout");
-    redirect(safeNext);
-  }
-  redirect(`/api/stripe/checkout?tier=${tier}&next=${encodeURIComponent(safeNext)}`);
+  await startPlan(tier, next);
 }
 
 export async function signOut() {

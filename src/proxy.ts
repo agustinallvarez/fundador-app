@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isDemo, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/env";
 
-const PUBLIC = ["/welcome", "/signin", "/auth", "/api/waitlist", "/api/stripe/webhook", "/join"];
+const PUBLIC = ["/welcome", "/signin", "/auth", "/api/waitlist", "/api/stripe/webhook", "/api/billing/grace", "/join"];
 
 // Refreshes the Supabase session cookie and does an optimistic auth redirect.
 // Real authorization happens in the data layer + RLS.

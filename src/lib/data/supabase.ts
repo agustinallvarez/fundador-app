@@ -2,6 +2,7 @@ import "server-only";
 import { createClient } from "../supabase/server";
 import type { Idea, Profile, Season, Task } from "../types";
 import type { DataSource } from "./source";
+import { liveBilling } from "../billing/live";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const person = (p: Row | null) => (p ? { id: p.id, name: p.name, avatarUrl: p.avatar_url } : null);
@@ -165,4 +166,5 @@ export const supabaseSource: DataSource = {
       foundingSpotsLeft: Math.max(0, 100 - (founding ?? 0)), nextWave: "", stats: { people: 0, ideas: 0, seasonStart: "" },
     };
   },
+  billing: (opts) => liveBilling.read(opts),
 };
