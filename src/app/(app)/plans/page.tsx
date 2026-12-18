@@ -4,6 +4,9 @@ import { FOUNDING_PRICE, PLANS, TRIAL_DAYS, type PaidTier } from "@/lib/plans";
 import { AvatarStack, Label } from "@/components/ui/bits";
 import { TopBar } from "@/components/app/top-bar";
 import { PlanPicker } from "./plan-picker";
+import { WebBilling } from "./web-billing";
+import { isNativeApp, nativeCanLinkToWebCheckout } from "@/lib/native";
+import { SITE_URL } from "@/lib/env";
 
 export const metadata = { title: "plans" };
 
@@ -14,6 +17,7 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
   const slug = typeof sp.idea === "string" ? sp.idea : null;
   const skill = typeof sp.skill === "string" ? sp.skill : "";
   const [viewer, idea] = await Promise.all([db.viewer(), slug ? db.getIdea(slug) : null]);
+  const native = await isNativeApp();
   const preselect: PaidTier = reason === "post" ? "founder" : "builder";
   const next = idea ? `/discover/${idea.slug}/join?skill=${skill}` : reason === "post" ? "/post" : reason === "onboarding" ? "/discover" : "/discover";
 
@@ -32,6 +36,9 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
         <p className="t-small mt-2 text-grey">{head.body}</p>
         {idea && <div className="mt-3"><AvatarStack people={idea.members.map((m) => m.user)} size={30} openSpots={1} /></div>}
 
+        {native ? (
+          <WebBilling canLink={nativeCanLinkToWebCheckout} webUrl={`${SITE_URL}/plans?for=${reason}`} />
+        ) : (<>
         <PlanPicker
           plans={(["builder", "founder", "studio"] as const).map((t) => ({ tier: t, price: PLANS[t].price, blurb: PLANS[t].blurb, features: [...PLANS[t].features] }))}
           preselect={preselect}
@@ -43,6 +50,7 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
           <p className="t-label mt-3 text-center text-cobalt">founding 100: ${FOUNDING_PRICE}/mo for life</p>
         )}
         <p className="t-label mt-3 text-center text-grey">no charge until day 7 · cancel anytime</p>
+        </>)}
         <Link href={reason === "onboarding" ? "/discover" : idea ? `/discover/${idea.slug}` : "/discover"} className="mt-4 block text-center text-[14px] text-cobalt">
           {reason === "onboarding" ? "look around first" : "not now"}
         </Link>

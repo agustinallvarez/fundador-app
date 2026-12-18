@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/data";
 import { daysUntil, seasonWeek } from "@/lib/season";
 import { AppShell, Sidebar, TabBar, type SeasonMini } from "@/components/app/nav";
+import { NativeBridge } from "@/components/app/native-bridge";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const viewer = await db.viewer();
@@ -19,6 +20,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       {/* mobile: one 480 column. desktop (Figma 11): full canvas next to the 240 sidebar, 40 gutters, max 1200. */}
       <main className="mx-auto max-w-[480px] pb-[84px] lg:mx-0 lg:max-w-[1200px] lg:pb-10">{children}</main>
       <TabBar unread={unread} />
+      <NativeBridge />
     </AppShell>
   );
 }
