@@ -14,7 +14,7 @@ export default async function Chat({ params }: PageProps<"/projects/[slug]/chat"
   const { idea, viewer } = await loadProject(slug);
   const messages = await db.messages(idea.id);
   return (
-    <div className="flex min-h-[calc(100dvh-60px)] flex-col lg:min-h-dvh">
+    <div className="flex min-h-[calc(100dvh-60px)] flex-col lg:min-h-dvh lg:max-w-[880px]">
       <TopBar back={`/projects/${slug}`} title={`${idea.title} · team`} />
       <div className="flex justify-center pb-2"><AvatarStack people={idea.members.map((m) => m.user)} size={22} /></div>
       <div className="flex-1 space-y-3 px-4 pb-4">
