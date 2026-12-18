@@ -4,9 +4,12 @@ import * as seed from "../demo/seed";
 import { activeProjectCap, canJoin, canPost, TRIAL_DAYS } from "../plans";
 import type { Idea, PlanTier, Profile } from "../types";
 import type { DataSource } from "./source";
+import { demoInbox } from "./demo-inbox";
 
 // In-memory store per server process: good enough for previews and design QA.
-const store = {
+// Kept on globalThis so route handlers and pages (separate module graphs in dev) share it.
+const g = globalThis as unknown as { __fundadorDemoStore?: typeof initial };
+const initial = {
   viewer: structuredClone(seed.viewer) as Profile,
   ideas: structuredClone(seed.ideas) as Idea[],
   tasks: structuredClone(seed.tasks),
@@ -14,6 +17,7 @@ const store = {
   fundi: structuredClone(seed.fundiEvents),
   notifications: structuredClone(seed.notifications),
 };
+export const store = (g.__fundadorDemoStore ??= initial);
 const PLAN_COOKIE = "fundador_demo_plan";
 
 async function currentPlan(): Promise<PlanTier> {
@@ -26,7 +30,7 @@ const isMember = (i: Idea) => i.members.some((m) => m.user.id === store.viewer.i
 export const demo: DataSource = {
   async viewer() {
     const plan = await currentPlan();
-    return { ...store.viewer, plan, trialEndsAt: plan === "none" ? null : new Date(Date.now() + TRIAL_DAYS * 864e5).toISOString() };
+    return { ...store.viewer, isAdult: true, plan, trialEndsAt: plan === "none" ? null : new Date(Date.now() + TRIAL_DAYS * 864e5).toISOString() };
   },
   async saveOnboarding(input) {
     Object.assign(store.viewer, { skills: input.skills, hours: input.hours, city: input.city, onboarded: true });
@@ -115,6 +119,7 @@ export const demo: DataSource = {
       foundingSpotsLeft: 63, nextWave: "jan 5", stats: { people: 142, ideas: 31, seasonStart: "jan 12" },
     };
   },
+  ...demoInbox(store),
   async setPlan(tier) {
     (await cookies()).set(PLAN_COOKIE, tier, { path: "/", maxAge: 60 * 60 * 24 * 30 });
   },

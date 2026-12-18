@@ -65,6 +65,16 @@ src/app/api/stripe/{checkout,webhook}
 - Calendar: teams build for 8 to 12 weeks (`seasons.weeks`), first demo day between week 12 and 16.
 - Visual system: Figma page "02 · App · final". cobalt = action and the open spot, mint = fundi and done, red = only when someone is waiting, black = fundi. Content in English, lowercase.
 
+## Inbox, notifications, seals (module 4)
+
+- **Inbox** (`/inbox`, Figma 08.01): grouped needs you · fundi · season. Only a person waiting on you gets the red dot. Rows open through `/inbox/open/[id]` (marks read). `/inbox/joined/[slug]/[user]` is the "someone joined" moment (08.02). Settings at `/inbox/settings` (17.04).
+- **Fan-out lives in Postgres** (`supabase/migrations/0006_*`): triggers on memberships, ideas, messages (@handle mentions), fundi_events, seals and badges write `notifications`. Other modules award seals with `select award_seal(user, 'landing', idea)`.
+- **Delivery**: add a Supabase Database Webhook on `notifications` INSERT → `POST /api/notify/deliver` with header `x-webhook-secret: $NOTIFY_WEBHOOK_SECRET`. It sends web push (VAPID, `public/sw.js`) and native push to the Capacitor shell's `push_tokens` through FCM HTTP v1 (`FCM_*` env) per the rules in `src/lib/notify/rules.ts` (per-type switches, quiet hours, seals never pushed) and emails wave invites right away. `/api/cron/digest` (vercel.json, daily 08:00 UTC, `Authorization: Bearer $CRON_SECRET`) sends the daily/weekly digest through Resend.
+- **Push permission** is asked only after the first-team seal (17.01 → `/inbox/allow`), never on first launch.
+- **Realtime**: `LiveChat` appends `messages` INSERTs live; `<LiveRefresh table filter />` re-renders a screen on any row change (used for the unread badge). Demo mode polls.
+- **Celebrations** (`src/components/inbox/celebration.tsx`): one per open, from unseen `seals` / `badges` / `nudges` (max 1 nudge a day). The seal builds from cobalt + mint dots in 1.6 s, Φ last. Demo QA: `/api/demo/celebrate?type=seal|badge|nudge`.
+- **Sign-in** (Figma 12): `/signin?mode=login` (welcome back), 6-digit email code at `/signin/code` (put `{{ .Token }}` in the Supabase magic-link email template), `/signin/trouble` (recovery requests → `recovery_requests` + `SUPPORT_EMAIL`), `/signin/age` asks the date of birth once and keeps only 18+ yes/no, `/signin/under-18` points to the academy. Returning after 3+ days lands on `/back` (12.06).
+
 ## Modules (parallel work)
 
 Each module owns its folder and extends `DataSource` rather than calling Supabase from pages.

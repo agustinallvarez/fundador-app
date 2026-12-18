@@ -30,21 +30,18 @@ export default async function Profile() {
           <div><p className="text-[22px] font-medium">{viewer.foundingNumber ? `#${String(viewer.foundingNumber).padStart(3, "0")}` : "—"}</p><p className="t-label text-grey">founding</p></div>
         </div>
 
-        <Label className="mt-8">seals · earned, never bought</Label>
-        <div className="mt-3 grid grid-cols-3 gap-3 lg:grid-cols-6">
-          {earned.map((s) => (
-            <div key={s.code} className="text-center">
+        <div className="mt-8 flex items-baseline justify-between">
+          <Label>latest seals · earned, never bought</Label>
+          <Link href="/profile/seals" className="t-label text-cobalt">all {earned.length + locked.length} →</Link>
+        </div>
+        <div className="mt-3 grid grid-cols-4 gap-3 lg:grid-cols-6">
+          {earned.slice(0, 4).map((s) => (
+            <Link key={s.code} href={`/profile/seals/${s.code}`} className="text-center">
               <Image src={s.image} alt={s.label} width={96} height={96} className="mx-auto aspect-square w-full rounded-[14px] object-cover" />
-              <p className="t-label mt-1.5">{s.label}</p>
-              {s.ideaTitle && <p className="t-label text-grey">{s.ideaTitle}</p>}
-            </div>
+              <p className="t-label mt-1.5 truncate">{s.label}</p>
+            </Link>
           ))}
-          {locked.map((s) => (
-            <div key={s.code} className="text-center opacity-35 grayscale">
-              <Image src={s.image} alt="" width={96} height={96} className="mx-auto aspect-square w-full rounded-[14px] object-cover" />
-              <p className="t-label mt-1.5 text-grey">{s.label}</p>
-            </div>
-          ))}
+          {!earned.length && <p className="t-small col-span-4 text-grey">join a team to earn your first seal.</p>}
         </div>
 
         <Label className="mt-8">plan</Label>
@@ -53,6 +50,11 @@ export default async function Profile() {
             <p className="text-[15px] font-medium">{hasPlan(viewer.plan) ? `${viewer.plan} · $${PLANS[viewer.plan].price}/mo` : "no plan"}</p>
             <p className="t-label text-grey">{viewer.trialEndsAt ? `trial ends ${new Date(viewer.trialEndsAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" }).toLowerCase()}` : "pick a plan to join a team"}</p>
           </div>
+          <span className="text-cobalt">→</span>
+        </Link>
+
+        <Link href="/inbox/settings" className="mt-3 flex items-center justify-between rounded-card border border-line p-4">
+          <p className="text-[15px]">notifications</p>
           <span className="text-cobalt">→</span>
         </Link>
 
