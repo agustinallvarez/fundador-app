@@ -6,13 +6,15 @@ import type { Idea, PlanTier, Profile } from "../types";
 import type { DataSource } from "./source";
 
 // In-memory store per server process: good enough for previews and design QA.
-const store = {
+// Exported so module stores (e.g. src/lib/fundi/store/demo.ts) share the same state.
+export const store = {
   viewer: structuredClone(seed.viewer) as Profile,
   ideas: structuredClone(seed.ideas) as Idea[],
   tasks: structuredClone(seed.tasks),
   messages: structuredClone(seed.messages),
   fundi: structuredClone(seed.fundiEvents),
   notifications: structuredClone(seed.notifications),
+  checkins: [] as { ideaId: string; userId: string; week: number; feeling: "heavy" | "ok" | "good" | "great"; stuck: string; createdAt: string }[],
 };
 const PLAN_COOKIE = "fundador_demo_plan";
 
@@ -88,7 +90,10 @@ export const demo: DataSource = {
   async postMessage(ideaId, body) {
     store.messages.push({ id: `m${Date.now()}`, ideaId, user: me(), body, createdAt: new Date().toISOString() });
   },
-  async submitCheckin() {},
+  async submitCheckin(input) {
+    store.checkins = store.checkins.filter((c) => !(c.ideaId === input.ideaId && c.userId === store.viewer.id && c.week === input.week));
+    store.checkins.push({ ...input, userId: store.viewer.id, createdAt: new Date().toISOString() });
+  },
 
   async fundiFeed() {
     return store.fundi;

@@ -52,6 +52,28 @@ src/app/api/stripe/{checkout,webhook}
 - Calendar: teams build for 8 to 12 weeks (`seasons.weeks`), first demo day between week 12 and 16.
 - Visual system: Figma page "02 · App · final". cobalt = action and the open spot, mint = fundi and done, red = only when someone is waiting, black = fundi. Content in English, lowercase.
 
+## Fundi (the ai team lead)
+
+Design: Figma page 02, sections 05 (fundi) and 18 (fundi by plan), board 00b (fundi figure).
+
+```
+src/lib/fundi/engine.ts      rules without the model: 12-week roadmap, monday plan, reminders,
+                             follow-ups, slip options (more time / split / cut), friday recap
+src/lib/fundi/access.ts      fundi comes with the project: leader on founder/studio = full pm for
+                             the team; builder = basic (own tasks, check-ins, reminders, 10 asks/week);
+                             leader's plan ended = paused
+src/lib/fundi/ai.ts          Claude: ask (streaming + propose_change tool), @fundi in chat,
+                             onboarding interview, roadmap draft. Every call has a no-key fallback
+src/lib/fundi/runner.ts      the clock: daily 07:00 UTC + friday 17:00 UTC (vercel.json → /api/cron/fundi)
+src/lib/fundi/store/*        FundiStore (demo + supabase), kept apart from DataSource
+src/app/(app)/fundi/*        feed, ask, monday plan, slip, recap, interview, 12-week plan, settings
+src/components/ui/fundi-figure.tsx   the living dot figure: forming / thinking / writing / ready
+supabase/migrations/0009_fundi.sql   roadmaps, interviews, settings, ask log, event dedupe
+```
+
+Env: `ANTHROPIC_API_KEY`, `FUNDI_MODEL` (default `claude-sonnet-5-5`), `CRON_SECRET`. Requests use server-side refusal fallbacks (`fallbacks: "default"`).
+Demo: the fundi tab has "run daily check", "run friday recap" and "leader plan ended" buttons. Posting an idea (founder) opens the interview.
+
 ## Modules (parallel work)
 
 Each module owns its folder and extends `DataSource` rather than calling Supabase from pages.

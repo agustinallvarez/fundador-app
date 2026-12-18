@@ -1,0 +1,6 @@
+{
+  "crons": [
+    { "path": "/api/cron/fundi?job=daily", "schedule": "0 7 * * *" },
+    { "path": "/api/cron/fundi?job=friday", "schedule": "0 17 * * 5" }
+  ]
+}
