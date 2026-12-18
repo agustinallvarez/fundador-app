@@ -18,7 +18,7 @@ export function Chip({ children, tone = "neutral", className }: { children: Reac
     red: "bg-red-tint text-red",
     dark: "bg-ink text-white",
   }[tone];
-  return <span className={clsx("t-label inline-flex h-6 items-center gap-1 rounded-pill px-2.5", c, className)}>{children}</span>;
+  return <span className={clsx("t-label inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-pill px-2.5", c, className)}>{children}</span>;
 }
 
 export function Avatar({ src, name, size = 28, ring, className }: { src: string | null; name: string; size?: number; ring?: boolean; className?: string }) {

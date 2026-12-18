@@ -1,17 +1,24 @@
 import { redirect } from "next/navigation";
 import { db } from "@/lib/data";
-import { Sidebar, TabBar } from "@/components/app/nav";
+import { seasonWeek } from "@/lib/season";
+import { AppShell, Sidebar, TabBar, type SeasonMini } from "@/components/app/nav";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const viewer = await db.viewer();
   if (!viewer) redirect("/welcome");
   if (!viewer.onboarded) redirect("/onboarding");
-  const unread = (await db.notifications()).filter((n) => !n.read).length;
+  const [notifications, projects] = await Promise.all([db.notifications(), db.myProjects()]);
+  const unread = notifications.filter((n) => !n.read).length;
+  const s = projects.find((p) => p.season)?.season ?? null;
+  const season: SeasonMini = s
+    ? { name: s.name, week: Math.max(1, seasonWeek(s)), weeks: s.weeks, demoInDays: Math.max(0, Math.ceil((new Date(s.demoDay).getTime() - Date.now()) / 864e5)) }
+    : null;
   return (
-    <div className="min-h-dvh lg:pl-[232px]">
-      <Sidebar unread={unread} viewer={viewer} />
-      <main className="mx-auto max-w-[480px] pb-[84px] lg:max-w-[880px] lg:pb-10">{children}</main>
+    <AppShell>
+      <Sidebar unread={unread} viewer={viewer} season={season} />
+      {/* mobile: one 480 column. desktop (Figma 11): full canvas next to the 240 sidebar, 40 gutters, max 1200. */}
+      <main className="mx-auto max-w-[480px] pb-[84px] lg:mx-0 lg:max-w-[1200px] lg:pb-10">{children}</main>
       <TabBar unread={unread} />
-    </div>
+    </AppShell>
   );
 }
