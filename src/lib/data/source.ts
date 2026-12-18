@@ -1,3 +1,4 @@
+import type { ProjectsSource } from "./projects-source";
 import type { FundiEvent, Hours, Idea, Message, Notification, PlanTier, Profile, SealEarned, Skill, Task, WaitlistEntry } from "../types";
 
 export interface IdeaFilters {
@@ -27,13 +28,13 @@ export interface CheckinInput {
 }
 
 /** Everything the UI can ask of the backend. Demo and Supabase both implement it. */
-export interface DataSource {
+export interface DataSource extends ProjectsSource {
   viewer(): Promise<Profile | null>;
   saveOnboarding(input: OnboardingInput): Promise<void>;
 
   listIdeas(filters?: IdeaFilters): Promise<Idea[]>;
   getIdea(slug: string): Promise<Idea | null>;
-  joinIdea(slug: string, skill: Skill): Promise<{ ok: true } | { ok: false; reason: "plan_required" | "project_cap" | "spot_taken" }>;
+  joinIdea(slug: string, skill: Skill): Promise<{ ok: true; requested?: boolean } | { ok: false; reason: "plan_required" | "project_cap" | "spot_taken" }>;
   postIdea(input: NewIdeaInput): Promise<{ ok: true; slug: string } | { ok: false; reason: "plan_required" }>;
 
   myProjects(): Promise<Idea[]>;

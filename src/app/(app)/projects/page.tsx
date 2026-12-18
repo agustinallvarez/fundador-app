@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { db } from "@/lib/data";
 import { hasPlan, canPost } from "@/lib/plans";
-import { pad, seasonWeek } from "@/lib/season";
+import { demoDayPassed, isPaused, projectWeek, weekLabel } from "@/lib/season";
+import { splitEquity } from "@/lib/projects/rules";
 import { Avatar, AvatarStack, Chip, Label, WeekBar } from "@/components/ui/bits";
 import { ButtonLink } from "@/components/ui/button";
 import { FundiMini } from "@/components/ui/fundi-mark";
@@ -9,11 +10,13 @@ import { IconPlus } from "@/components/ui/icons";
 
 export const metadata = { title: "projects" };
 
-export default async function Projects() {
+export default async function Projects({ searchParams }: PageProps<"/projects">) {
+  const sp = await searchParams;
   const viewer = (await db.viewer())!;
   const projects = await db.myProjects();
-  const active = projects.filter((p) => p.status !== "launched");
-  const finished = projects.filter((p) => p.status === "launched");
+  const done = (p: (typeof projects)[number]) => p.status === "launched" || p.status === "archived";
+  const active = projects.filter((p) => !done(p));
+  const finished = projects.filter(done);
 
   if (!projects.length) {
     return (
@@ -44,9 +47,11 @@ export default async function Projects() {
         <Link href="/profile" className="lg:hidden"><Avatar src={viewer.avatarUrl} name={viewer.name} size={34} /></Link>
       </div>
 
+      {sp.left && <p className="anim-rise t-small mt-4 rounded-card bg-fog px-4 py-3 text-grey">you left the team. your vested part stays yours.</p>}
       <div className="mt-5 grid gap-3 lg:grid-cols-2">
         {active.map((p, i) => {
-          const week = seasonWeek(p.season);
+          const week = Math.max(1, projectWeek(p));
+          const wrapped = demoDayPassed(p.season);
           const late = tasksByIdea[i].filter((t) => t.late).length;
           const me = p.members.find((m) => m.user.id === viewer.id);
           return (
@@ -54,13 +59,13 @@ export default async function Projects() {
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-[18px] font-medium tracking-tight">{p.title}</p>
-                  <p className="t-label text-grey">{me?.role === "idea" ? "idea" : me?.skill} · {Math.round(100 / p.members.length)}%</p>
+                  <p className="t-label text-grey">{me?.role === "idea" ? "idea · leader" : me?.skill} · {splitEquity(p.members.length)}%</p>
                 </div>
-                {late ? <Chip tone="red">● {late} late task{late > 1 ? "s" : ""}</Chip> : <Chip tone="mint"><FundiMini size={10} color="#12935b" />on track</Chip>}
+                {wrapped ? <Chip tone="dark">demo day done · vote</Chip> : isPaused(p) ? <Chip tone="cobalt">paused</Chip> : late ? <Chip tone="red">● {late} late task{late > 1 ? "s" : ""}</Chip> : <Chip tone="mint"><FundiMini size={10} color="#12935b" />on track</Chip>}
               </div>
-              <div className="mt-4"><WeekBar week={week} /></div>
+              <div className="mt-4"><WeekBar week={week} weeks={p.season?.weeks ?? 12} /></div>
               <div className="mt-3 flex items-center justify-between">
-                <span className="t-label text-grey">week {pad(week)} / 08</span>
+                <span className="t-label text-grey">{weekLabel(week, p.season)}</span>
                 <AvatarStack people={p.members.map((m) => m.user)} openSpots={p.spots.filter((s) => !s.filledBy).length} />
               </div>
             </Link>
@@ -68,7 +73,7 @@ export default async function Projects() {
         })}
         <Link href={canPost(viewer.plan) ? "/post" : "/plans?for=post"} className="block rounded-card bg-fog p-4">
           <p className="flex items-center gap-2 text-[15px] font-medium"><IconPlus className="text-cobalt" /> lead your own idea</p>
-          <p className="t-small mt-1 text-grey">{canPost(viewer.plan) ? "post it, fundi drafts the 8 weeks and finds your team." : "join another team, or move to founder to post your own idea."}</p>
+          <p className="t-small mt-1 text-grey">{canPost(viewer.plan) ? "post it, fundi drafts the season and finds your team." : "join another team, or move to founder to post your own idea."}</p>
         </Link>
       </div>
 
@@ -78,7 +83,7 @@ export default async function Projects() {
           {finished.map((p) => (
             <Link key={p.id} href={`/projects/${p.slug}`} className="flex items-center gap-3 border-b border-line py-3">
               <Avatar src={p.owner.avatarUrl} name={p.owner.name} size={32} />
-              <div className="flex-1"><p className="text-[14px]">{p.title}</p><p className="t-label text-grey">{p.season?.name} · launched · demo day seal</p></div>
+              <div className="flex-1"><p className="text-[14px]">{p.title}</p><p className="t-label text-grey">{p.season?.name} · {p.status === "archived" ? "archived · case on your profile" : "launched · demo day seal"}</p></div>
             </Link>
           ))}
         </>

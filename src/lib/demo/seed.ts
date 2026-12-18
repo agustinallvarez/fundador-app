@@ -6,7 +6,8 @@ const day = 86_400_000;
 const iso = (offsetDays: number) => new Date(Date.now() + offsetDays * day).toISOString();
 const date = (offsetDays: number) => iso(offsetDays).slice(0, 10);
 
-export const season: Season = { id: 1, name: "season i", startsOn: date(-16), demoDay: date(40), weeks: 8 };
+// up to 12 weeks to build + test, launch until demo day in week 16 (day 105 after kickoff).
+export const season: Season = { id: 1, name: "season i", startsOn: date(-16), demoDay: date(-16 + 105), weeks: 12, demoDayWeek: 16 };
 
 type P = Pick<Profile, "id" | "name" | "avatarUrl">;
 export const people: Record<string, P> = {
@@ -35,7 +36,8 @@ export const viewer: Profile = {
 const outline = [
   { week: 1, title: "brand + landing" },
   { week: 3, title: "first 10 customers" },
-  { week: 7, title: "demo day" },
+  { week: 9, title: "test with real users" },
+  { week: 16, title: "demo day" },
 ];
 
 let spotN = 0;
