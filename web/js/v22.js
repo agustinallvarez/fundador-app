@@ -344,7 +344,8 @@ Stipple($('#heroCv'), { params: HERO, colors: [COB, COB, COB, COB], alphas: [0.8
   let TAKEN = 63, seen = false;
   const setTaken = n => {
     TAKEN = Math.max(0, Math.min(100, n));
-    $('#wqN').textContent = TAKEN; if ($('#wqHero')) $('#wqHero').textContent = TAKEN; if ($('#czLeft')) $('#czLeft').textContent = 100 - TAKEN;
+    $('#wqN').textContent = TAKEN; if ($('#wqHero')) $('#wqHero').textContent = TAKEN; if ($('#czLeft')) $('#czLeft').textContent = 100 - TAKEN; if ($('#czTaken')) $('#czTaken').textContent = TAKEN; if ($('#czLeft2')) $('#czLeft2').textContent = 100 - TAKEN;
+    const g = $('#g100'); if (g && g.dataset.done) { $$('i', g).forEach((c, i) => c.classList.toggle('tak', i < TAKEN)); if ($('#fmLeft')) $('#fmLeft').textContent = 100 - TAKEN; }
     if (seen) $('#wqBar').style.width = TAKEN + '%';
   };
   setTaken(TAKEN);

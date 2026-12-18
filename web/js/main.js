@@ -648,12 +648,7 @@ galaxy($('#cHorizon'), { seed: 13, period: 100, rings: (w, h) => [{ cx: w * .5, 
   left.textContent = 100;
 }
 
-{
-  const T = Date.UTC(2027, 0, 11, 9, 0, 0), pad = v => String(v).padStart(2, '0');
-  const tick = () => { let d = Math.max(0, T - Date.now()) / 1000; const D = Math.floor(d / 86400); d -= D * 86400; const H = Math.floor(d / 3600); d -= H * 3600; const Mi = Math.floor(d / 60), Se = Math.floor(d - Mi * 60);
-    $('#cdD').textContent = pad(D); $('#cdH').textContent = pad(H); $('#cdM').textContent = pad(Mi); $('#cdS').textContent = pad(Se); };
-  tick(); setInterval(tick, 1000);
-}
+/* no countdown: fundador opens when the waitlist reaches 100 (live x / 100 is set in v22.js) */
 
 /* nav goes dark while a night section is under it */
 {
