@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { db } from "@/lib/data";
-import { seasonWeek } from "@/lib/season";
+import { daysUntil, seasonWeek } from "@/lib/season";
 import { AppShell, Sidebar, TabBar, type SeasonMini } from "@/components/app/nav";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
@@ -11,7 +11,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const unread = notifications.filter((n) => !n.read).length;
   const s = projects.find((p) => p.season)?.season ?? null;
   const season: SeasonMini = s
-    ? { name: s.name, week: Math.max(1, seasonWeek(s)), weeks: s.weeks, demoInDays: Math.max(0, Math.ceil((new Date(s.demoDay).getTime() - Date.now()) / 864e5)) }
+    ? { name: s.name, week: Math.max(1, seasonWeek(s)), weeks: s.weeks, demoInDays: daysUntil(s.demoDay) }
     : null;
   return (
     <AppShell>
