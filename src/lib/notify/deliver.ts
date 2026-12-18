@@ -4,6 +4,7 @@ import { createServiceClient } from "../supabase/server";
 import { prefsFromRow } from "../data/supabase-inbox";
 import { SITE_URL } from "../env";
 import { sendEmail, layout } from "./email";
+import { fcmConfigured, sendFcm } from "./fcm";
 import { pushPayload, shouldEmailNow, shouldPush } from "./rules";
 import type { Notification } from "../types";
 
@@ -46,6 +47,17 @@ export async function deliver(notificationId: string) {
         const code = (e as { statusCode?: number }).statusCode;
         if (code === 404 || code === 410) await sb.from("push_subscriptions").delete().eq("endpoint", s.endpoint);
       }
+    }));
+  }
+
+  // native shell (Capacitor) tokens
+  if (shouldPush(note, prefs) && fcmConfigured()) {
+    const { data: tokens } = await sb.from("push_tokens").select("token").eq("user_id", n.user_id);
+    const p = pushPayload(note);
+    await Promise.all((tokens ?? []).map(async (t: Row) => {
+      const r = await sendFcm(t.token, { title: p.title, body: p.body, href: p.url, tag: p.tag }).catch(() => "error" as const);
+      if (r === "ok") pushed++;
+      if (r === "gone") await sb.from("push_tokens").delete().eq("token", t.token);
     }));
   }
 

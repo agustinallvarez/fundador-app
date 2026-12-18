@@ -22,6 +22,19 @@ With no Supabase keys the app runs in **demo mode**: you are marta (design) in t
 
 Next 16 notes: middleware is now `src/proxy.ts`; `cookies()`, `params` and `searchParams` are async. Read `node_modules/next/dist/docs/` before using an API you're unsure of.
 
+## iOS + Android (Capacitor)
+
+The store apps are a native shell (Capacitor 9) around the live web app: one codebase, `ios/` and `android/` are generated projects. The shell loads `CAP_SERVER_URL` (default `https://app.fundador.ai`), adds `FundadorApp/1` to the user agent so the server knows it's the app, registers for native push (`src/components/app/native-bridge.tsx` → `/api/push/register` → `push_tokens`), opens the right screen when a notification is tapped, and handles the Android back button.
+
+**Billing stays on the web.** Subscriptions are sold with Stripe on the website only. Inside the store apps the paywall never shows prices or a checkout: it says the membership isn't active and, where the store allows linking out, opens fundador.ai in the browser. That switch is `NATIVE_EXTERNAL_PURCHASE_LINK=1` and must be checked per country before publishing (Apple allows external purchase links in the US storefront since 2025; elsewhere rules differ, and Google Play has its own). Members who pay on the web sign in to the app with the same account.
+
+### What Agustin needs to build and publish
+
+- **iOS:** a Mac with Xcode (latest) and CocoaPods, plus an Apple Developer account ($99/year). Then `npm install && CAP_SERVER_URL=https://app.fundador.ai npm run ios`, set the signing team in Xcode, enable the **Push Notifications** capability, upload an APNs key to the push provider, and archive → App Store Connect.
+- **Android:** Android Studio and a Google Play Console account ($25 once). `npm run android`, add `google-services.json` from Firebase for push, build a signed AAB and upload it to Play Console.
+- **Both:** the web app must be deployed first (the shell loads it), app icons and splash in the native projects, a privacy policy URL, and store listing screenshots. Review notes should explain that membership is bought on the web.
+- Local testing on a phone: run `npm run dev`, then `CAP_SERVER_URL=http://<your-lan-ip>:3000 npx cap sync` and run from Xcode / Android Studio.
+
 ## Map
 
 ```
@@ -55,8 +68,8 @@ src/app/api/stripe/{checkout,webhook}
 ## Inbox, notifications, seals (module 4)
 
 - **Inbox** (`/inbox`, Figma 08.01): grouped needs you · fundi · season. Only a person waiting on you gets the red dot. Rows open through `/inbox/open/[id]` (marks read). `/inbox/joined/[slug]/[user]` is the "someone joined" moment (08.02). Settings at `/inbox/settings` (17.04).
-- **Fan-out lives in Postgres** (`supabase/migrations/0002_*`): triggers on memberships, ideas, messages (@handle mentions), fundi_events, seals and badges write `notifications`. Other modules award seals with `select award_seal(user, 'landing', idea)`.
-- **Delivery**: add a Supabase Database Webhook on `notifications` INSERT → `POST /api/notify/deliver` with header `x-webhook-secret: $NOTIFY_WEBHOOK_SECRET`. It sends web push (VAPID, `public/sw.js`) per the rules in `src/lib/notify/rules.ts` (per-type switches, quiet hours, seals never pushed) and emails wave invites right away. `/api/cron/digest` (vercel.json, daily 08:00 UTC, `Authorization: Bearer $CRON_SECRET`) sends the daily/weekly digest through Resend.
+- **Fan-out lives in Postgres** (`supabase/migrations/0004_*`): triggers on memberships, ideas, messages (@handle mentions), fundi_events, seals and badges write `notifications`. Other modules award seals with `select award_seal(user, 'landing', idea)`.
+- **Delivery**: add a Supabase Database Webhook on `notifications` INSERT → `POST /api/notify/deliver` with header `x-webhook-secret: $NOTIFY_WEBHOOK_SECRET`. It sends web push (VAPID, `public/sw.js`) and native push to the Capacitor shell's `push_tokens` through FCM HTTP v1 (`FCM_*` env) per the rules in `src/lib/notify/rules.ts` (per-type switches, quiet hours, seals never pushed) and emails wave invites right away. `/api/cron/digest` (vercel.json, daily 08:00 UTC, `Authorization: Bearer $CRON_SECRET`) sends the daily/weekly digest through Resend.
 - **Push permission** is asked only after the first-team seal (17.01 → `/inbox/allow`), never on first launch.
 - **Realtime**: `LiveChat` appends `messages` INSERTs live; `<LiveRefresh table filter />` re-renders a screen on any row change (used for the unread badge). Demo mode polls.
 - **Celebrations** (`src/components/inbox/celebration.tsx`): one per open, from unseen `seals` / `badges` / `nudges` (max 1 nudge a day). The seal builds from cobalt + mint dots in 1.6 s, Φ last. Demo QA: `/api/demo/celebrate?type=seal|badge|nudge`.
@@ -71,5 +84,6 @@ Each module owns its folder and extends `DataSource` rather than calling Supabas
 3. **fundi**: weekly plan generation, follow-ups, slip options, friday recap, tools that apply changes (`src/app/api/fundi`, `src/app/(app)/fundi`, cron).
 4. **inbox + notifications + realtime**: notification fan-out, push/email, realtime chat and spots, seals + badges pop-ups (`src/app/(app)/inbox`).
 5. **waitlist + launch**: wire the web form to `/api/waitlist`, wave invites + 48 h claim, founding activation, in-app waitlist screens (`src/app/waitlist`).
-6. **desktop**: desktop layouts for Figma 11 + 19 (sidebar is in place), PWA install, optional Tauri wrapper.
+6. **desktop**: desktop layouts for Figma 11 + 19 (sidebar is in place), PWA install.
+8. **native**: Capacitor shell is set up (see above). Sending push lives in the notifications module.
 7. **safety**: report + block, moderation queue.

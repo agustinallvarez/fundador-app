@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { db } from "@/lib/data";
 import { Sidebar, TabBar } from "@/components/app/nav";
+import { NativeBridge } from "@/components/app/native-bridge";
 import { Celebration } from "@/components/inbox/celebration";
 import { LiveRefresh } from "@/components/inbox/live";
 
@@ -18,6 +19,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       <TabBar unread={unread} />
       {celebration && <Celebration key={celebration.id} item={celebration} askPush={!prefs.pushAsked} />}
       <LiveRefresh table="notifications" filter={`user_id=eq.${viewer.id}`} pollMs={0} />
+      <NativeBridge />
     </div>
   );
 }
