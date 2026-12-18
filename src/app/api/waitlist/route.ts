@@ -5,7 +5,9 @@ import { HOURS, SKILLS } from "@/lib/types";
 import { FOUNDING_LIMIT } from "@/lib/plans";
 
 // Public endpoint used by the marketing site's waitlist form.
-// POST { email, skills | role, hours?, idea?, ref? } → { position, refCode, shareUrl, foundingLeft, total }
+// POST { email, skills | role, hours?, idea?, ref? } → { position, founding, refCode, shareUrl, foundingLeft, total }
+// Rules (Agustin, 2026-12-18): each friend who joins with your link moves you up 10 spots;
+// the first 100 of the line are the Founding 100; the app opens when the list reaches 100.
 // GET → { foundingLeft, total } for the live counter.
 
 const ALLOWED = (process.env.WAITLIST_ALLOWED_ORIGINS ?? "https://fundador.ai,https://www.fundador.ai,http://localhost:3000").split(",");
@@ -73,7 +75,7 @@ export async function POST(req: NextRequest) {
       if (referrer) referrer.boost++;
     }
     const position = Math.max(1, 142 + demoList.indexOf(row) + 1 - row.boost * 10);
-    return cors(req, NextResponse.json({ position, refCode: row.ref, shareUrl: SHARE_BASE + row.ref, foundingLeft: Math.max(0, FOUNDING_LIMIT - 37 - demoList.length), total: 142 + demoList.length }));
+    return cors(req, NextResponse.json({ position, founding: position <= FOUNDING_LIMIT, refCode: row.ref, shareUrl: SHARE_BASE + row.ref, foundingLeft: Math.max(0, FOUNDING_LIMIT - 37 - demoList.length), total: 142 + demoList.length }));
   }
 
   const { createServiceClient } = await import("@/lib/supabase/server");
@@ -82,5 +84,5 @@ export async function POST(req: NextRequest) {
   });
   if (error || !data?.[0]) return cors(req, NextResponse.json({ error: "server" }, { status: 500 }));
   const r = data[0];
-  return cors(req, NextResponse.json({ position: r.place, refCode: r.ref_code, shareUrl: SHARE_BASE + r.ref_code, foundingLeft: r.founding_left, total: r.total }));
+  return cors(req, NextResponse.json({ position: r.place, refCode: r.ref_code, shareUrl: SHARE_BASE + r.ref_code, foundingLeft: r.founding_left, total: r.total, founding: r.founding }));
 }

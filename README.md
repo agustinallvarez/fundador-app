@@ -48,7 +48,8 @@ src/app/api/stripe/{checkout,webhook}
 - Without a plan you see 3 ideas, the rest blurred. Joining or posting opens the paywall. The onboarding paywall can be skipped ("look around first").
 - Equity is always equal: 100 / owners, computed, never stored.
 - Hub is 18+ (confirmed at sign-in).
-- Launch is waitlist-first: the web collects email + role + optional idea + referrals (+10 spots per friend); the app opens in waves.
+- Launch is waitlist-first: the web collects email + role + optional idea + referrals (+10 spots per friend). The first 100 of the line are the Founding 100, and the app opens once the list reaches 100.
+- Calendar: teams build for 8 to 12 weeks (`seasons.weeks`), first demo day between week 12 and 16.
 - Visual system: Figma page "02 · App · final". cobalt = action and the open spot, mint = fundi and done, red = only when someone is waiting, black = fundi. Content in English, lowercase.
 
 ## Modules (parallel work)

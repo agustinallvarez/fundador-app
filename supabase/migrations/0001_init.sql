@@ -73,7 +73,7 @@ create view waitlist_positions as
 
 -- Public sign-up from the web. Called with the service role by /api/waitlist.
 create or replace function waitlist_join(p_email text, p_skills skill[], p_hours hours_band, p_idea text, p_ref text)
-returns table (place bigint, ref_code text, founding_left int, total bigint)
+returns table (place bigint, ref_code text, founding_left int, total bigint, founding boolean)
 language plpgsql security definer set search_path = public as $$
 #variable_conflict use_column
 declare v_id uuid; v_new boolean := false;
@@ -92,7 +92,8 @@ begin
   return query
     select wp.place, w.ref_code,
            greatest(0, 100 - (select count(*) from waitlist))::int,
-           (select count(*) from waitlist)
+           (select count(*) from waitlist),
+           coalesce(wp.place <= 100, false)  -- founding 100 = the first 100 of the line (referrals count)
     from waitlist w left join waitlist_positions wp on wp.id = w.id where w.id = v_id;
 end $$;
 revoke all on function waitlist_join from public, anon, authenticated;
@@ -103,8 +104,10 @@ create table seasons (
   name text not null,                                -- "season i"
   starts_on date not null,
   demo_day date not null,
-  weeks int not null default 8
+  weeks int not null default 8 check (weeks between 8 and 12),  -- build phase: 8 to 12 weeks
+  opens_when_waitlist int not null default 100                   -- the first wave opens once the list hits this
 );
+-- demo day is set per season, typically between week 12 and 16 after kickoff.
 
 -- ───────────────────────── ideas / projects (one row = one business)
 create table ideas (
