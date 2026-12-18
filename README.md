@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# fundador · app v1
 
-## Getting Started
+Join an idea, build a business. Every member owns an equal part, and fundi (the AI team lead) keeps the team moving for an 8-week season.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+With no Supabase keys the app runs in **demo mode**: you are marta (design) in team harvest, with seed data. Plans are simulated with a cookie, so the paywall and "start 7 days free" work end to end. Copy `.env.example` to `.env.local` to go live.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| layer | choice |
+| --- | --- |
+| app | Next.js 16 (App Router, Server Actions), TypeScript, Tailwind 4. One responsive PWA for mobile and desktop |
+| data + auth | Supabase: Postgres + RLS, magic link / Google / Apple, realtime |
+| payments | Stripe Checkout + webhooks, 7-day trial on every tier |
+| fundi | Claude via `@anthropic-ai/sdk`, streaming |
 
-## Learn More
+Next 16 notes: middleware is now `src/proxy.ts`; `cookies()`, `params` and `searchParams` are async. Read `node_modules/next/dist/docs/` before using an API you're unsure of.
 
-To learn more about Next.js, take a look at the following resources:
+## Map
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+supabase/migrations/0001_init.sql   schema, RLS, join_idea(), waitlist_join()
+src/lib/types.ts                    domain types
+src/lib/plans.ts                    pricing + entitlements (single source of truth)
+src/lib/data/source.ts              DataSource interface: everything the UI can ask
+src/lib/data/{demo,supabase}.ts     the two implementations (picked in data/index.ts)
+src/lib/demo/seed.ts                demo personas + data (mirrors Figma)
+src/app/actions.ts                  server actions (join, post, tasks, check-in, trial…)
+src/components/ui/*                 design system: button, chip, avatar, spot dots, week bar,
+                                    idea card, fundi note, sheet, Φ dot cloud, dot icons
+src/components/app/*                nav (tab bar + desktop sidebar), top bar, task row
+src/app/(app)/*                     signed-in screens with the tab bar
+src/app/{welcome,signin,onboarding,waitlist}
+src/app/api/waitlist                public endpoint for the marketing site (CORS, honeypot, rate limit)
+src/app/api/fundi                   ask fundi (streaming)
+src/app/api/stripe/{checkout,webhook}
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Rules baked in (decided by Agustin)
 
-## Deploy on Vercel
+- No free plan. builder $9 (join up to 3 teams, fundi basic, check-ins), founder $29 (post + lead up to 10 ideas, full fundi), studio $99 (unlimited). 7-day trial. Founding 100: 3 months builder free, then founder at $14.50/mo for life.
+- Without a plan you see 3 ideas, the rest blurred. Joining or posting opens the paywall. The onboarding paywall can be skipped ("look around first").
+- Equity is always equal: 100 / owners, computed, never stored.
+- Hub is 18+ (confirmed at sign-in).
+- Launch is waitlist-first: the web collects email + role + optional idea + referrals (+10 spots per friend); the app opens in waves.
+- Visual system: Figma page "02 · App · final". cobalt = action and the open spot, mint = fundi and done, red = only when someone is waiting, black = fundi. Content in English, lowercase.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Modules (parallel work)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Each module owns its folder and extends `DataSource` rather than calling Supabase from pages.
+
+1. **payments**: Stripe products, founding-100 coupon, customer portal, trial reminders, plans page states (`src/app/api/stripe`, `src/app/(app)/plans`).
+2. **season + projects**: seasons/waves, week rollover, task CRUD, steps, owner approval for founder ideas, demo day, after demo day (`src/app/(app)/projects`).
+3. **fundi**: weekly plan generation, follow-ups, slip options, friday recap, tools that apply changes (`src/app/api/fundi`, `src/app/(app)/fundi`, cron).
+4. **inbox + notifications + realtime**: notification fan-out, push/email, realtime chat and spots, seals + badges pop-ups (`src/app/(app)/inbox`).
+5. **waitlist + launch**: wire the web form to `/api/waitlist`, wave invites + 48 h claim, founding activation, in-app waitlist screens (`src/app/waitlist`).
+6. **desktop**: desktop layouts for Figma 11 + 19 (sidebar is in place), PWA install, optional Tauri wrapper.
+7. **safety**: report + block, moderation queue.

@@ -1,26 +1,61 @@
 @import "tailwindcss";
 
+/* Señal Φ · app tokens (Figma 02 · 00 cover + system) */
+@theme {
+  --color-ink: #0b0b0d;
+  --color-fog: #f1f1f3;
+  --color-line: #e4e4e8;
+  --color-grey: #6b6b73;
+  --color-cobalt: #2433ff;
+  --color-cobalt-tint: #eceeff;
+  --color-mint: #4be3a1;
+  --color-mint-tint: #e3faef;
+  --color-night: #0e0e11;
+  --color-night2: #1c1c21;
+  --color-red: #ff3b5c;
+  --color-red-tint: #ffe9ed;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-card: 14px;
+  --radius-pill: 999px;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* type scale */
+.t-display { font-size: 40px; line-height: 1.02; letter-spacing: -0.05em; font-weight: 500; }
+.t-title { font-size: 28px; line-height: 1.08; letter-spacing: -0.04em; font-weight: 500; }
+.t-h2 { font-size: 20px; line-height: 1.15; letter-spacing: -0.03em; font-weight: 500; }
+.t-body { font-size: 15px; line-height: 1.45; }
+.t-small { font-size: 13px; line-height: 1.4; }
+.t-label { font-family: var(--font-mono); font-size: 11px; line-height: 1.3; letter-spacing: 0.01em; text-transform: lowercase; }
+
+.dark-surface { background: var(--color-night); color: #fff; }
+
+/* sheets + toasts */
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.anim-sheet { animation: sheet-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.anim-fade { animation: fade-in 0.25s ease-out; }
+.anim-rise { animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

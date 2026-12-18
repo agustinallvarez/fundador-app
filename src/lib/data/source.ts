@@ -1,0 +1,57 @@
+import type { FundiEvent, Hours, Idea, Message, Notification, PlanTier, Profile, SealEarned, Skill, Task, WaitlistEntry } from "../types";
+
+export interface IdeaFilters {
+  skill?: Skill;
+  city?: string;
+}
+
+export interface OnboardingInput {
+  name?: string;
+  skills: Skill[];
+  hours: Hours;
+  city: string;
+}
+
+export interface NewIdeaInput {
+  title: string;
+  pitch: string;
+  city: string | null;
+  spots: Skill[];
+}
+
+export interface CheckinInput {
+  ideaId: string;
+  week: number;
+  feeling: "heavy" | "ok" | "good" | "great";
+  stuck: string;
+}
+
+/** Everything the UI can ask of the backend. Demo and Supabase both implement it. */
+export interface DataSource {
+  viewer(): Promise<Profile | null>;
+  saveOnboarding(input: OnboardingInput): Promise<void>;
+
+  listIdeas(filters?: IdeaFilters): Promise<Idea[]>;
+  getIdea(slug: string): Promise<Idea | null>;
+  joinIdea(slug: string, skill: Skill): Promise<{ ok: true } | { ok: false; reason: "plan_required" | "project_cap" | "spot_taken" }>;
+  postIdea(input: NewIdeaInput): Promise<{ ok: true; slug: string } | { ok: false; reason: "plan_required" }>;
+
+  myProjects(): Promise<Idea[]>;
+  tasks(ideaId: string): Promise<Task[]>;
+  setTaskDone(taskId: string, done: boolean): Promise<void>;
+  messages(ideaId: string): Promise<Message[]>;
+  postMessage(ideaId: string, body: string): Promise<void>;
+  submitCheckin(input: CheckinInput): Promise<void>;
+
+  fundiFeed(): Promise<FundiEvent[]>;
+  resolveFundi(eventId: string, choice?: string): Promise<void>;
+
+  notifications(): Promise<Notification[]>;
+  markAllRead(): Promise<void>;
+
+  seals(userId: string): Promise<{ earned: SealEarned[]; locked: Omit<SealEarned, "ideaTitle" | "earnedAt">[] }>;
+  waitlist(): Promise<WaitlistEntry | null>;
+
+  /** Demo only: pretend checkout succeeded. Supabase mode goes through Stripe. */
+  setPlan?(tier: PlanTier): Promise<void>;
+}

@@ -1,0 +1,86 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
+import { isDemo } from "@/lib/env";
+import { HOURS, SKILLS } from "@/lib/types";
+import { FOUNDING_LIMIT } from "@/lib/plans";
+
+// Public endpoint used by the marketing site's waitlist form.
+// POST { email, skills | role, hours?, idea?, ref? } → { position, refCode, shareUrl, foundingLeft, total }
+// GET → { foundingLeft, total } for the live counter.
+
+const ALLOWED = (process.env.WAITLIST_ALLOWED_ORIGINS ?? "https://fundador.ai,https://www.fundador.ai,http://localhost:3000").split(",");
+const SHARE_BASE = process.env.WAITLIST_SHARE_BASE ?? "https://fundador.ai/?ref=";
+
+function cors(req: NextRequest, res: NextResponse) {
+  const origin = req.headers.get("origin");
+  if (origin && ALLOWED.includes(origin)) {
+    res.headers.set("access-control-allow-origin", origin);
+    res.headers.set("vary", "origin");
+    res.headers.set("access-control-allow-methods", "GET,POST,OPTIONS");
+    res.headers.set("access-control-allow-headers", "content-type");
+  }
+  return res;
+}
+
+// naive per-instance rate limit: 5 sign-ups / minute / ip
+const hits = new Map<string, number[]>();
+function limited(ip: string) {
+  const now = Date.now();
+  const list = (hits.get(ip) ?? []).filter((t) => now - t < 60_000);
+  list.push(now);
+  hits.set(ip, list);
+  return list.length > 5;
+}
+
+const Body = z.object({
+  email: z.string().email().max(200),
+  skills: z.array(z.enum(SKILLS)).max(2).optional(),
+  role: z.enum(SKILLS).optional(),
+  hours: z.enum(HOURS).optional(),
+  idea: z.string().max(400).optional(),
+  ref: z.string().max(32).regex(/^[a-z0-9]+$/i).optional(),
+  website: z.string().max(0).optional(), // honeypot: must stay empty
+});
+
+// demo store so the web can be wired up before Supabase exists
+const demoList: { email: string; ref: string; boost: number; by?: string }[] = [];
+
+export async function OPTIONS(req: NextRequest) {
+  return cors(req, new NextResponse(null, { status: 204 }));
+}
+
+export async function GET(req: NextRequest) {
+  if (isDemo) return cors(req, NextResponse.json({ foundingLeft: Math.max(0, FOUNDING_LIMIT - 37 - demoList.length), total: 142 + demoList.length }));
+  const { createServiceClient } = await import("@/lib/supabase/server");
+  const { count } = await createServiceClient().from("waitlist").select("id", { count: "exact", head: true });
+  return cors(req, NextResponse.json({ foundingLeft: Math.max(0, FOUNDING_LIMIT - (count ?? 0)), total: count ?? 0 }));
+}
+
+export async function POST(req: NextRequest) {
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  if (limited(ip)) return cors(req, NextResponse.json({ error: "slow_down" }, { status: 429 }));
+  const parsed = Body.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return cors(req, NextResponse.json({ error: "invalid" }, { status: 400 }));
+  const { email, role, hours, idea, ref } = parsed.data;
+  const skills = parsed.data.skills ?? (role ? [role] : []);
+
+  if (isDemo) {
+    let row = demoList.find((r) => r.email === email.toLowerCase());
+    if (!row) {
+      row = { email: email.toLowerCase(), ref: Math.random().toString(36).slice(2, 10), boost: 0, by: ref };
+      demoList.push(row);
+      const referrer = demoList.find((r) => r.ref === ref && r !== row);
+      if (referrer) referrer.boost++;
+    }
+    const position = Math.max(1, 142 + demoList.indexOf(row) + 1 - row.boost * 10);
+    return cors(req, NextResponse.json({ position, refCode: row.ref, shareUrl: SHARE_BASE + row.ref, foundingLeft: Math.max(0, FOUNDING_LIMIT - 37 - demoList.length), total: 142 + demoList.length }));
+  }
+
+  const { createServiceClient } = await import("@/lib/supabase/server");
+  const { data, error } = await createServiceClient().rpc("waitlist_join", {
+    p_email: email, p_skills: skills, p_hours: hours ?? null, p_idea: idea ?? null, p_ref: ref ?? null,
+  });
+  if (error || !data?.[0]) return cors(req, NextResponse.json({ error: "server" }, { status: 500 }));
+  const r = data[0];
+  return cors(req, NextResponse.json({ position: r.place, refCode: r.ref_code, shareUrl: SHARE_BASE + r.ref_code, foundingLeft: r.founding_left, total: r.total }));
+}

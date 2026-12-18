@@ -1,0 +1,121 @@
+import "server-only";
+import { cookies } from "next/headers";
+import * as seed from "../demo/seed";
+import { activeProjectCap, canJoin, canPost, TRIAL_DAYS } from "../plans";
+import type { Idea, PlanTier, Profile } from "../types";
+import type { DataSource } from "./source";
+
+// In-memory store per server process: good enough for previews and design QA.
+const store = {
+  viewer: structuredClone(seed.viewer) as Profile,
+  ideas: structuredClone(seed.ideas) as Idea[],
+  tasks: structuredClone(seed.tasks),
+  messages: structuredClone(seed.messages),
+  fundi: structuredClone(seed.fundiEvents),
+  notifications: structuredClone(seed.notifications),
+};
+const PLAN_COOKIE = "fundador_demo_plan";
+
+async function currentPlan(): Promise<PlanTier> {
+  const c = (await cookies()).get(PLAN_COOKIE)?.value as PlanTier | undefined;
+  return c ?? "none";
+}
+const me = () => ({ id: store.viewer.id, name: store.viewer.name, avatarUrl: store.viewer.avatarUrl });
+const isMember = (i: Idea) => i.members.some((m) => m.user.id === store.viewer.id);
+
+export const demo: DataSource = {
+  async viewer() {
+    const plan = await currentPlan();
+    return { ...store.viewer, plan, trialEndsAt: plan === "none" ? null : new Date(Date.now() + TRIAL_DAYS * 864e5).toISOString() };
+  },
+  async saveOnboarding(input) {
+    Object.assign(store.viewer, { skills: input.skills, hours: input.hours, city: input.city, onboarded: true });
+    if (input.name) store.viewer.name = input.name;
+  },
+
+  async listIdeas(f = {}) {
+    return store.ideas.filter(
+      (i) =>
+        !isMember(i) &&
+        ["open", "forming"].includes(i.status) &&
+        (!f.skill || i.spots.some((s) => s.skill === f.skill && !s.filledBy)) &&
+        (!f.city || (f.city === "remote" ? i.remoteOk : i.city === f.city)),
+    );
+  },
+  async getIdea(slug) {
+    return store.ideas.find((i) => i.slug === slug) ?? null;
+  },
+  async joinIdea(slug, skill) {
+    const plan = await currentPlan();
+    if (!canJoin(plan)) return { ok: false, reason: "plan_required" };
+    const active = store.ideas.filter(isMember).filter((i) => i.status !== "launched").length;
+    if (active >= activeProjectCap(plan)) return { ok: false, reason: "project_cap" };
+    const idea = store.ideas.find((i) => i.slug === slug);
+    const spot = idea?.spots.find((s) => s.skill === skill && !s.filledBy);
+    if (!idea || !spot) return { ok: false, reason: "spot_taken" };
+    spot.filledBy = me();
+    idea.members.push({ user: me(), role: "member", skill });
+    if (idea.spots.every((s) => s.filledBy)) idea.status = "forming";
+    store.notifications.unshift({ id: `n${Date.now()}`, kind: "seal", title: `you joined ${idea.title}`, body: "seal unlocked · first team", href: `/projects/${idea.slug}`, read: false, createdAt: new Date().toISOString() });
+    return { ok: true };
+  },
+  async postIdea(input) {
+    if (!canPost(await currentPlan())) return { ok: false, reason: "plan_required" };
+    const slug = input.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || `idea-${Date.now()}`;
+    store.ideas.unshift({
+      id: `i-${slug}`, slug, title: input.title, pitch: input.pitch, city: input.city, remoteOk: !input.city, status: "open",
+      owner: me(), members: [{ user: me(), role: "idea", skill: null }],
+      spots: input.spots.map((skill, n) => ({ id: `new-${slug}-${n}`, skill, filledBy: null })),
+      season: seed.season, plan: [{ week: 1, title: "brand + landing" }, { week: 3, title: "first 10 customers" }, { week: 7, title: "demo day" }],
+      createdAt: new Date().toISOString(),
+    });
+    return { ok: true, slug };
+  },
+
+  async myProjects() {
+    return store.ideas.filter(isMember);
+  },
+  async tasks(ideaId) {
+    return store.tasks.filter((t) => t.ideaId === ideaId);
+  },
+  async setTaskDone(id, done) {
+    const t = store.tasks.find((x) => x.id === id);
+    if (t) Object.assign(t, { status: done ? "done" : "todo", late: !done && t.dueOn! < new Date().toISOString().slice(0, 10) });
+  },
+  async messages(ideaId) {
+    return store.messages.filter((m) => m.ideaId === ideaId);
+  },
+  async postMessage(ideaId, body) {
+    store.messages.push({ id: `m${Date.now()}`, ideaId, user: me(), body, createdAt: new Date().toISOString() });
+  },
+  async submitCheckin() {},
+
+  async fundiFeed() {
+    return store.fundi;
+  },
+  async resolveFundi(id) {
+    const e = store.fundi.find((x) => x.id === id);
+    if (e) e.needsAction = false;
+  },
+
+  async notifications() {
+    return store.notifications;
+  },
+  async markAllRead() {
+    store.notifications.forEach((n) => (n.read = true));
+  },
+
+  async seals() {
+    return { earned: seed.sealsEarned, locked: seed.sealsLocked };
+  },
+  async waitlist() {
+    return {
+      email: "marta@studio.pt", position: 214, refCode: "marta",
+      invites: [{ name: "leo", status: "idea" }, { name: "sam", status: "joined" }, { name: "nadia", status: "invited" }],
+      foundingSpotsLeft: 63, nextWave: "jan 5", stats: { people: 142, ideas: 31, seasonStart: "jan 12" },
+    };
+  },
+  async setPlan(tier) {
+    (await cookies()).set(PLAN_COOKIE, tier, { path: "/", maxAge: 60 * 60 * 24 * 30 });
+  },
+};
