@@ -8,7 +8,7 @@ import Stripe from "stripe";
 const key = process.env.STRIPE_SECRET_KEY;
 if (!key) throw new Error("set STRIPE_SECRET_KEY");
 if (key.startsWith("sk_live_") && !process.argv.includes("--live")) throw new Error("live key: pass --live if you really mean it");
-const stripe = new Stripe(key);
+const stripe = new Stripe(key, { httpClient: Stripe.createFetchHttpClient() });
 const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 const PLANS = [

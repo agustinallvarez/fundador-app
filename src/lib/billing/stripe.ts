@@ -10,7 +10,8 @@ export const stripeTestMode = () => !process.env.STRIPE_SECRET_KEY?.startsWith("
 let client: Stripe | null = null;
 export function stripe() {
   if (!process.env.STRIPE_SECRET_KEY) throw new Error("STRIPE_SECRET_KEY missing");
-  client ??= new Stripe(process.env.STRIPE_SECRET_KEY, { appInfo: { name: "fundador" } });
+  // fetch client: works on node, edge and behind HTTPS proxies
+  client ??= new Stripe(process.env.STRIPE_SECRET_KEY, { appInfo: { name: "fundador" }, httpClient: Stripe.createFetchHttpClient() });
   return client;
 }
 
