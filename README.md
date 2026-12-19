@@ -98,12 +98,34 @@ Rules: trial once per person. Founding 100 get builder free for 3 months (Stripe
 ## Inbox, notifications, seals (module 4)
 
 - **Inbox** (`/inbox`, Figma 08.01): grouped needs you · fundi · season. Only a person waiting on you gets the red dot. Rows open through `/inbox/open/[id]` (marks read). `/inbox/joined/[slug]/[user]` is the "someone joined" moment (08.02). Settings at `/inbox/settings` (17.04).
-- **Fan-out lives in Postgres** (`supabase/migrations/0006_*`): triggers on memberships, ideas, messages (@handle mentions), fundi_events, seals and badges write `notifications`. Other modules award seals with `select award_seal(user, 'landing', idea)`.
+- **Fan-out lives in Postgres** (`supabase/migrations/0007_*`): triggers on memberships, ideas, messages (@handle mentions), fundi_events, seals and badges write `notifications`. Other modules award seals with `select award_seal(user, 'landing', idea)`.
 - **Delivery**: add a Supabase Database Webhook on `notifications` INSERT → `POST /api/notify/deliver` with header `x-webhook-secret: $NOTIFY_WEBHOOK_SECRET`. It sends web push (VAPID, `public/sw.js`) and native push to the Capacitor shell's `push_tokens` through FCM HTTP v1 (`FCM_*` env) per the rules in `src/lib/notify/rules.ts` (per-type switches, quiet hours, seals never pushed) and emails wave invites right away. `/api/cron/digest` (vercel.json, daily 08:00 UTC, `Authorization: Bearer $CRON_SECRET`) sends the daily/weekly digest through Resend.
 - **Push permission** is asked only after the first-team seal (17.01 → `/inbox/allow`), never on first launch.
 - **Realtime**: `LiveChat` appends `messages` INSERTs live; `<LiveRefresh table filter />` re-renders a screen on any row change (used for the unread badge). Demo mode polls.
 - **Celebrations** (`src/components/inbox/celebration.tsx`): one per open, from unseen `seals` / `badges` / `nudges` (max 1 nudge a day). The seal builds from cobalt + mint dots in 1.6 s, Φ last. Demo QA: `/api/demo/celebrate?type=seal|badge|nudge`.
 - **Sign-in** (Figma 12): `/signin?mode=login` (welcome back), 6-digit email code at `/signin/code` (put `{{ .Token }}` in the Supabase magic-link email template), `/signin/trouble` (recovery requests → `recovery_requests` + `SUPPORT_EMAIL`), `/signin/age` asks the date of birth once and keeps only 18+ yes/no, `/signin/under-18` points to the academy. Returning after 3+ days lands on `/back` (12.06).
+
+## Fundi (the ai team lead)
+
+Design: Figma page 02, sections 05 (fundi) and 18 (fundi by plan), board 00b (fundi figure).
+
+```
+src/lib/fundi/engine.ts      rules without the model: 12-week roadmap, monday plan, reminders,
+                             follow-ups, slip options (more time / split / cut), friday recap
+src/lib/fundi/access.ts      fundi comes with the project: leader on founder/studio = full pm for
+                             the team; builder = basic (own tasks, check-ins, reminders, 10 asks/week);
+                             leader's plan ended = paused
+src/lib/fundi/ai.ts          Claude: ask (streaming + propose_change tool), @fundi in chat,
+                             onboarding interview, roadmap draft. Every call has a no-key fallback
+src/lib/fundi/runner.ts      the clock: daily 07:00 UTC + friday 17:00 UTC (vercel.json → /api/cron/fundi)
+src/lib/fundi/store/*        FundiStore (demo + supabase), kept apart from DataSource
+src/app/(app)/fundi/*        feed, ask, monday plan, slip, recap, interview, 12-week plan, settings
+src/components/ui/fundi-figure.tsx   the living dot figure: forming / thinking / writing / ready
+supabase/migrations/0008_fundi.sql   roadmaps, interviews, settings, ask log, event dedupe
+```
+
+Env: `ANTHROPIC_API_KEY`, `FUNDI_MODEL` (default `claude-sonnet-5-5`), `CRON_SECRET`. Requests use server-side refusal fallbacks (`fallbacks: "default"`).
+Demo: the fundi tab has "run daily check", "run friday recap" and "leader plan ended" buttons. Posting an idea (founder) opens the interview.
 
 ## Modules (parallel work)
 

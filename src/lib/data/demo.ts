@@ -91,7 +91,10 @@ export const demo: DataSource = {
   async postMessage(ideaId, body) {
     store.messages.push({ id: `m${Date.now()}`, ideaId, user: me(), body, createdAt: new Date().toISOString() });
   },
-  async submitCheckin() {},
+  async submitCheckin(input) {
+    store.checkins = store.checkins.filter((c) => !(c.ideaId === input.ideaId && c.userId === store.viewer.id && c.week === input.week));
+    store.checkins.push({ ...input, userId: store.viewer.id, createdAt: new Date().toISOString() });
+  },
 
   async fundiFeed() {
     return store.fundi;

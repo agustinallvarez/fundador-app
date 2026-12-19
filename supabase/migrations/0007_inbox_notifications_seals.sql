@@ -289,7 +289,7 @@ begin
     select user_id from memberships where new.user_id is null and idea_id = new.idea_id and left_at is null
   loop
     perform notify_user(m.uid, 'fundi', coalesce(new.title, 'fundi'),
-      coalesce(v_idea.title || ' · ', '') || left(new.body, 90), '/fundi', null, new.idea_id, new.kind);
+      coalesce(v_idea.title || ' · ', '') || left(new.body, 90), '/fundi?team=' || coalesce(v_idea.slug, ''), null, new.idea_id, new.kind);
   end loop;
   return new;
 end $$;

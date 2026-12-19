@@ -34,7 +34,8 @@ export async function postIdea(form: FormData) {
   const res = await db.postIdea(input);
   if (!res.ok) redirect("/plans?for=post");
   revalidatePath("/", "layout");
-  redirect(`/projects/${res.slug}`);
+  // fundi drafts the 12 weeks right after posting (fundi module, onboarding interview)
+  redirect(`/fundi/interview/${res.slug}`);
 }
 
 export async function toggleTask(taskId: string, done: boolean, path: string) {
@@ -46,6 +47,11 @@ export async function sendMessage(ideaId: string, body: string, path: string) {
   const text = body.trim().slice(0, 2000);
   if (!text) return;
   await db.postMessage(ideaId, text);
+  if (/@fundi\b/i.test(text)) {
+    // fundi answers mentions in the team chat (fundi module)
+    const { replyInChat } = await import("@/lib/fundi/chat");
+    await replyInChat(ideaId, text);
+  }
   revalidatePath(path);
 }
 

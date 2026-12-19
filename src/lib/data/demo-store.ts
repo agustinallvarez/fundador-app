@@ -22,6 +22,8 @@ const initial = {
   votes: {} as Record<string, NextVote>,
   reports: [] as (ReportInput & { ref: string; at: string })[],
   blocks: [] as string[],
+  // fundi module
+  checkins: [] as { ideaId: string; userId: string; week: number; feeling: "heavy" | "ok" | "good" | "great"; stuck: string; createdAt: string }[],
 };
 const g = globalThis as unknown as { __fundadorDemoStore?: typeof initial };
 export const store = (g.__fundadorDemoStore ??= initial);
