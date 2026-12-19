@@ -2,7 +2,6 @@ import Link from "next/link";
 import { hasPlan } from "@/lib/plans";
 import { ago, pad } from "@/lib/season";
 import { isDemo } from "@/lib/env";
-import { CAPS } from "@/lib/fundi/access";
 import { fundiDb } from "@/lib/fundi/store";
 import { Label } from "@/components/ui/bits";
 import { ButtonLink } from "@/components/ui/button";
@@ -41,7 +40,7 @@ export default async function Fundi({ searchParams }: PageProps<"/fundi">) {
 
   return (
     <div className="dark-surface min-h-dvh px-5 pt-6 lg:grid lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] lg:gap-6 lg:px-10 lg:pt-10">
-      {/* desktop (Figma 11.03): feed on the left, the orb + ask fundi on the right */}
+      {/* desktop (Figma 11.03): feed on the left, the orb on the right */}
       <div className="min-w-0">
       <div className="flex items-start justify-between">
         <div>
@@ -72,12 +71,21 @@ export default async function Fundi({ searchParams }: PageProps<"/fundi">) {
         ))}
       </div>
 
-      {CAPS[access.level].ask && (
-        <Link href={`/fundi/ask${q}`} className="mt-6 flex h-12 items-center justify-between rounded-pill bg-night2 pl-4 pr-1.5 text-[14px] text-white/50">
-          ask anything about {project.idea.title}
-          <span className="grid size-9 place-items-center rounded-full bg-mint text-ink"><FundiMini color="#0b0b0d" /></span>
-        </Link>
-      )}
+      {(() => {
+        // fundi tracks, it doesn't chat: the week's progress is the call to action
+        const all = project.tasks.filter((t) => t.week === week && t.status !== "moved");
+        const list = access.level === "full" ? all : all.filter((t) => t.owner?.id === viewer.id);
+        const done = list.filter((t) => t.status === "done").length;
+        return (
+          <Link href={`/projects/${project.idea.slug}/tasks${access.level === "full" ? "" : "?tab=mine"}`} className="mt-6 block rounded-card bg-night2 p-4">
+            <div className="flex items-center justify-between">
+              <p className="t-label text-mint">{access.level === "full" ? "team" : "your tasks"} · week {pad(week)}</p>
+              <p className="t-label text-white/50">{done} of {list.length} done</p>
+            </div>
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-mint" style={{ width: `${list.length ? Math.round((100 * done) / list.length) : 0}%` }} /></div>
+          </Link>
+        );
+      })()}
 
       <div className="mt-6 grid grid-cols-2 gap-2">
         <Link href={`/fundi/roadmap/${project.idea.slug}`} className="rounded-card border border-white/10 p-3">

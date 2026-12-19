@@ -22,7 +22,7 @@ to service_role;
 grant select, insert, update, delete on
   join_requests, spot_invites, demo_slots, next_votes, next_ballots,   -- 0006 projects
   notification_prefs, push_subscriptions,                              -- 0007 inbox
-  idea_roadmaps, fundi_interviews, idea_fundi_settings, fundi_asks     -- 0008 fundi
+  idea_roadmaps, fundi_interviews, idea_fundi_settings                 -- 0008 fundi
 to authenticated;
 grant select on badges, nudges, idea_equity to authenticated;
 grant update (seen_at) on badges, nudges to authenticated;            -- same as 0007

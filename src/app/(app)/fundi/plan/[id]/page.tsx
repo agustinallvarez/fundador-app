@@ -43,14 +43,14 @@ export default async function PlanPage({ params }: PageProps<"/fundi/plan/[id]">
               <p className={`t-label ${r.hours > r.budget ? "text-red" : "text-mint"}`}>{r.hours}h</p>
             </div>
           ))}
-          {!rows.length && <p className="t-small rounded-card bg-night2 p-4 text-white/60">no tasks for this week yet. ask fundi to draft them from the 12-week plan.</p>}
+          {!rows.length && <p className="t-small rounded-card bg-night2 p-4 text-white/60">no tasks for this week yet. fundi drafts them from the 12-week plan on monday.</p>}
         </div>
         <p className="t-small mt-4 text-white/55">
           {over.length ? `${over.map((r) => firstName(r.person)).join(" and ")} ${over.length > 1 ? "are" : "is"} over their hours. adjust before approving.` : "everyone stays inside their hours this week."}
         </p>
         <div className="mt-8 space-y-2">
           {event.needsAction ? <AnswerButton eventId={event.id} back={back}>approve plan</AnswerButton> : <p className="t-label text-center text-mint">approved</p>}
-          <Link href={`/fundi/ask?team=${project.idea.slug}`} className="flex h-12 items-center justify-center rounded-pill bg-night2 text-[15px]">adjust</Link>
+          <Link href={`/projects/${project.idea.slug}/tasks`} className="flex h-12 items-center justify-center rounded-pill bg-night2 text-[15px]">edit tasks</Link>
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 import "server-only";
 import { fundiLevel } from "../plans";
 import { sayBetter } from "./ai";
-import { draftWeekTasks, fundiWeek, followUps, isoDate, planEvent, recapEvent } from "./engine";
+import { cheers, draftWeekTasks, fundiWeek, followUps, isoDate, planEvent, recapEvent } from "./engine";
 import { fundiDb } from "./store";
 import type { FundiProject, NewFundiEvent } from "./types";
 
@@ -12,7 +12,7 @@ export const teamLevel = (p: FundiProject) => (fundiLevel(p.leader.plan) === "fu
 
 /**
  * One pass of fundi over every active project. Safe to re-run: events are deduped.
- *  daily (07:00 UTC): monday plan on mondays, reminders, follow-ups, slip options
+ *  daily (07:00 UTC): monday plan on mondays, reminders, follow-ups, slip options, cheers
  *  friday (17:00 UTC): recap + check-in prompt
  */
 export async function runTick(job: TickJob, now = new Date(), opts: { projects?: FundiProject[]; forceMonday?: boolean } = {}) {
@@ -28,6 +28,7 @@ export async function runTick(job: TickJob, now = new Date(), opts: { projects?:
         events.push(planEvent(p, week, drafted));
       }
       events.push(...followUps(p, now, level));
+      if (level === "full") events.push(...cheers(p, week));
     } else {
       if (level === "full" && p.settings.fridayRecap) {
         const e = recapEvent(p, week);

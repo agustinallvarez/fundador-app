@@ -157,13 +157,4 @@ export const supabaseFundi: FundiStore = {
     await sb.from("fundi_interviews").upsert({ idea_id: ideaId, user_id: id, turns, ...(done ? { done_at: new Date().toISOString() } : {}) }, { onConflict: "idea_id" });
   },
 
-  async asksSince(iso) {
-    const { sb, id } = await me();
-    const { count } = await sb.from("fundi_asks").select("id", { count: "exact", head: true }).eq("user_id", id!).gte("created_at", iso);
-    return count ?? 0;
-  },
-  async logAsk(ideaId) {
-    const { sb, id } = await me();
-    await sb.from("fundi_asks").insert({ user_id: id, idea_id: ideaId });
-  },
 };

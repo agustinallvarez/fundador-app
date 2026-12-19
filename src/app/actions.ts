@@ -47,11 +47,6 @@ export async function sendMessage(ideaId: string, body: string, path: string) {
   const text = body.trim().slice(0, 2000);
   if (!text) return;
   await db.postMessage(ideaId, text);
-  if (/@fundi\b/i.test(text)) {
-    // fundi answers mentions in the team chat (fundi module)
-    const { replyInChat } = await import("@/lib/fundi/chat");
-    await replyInChat(ideaId, text);
-  }
   revalidatePath(path);
 }
 

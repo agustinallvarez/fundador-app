@@ -28,7 +28,7 @@ export function SlotPicker({ slug, ideaId, slots, mine, locked }: { slug: string
           );
         })}
       </div>
-      {locked && <p className="t-small mt-4 text-grey">slots are locked after week 14. ask fundi if something changed.</p>}
+      {locked && <p className="t-small mt-4 text-grey">slots are locked after week 14. tell your leader if something changed.</p>}
       {error && <p className="t-small mt-4 text-center text-red">{error}</p>}
       <Button className="mt-6" disabled={!pick || pick === mine || pending || locked}
         onClick={() => start(async () => {

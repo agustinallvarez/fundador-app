@@ -40,19 +40,9 @@ create table idea_fundi_settings (
   updated_at timestamptz not null default now()
 );
 
--- ───────────────────────── asks, for the basic plan's weekly limit
-create table fundi_asks (
-  id bigserial primary key,
-  user_id uuid not null references profiles on delete cascade,
-  idea_id uuid references ideas on delete cascade,
-  created_at timestamptz not null default now()
-);
-create index fundi_asks_user on fundi_asks (user_id, created_at desc);
-
 alter table idea_roadmaps enable row level security;
 alter table fundi_interviews enable row level security;
 alter table idea_fundi_settings enable row level security;
-alter table fundi_asks enable row level security;
 
 create policy "team reads roadmap" on idea_roadmaps for select to authenticated using (is_member(idea_id));
 create policy "leader writes roadmap" on idea_roadmaps for all to authenticated
@@ -67,8 +57,6 @@ create policy "leader writes fundi settings" on idea_fundi_settings for all to a
   using (exists (select 1 from ideas where id = idea_id and owner_id = auth.uid()))
   with check (exists (select 1 from ideas where id = idea_id and owner_id = auth.uid()));
 
-create policy "own asks" on fundi_asks for select to authenticated using (user_id = auth.uid());
-create policy "log own ask" on fundi_asks for insert to authenticated with check (user_id = auth.uid());
 
 -- fundi writes events, tasks and chat lines through the service role (after the app
 -- checked membership), so no extra insert policies are needed for those tables.

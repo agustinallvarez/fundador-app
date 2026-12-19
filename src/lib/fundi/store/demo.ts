@@ -16,7 +16,6 @@ const fundi = {
   roadmaps: new Map<string, RoadmapPlan>(),
   settings: new Map<string, FundiSettings>(),
   interviews: new Map<string, Interview>(),
-  asks: [] as { at: string; ideaId: string }[],
   keys: new Set<string>(),
   seeded: false,
   patched: false,
@@ -168,10 +167,4 @@ export const demoFundi: FundiStore = {
     fundi.interviews.set(ideaId, { id: prev?.id ?? `iv-${ideaId}`, ideaId, turns, doneAt: done ? new Date().toISOString() : null });
   },
 
-  async asksSince(iso) {
-    return fundi.asks.filter((a) => a.at >= iso).length;
-  },
-  async logAsk(ideaId) {
-    fundi.asks.push({ at: new Date().toISOString(), ideaId });
-  },
 };

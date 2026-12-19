@@ -25,7 +25,7 @@ function refresh(slug?: string) {
 
 /**
  * The team answers fundi: approve a plan, pick a slip option, answer a follow-up or
- * apply a change proposed in ask fundi. Changes are applied to tasks, then fundi tells
+ * apply a proposed change. Changes are applied to tasks, then fundi tells
  * the team what changed in the chat (the change, never the reason).
  */
 export async function answerFundi(eventId: string, choice?: string) {

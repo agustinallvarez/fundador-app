@@ -29,7 +29,4 @@ export interface FundiStore {
   interview(ideaId: string): Promise<Interview | null>;
   saveInterview(ideaId: string, turns: InterviewTurn[], done: boolean): Promise<void>;
 
-  /** Asks by the viewer since a date, for the basic weekly limit. */
-  asksSince(iso: string): Promise<number>;
-  logAsk(ideaId: string): Promise<void>;
 }

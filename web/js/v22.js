@@ -106,7 +106,7 @@ Stipple($('#heroCv'), { params: HERO, colors: [COB, COB, COB, COB], alphas: [0.8
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 }
 
-/* ---------- 07 · fundi: the mint orb breathes; you ask, it thinks (ring turns faster), it answers ---------- */
+/* ---------- 07 · fundi: the mint orb breathes; a check-in comes in, it thinks (ring turns faster), it re-plans the week ---------- */
 {
   const sec = $('#fundi'), stEl = $('#fnSt'), q = $('#fnQ'), a = $('#fnA'), act = $('#fnAct');
   // fundi is one living figure: every dot is always moving. the ring flows and breathes, the stem streams

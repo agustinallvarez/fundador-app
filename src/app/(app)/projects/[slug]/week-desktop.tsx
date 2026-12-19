@@ -54,7 +54,7 @@ export function WeekDesktop({ idea, week, tasks, fundi, menu, children }: { idea
             <p className="t-body mt-2 text-white/90">{fundi.body}</p>
             <div className="mt-5 grid grid-cols-2 gap-2">
               <Link href="/fundi" className="t-small inline-flex h-10 items-center justify-center rounded-pill bg-mint font-medium text-ink">see the change</Link>
-              <Link href="/fundi#ask" className="t-small inline-flex h-10 items-center justify-center rounded-pill bg-night2 font-medium text-white">ask fundi</Link>
+              <Link href={`/projects/${slug}/tasks`} className="t-small inline-flex h-10 items-center justify-center rounded-pill bg-night2 font-medium text-white">see tasks</Link>
             </div>
           </div>
         ) : <div />}

@@ -17,12 +17,18 @@ export function projectFundi(leader: Person & { plan: PlanTier }, viewerPlan: Pl
   return { level: leader.plan === "none" ? "paused" : "basic", via: null };
 }
 
-/** What each level may do. Basic is deliberately small: your tasks, check-ins, reminders. */
+/**
+ * What each level may do. Fundi v1 is a project manager, not a chat: it collects what the
+ * team wants to build, sets the main tasks, tracks them and keeps the team going. It does
+ * not answer open questions (maybe v2), so there is no per-plan question limit.
+ *  full  = the team pm: 12-week plan, monday plan for everyone, follow-ups, slip options, recap, cheers
+ *  basic = your own tasks: reminders, follow-ups, check-ins
+ */
 export const CAPS = {
-  full: { teamPlan: true, slipOptions: true, recap: true, ask: true, asksPerWeek: Infinity, applyChanges: true, roadmap: true },
-  basic: { teamPlan: false, slipOptions: false, recap: false, ask: true, asksPerWeek: 10, applyChanges: false, roadmap: false },
-  paused: { teamPlan: false, slipOptions: false, recap: false, ask: true, asksPerWeek: 10, applyChanges: false, roadmap: false },
-  none: { teamPlan: false, slipOptions: false, recap: false, ask: false, asksPerWeek: 0, applyChanges: false, roadmap: false },
+  full: { teamPlan: true, slipOptions: true, recap: true, cheers: true, applyChanges: true, roadmap: true },
+  basic: { teamPlan: false, slipOptions: false, recap: false, cheers: false, applyChanges: false, roadmap: false },
+  paused: { teamPlan: false, slipOptions: false, recap: false, cheers: false, applyChanges: false, roadmap: false },
+  none: { teamPlan: false, slipOptions: false, recap: false, cheers: false, applyChanges: false, roadmap: false },
 } as const satisfies Record<FundiLevel, unknown>;
 
 /** The onboarding interview (drafting the 12-week plan for your own idea) is founder+. */

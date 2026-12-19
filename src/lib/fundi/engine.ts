@@ -171,6 +171,30 @@ export function followUps(p: FundiProject, now: Date, level: "full" | "basic"): 
   return out;
 }
 
+// ───────────── cheers: motivation from the tracking itself (full fundi)
+/**
+ * Small, earned pushes from the week's real progress. Deduped, so each one is said once:
+ *  - someone closes every task they had this week → the team hears it
+ *  - the team passes half of the week's tasks → one line with the count
+ *  - every task of the week is done → one line before friday
+ */
+export function cheers(p: FundiProject, week: number): NewFundiEvent[] {
+  const tasks = p.tasks.filter((t) => t.week === week && t.status !== "moved");
+  if (!tasks.length) return [];
+  const done = tasks.filter((t) => t.status === "done").length;
+  const out: NewFundiEvent[] = [];
+  const say = (key: string, title: string, body: string) =>
+    out.push({ ideaId: p.idea.id, userId: null, kind: "nudge", title, body, needsAction: false, dedupeKey: `cheer:${key}:${p.idea.id}:${week}` });
+  for (const m of p.idea.members) {
+    const mine = tasks.filter((t) => t.owner?.id === m.user.id);
+    if (mine.length && mine.every((t) => t.status === "done"))
+      say(`all:${m.user.id}`, `${firstName(m.user)} closed the week`, `${firstName(m.user)} finished all ${mine.length} of their week ${pad2(week)} tasks. ${done} of ${tasks.length} done for the team.`);
+  }
+  if (done === tasks.length) say("done", `week ${pad2(week)} is done`, `every task of week ${pad2(week)} is done. that's how ${p.idea.title} gets to demo day.`);
+  else if (done * 2 >= tasks.length) say("half", "halfway there", `${done} of ${tasks.length} tasks done for week ${pad2(week)}. keep it moving.`);
+  return out;
+}
+
 // ───────────── recap
 export interface Recap {
   week: number;
