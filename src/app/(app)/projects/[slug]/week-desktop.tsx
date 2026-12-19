@@ -22,8 +22,10 @@ export function WeekDesktop({ idea, week, tasks, fundi, menu, children }: { idea
         </div>
         <div className="flex flex-col items-end gap-3">
           <div className="flex">{idea.members.map((m, i) => <Avatar key={m.user.id} src={m.user.avatarUrl} name={m.user.name} size={40} ring className={i ? "-ml-2" : ""} />)}</div>
-          <Link href={`/projects/${slug}/chat`} className="t-small inline-flex h-10 items-center rounded-pill border border-line px-6 font-medium hover:border-ink/30">team chat</Link>
-          {menu}
+          <div className="flex items-center gap-1">
+            <Link href={`/projects/${slug}/chat`} className="t-small inline-flex h-10 items-center rounded-pill border border-line px-6 font-medium hover:border-ink/30">team chat</Link>
+            {menu}
+          </div>
         </div>
       </div>
 
