@@ -56,9 +56,10 @@ async function handle(event: Stripe.Event, sb: Sb) {
       return;
 
     case "customer.subscription.trial_will_end": {
-      const sub = event.data.object;
+      // re-read: Stripe also sends this when a trial is ended early (upgrade from the free months)
+      const sub = await stripe().subscriptions.retrieve(event.data.object.id);
       const r = await syncSubscription(sub);
-      if (!r) return;
+      if (!r || sub.status !== "trialing" || !sub.trial_end) return;
       const founding = sub.metadata.founding === "true" && r.tier === "builder";
       await notify(sb, r.userId,
         founding ? `your 3 free months end ${shortDate(new Date(sub.trial_end! * 1000))}` : `your trial ends ${shortDate(new Date(sub.trial_end! * 1000))}`,
