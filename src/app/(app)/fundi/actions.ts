@@ -105,7 +105,7 @@ export async function answerInterview(slug: string, text: string) {
     await fundiDb.saveRoadmap(project.idea.id, milestones, weeks, false);
     await fundiDb.saveInterview(project.idea.id, turns, true);
   } else {
-    turns.push({ role: "fundi", text: next.question });
+    turns.push({ role: "fundi", text: next.question, ...(next.help ? { help: true } : {}) });
     await fundiDb.saveInterview(project.idea.id, turns, false);
   }
   revalidatePath(`/fundi/interview/${slug}`);

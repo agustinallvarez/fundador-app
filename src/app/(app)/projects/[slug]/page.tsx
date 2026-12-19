@@ -9,6 +9,7 @@ import { Menu } from "@/components/app/menu";
 import { ResumeButton } from "./resume-button";
 import { loadProject } from "./data";
 import { WeekDesktop } from "./week-desktop";
+import { OwnerIdea, isRunning, setupState } from "@/components/app/idea-setup";
 
 // Figma 04.02 · the project home: week, who is on track, your tasks first.
 export default async function ProjectWeek({ params, searchParams }: PageProps<"/projects/[slug]">) {
@@ -48,6 +49,26 @@ export default async function ProjectWeek({ params, searchParams }: PageProps<"/
         ) : null}
       </>
   );
+
+  // Before the season starts (or while you are still alone with no tasks) there is no week to show: explain where the team stands and what's next.
+  if (!after && (!isRunning(idea) || (idea.members.length < 2 && tasks.length === 0))) {
+    const { roadmap, interviewDone } = await setupState(idea);
+    const pill = "t-small inline-flex h-10 items-center rounded-pill px-6 font-medium";
+    return (
+      <div className="pb-16">
+        <div className="lg:hidden"><TopBar back="/projects" title={idea.title} right={<Menu items={menu} />} /></div>
+        <div className="px-5 lg:px-10 lg:pt-10">
+          {banners}
+          <OwnerIdea idea={idea} roadmap={roadmap} interviewDone={interviewDone} leader={leader} actions={<>
+            <Link href={`${base}/chat`} className={`${pill} bg-cobalt text-white`}>team chat</Link>
+            {leader && <Link href={`${base}/team`} className={`${pill} border border-line hover:border-ink/30`}>invite people</Link>}
+            {leader && <Link href={`${base}/edit`} className={`${pill} border border-line hover:border-ink/30`}>edit idea</Link>}
+            <span className="hidden lg:inline-flex"><Menu items={menu} /></span>
+          </>} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -97,7 +118,7 @@ export default async function ProjectWeek({ params, searchParams }: PageProps<"/
 
         <div className="mt-4 grid gap-2 lg:grid-cols-2">
           <Link href={`${base}/checkin`} className="flex items-center justify-between rounded-card border border-line p-4">
-            <div><p className="text-[14px] font-medium">friday check-in</p><p className="t-label text-grey">two minutes · week {pad(week)}</p></div>
+            <div><p className="text-[14px] font-medium">friday check-in · week {pad(week)}</p><p className="t-label text-grey">2 minutes: what you finished, what&apos;s stuck. fundi uses it to plan monday.</p></div>
             <span className="text-cobalt">→</span>
           </Link>
           {!after && (

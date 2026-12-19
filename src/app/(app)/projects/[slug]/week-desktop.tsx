@@ -57,11 +57,20 @@ export function WeekDesktop({ idea, week, tasks, fundi, menu, children }: { idea
               <Link href={`/projects/${slug}/tasks`} className="t-small inline-flex h-10 items-center justify-center rounded-pill bg-night2 font-medium text-white">see tasks</Link>
             </div>
           </div>
-        ) : <div />}
+        ) : (
+          <div className="rounded-card bg-night p-5 text-white">
+            <p className="t-label flex items-center gap-1.5 text-mint"><FundiMini /> fundi</p>
+            <p className="t-body mt-2 text-white/90">all quiet. i plan the week every monday, remind people before things are due and follow up when something slips. you approve every change.</p>
+            <div className="mt-5 grid grid-cols-2 gap-2">
+              <Link href="/fundi" className="t-small inline-flex h-10 items-center justify-center rounded-pill bg-mint font-medium text-ink">open fundi</Link>
+              <Link href={`/projects/${slug}/tasks`} className="t-small inline-flex h-10 items-center justify-center rounded-pill bg-night2 font-medium text-white">see tasks</Link>
+            </div>
+          </div>
+        )}
         <Link href={`/projects/${slug}/checkin`} className="block rounded-card bg-cobalt p-5 text-white">
           <p className="t-label text-white/70">friday check-in</p>
           <p className="t-h2 mt-2 text-[26px]">week {pad(week)}</p>
-          <p className="t-small mt-2 text-white/80">two minutes. what moved, what&apos;s stuck, how it felt.</p>
+          <p className="t-small mt-2 text-white/80">every friday, 2 minutes: tick what you finished, say what&apos;s stuck and how the week felt. fundi reads every check-in and uses it to plan monday&apos;s tasks.</p>
           <span className="t-small mt-4 inline-flex h-10 items-center rounded-pill bg-white px-5 font-medium text-ink">open check-in</span>
         </Link>
       </div>

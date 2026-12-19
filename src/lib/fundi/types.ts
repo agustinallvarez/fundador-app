@@ -66,6 +66,8 @@ export interface FundiProject {
 export interface InterviewTurn {
   role: "fundi" | "you";
   text: string;
+  /** fundi only: this turn re-explains the current question instead of asking a new one. */
+  help?: boolean;
 }
 
 export interface Interview {

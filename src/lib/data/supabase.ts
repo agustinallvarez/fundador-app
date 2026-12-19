@@ -26,7 +26,7 @@ function toIdea(r: Row): Idea {
     season: toSeason(r.season),
     spots: (r.spots ?? []).map((s: Row) => ({ id: s.id, skill: s.skill, filledBy: person(s.filled) })),
     members: (r.members ?? []).filter((m: Row) => !m.left_at).map((m: Row) => ({ user: person(m.user)!, role: m.role, skill: m.skill })),
-    plan: [{ week: 1, title: "brand + landing" }, { week: 3, title: "first 10 customers" }, { week: 9, title: "test with real users" }, { week: 16, title: "demo day" }],
+    plan: [{ week: 1, title: "brand + landing" }, { week: 3, title: "first 10 customers" }, { week: 9, title: "test with real users" }, { week: 12, title: "demo rehearsal" }],
     createdAt: r.created_at,
     approval: r.approval ?? false, pausedUntil: r.paused_until ?? null, pausedDays: r.paused_days ?? 0, pauseNote: r.pause_note ?? null,
     closedAt: r.closed_at ?? null, editedAt: r.edited_at ?? null,

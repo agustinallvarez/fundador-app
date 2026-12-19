@@ -10,22 +10,25 @@ import { signOut } from "@/app/actions";
 export const metadata = { title: "profile" };
 
 // Mobile: Figma 07 · profile + seals. Desktop: Figma 11.04 (stats + businesses left, seals right).
-export default async function Profile() {
+export default async function Profile({ searchParams }: PageProps<"/profile">) {
   const viewer = (await db.viewer())!;
+  const { saved } = await searchParams;
   const [{ earned, locked }, projects] = await Promise.all([db.seals(viewer.id), db.myProjects()]);
   return (
     <div>
       <div className="lg:hidden"><TopBar back="/discover" title="profile" /></div>
       <div className="px-5 pb-10 lg:px-10 lg:pt-12">
         <div className="flex items-center gap-4 lg:gap-7">
-          <Avatar src={viewer.avatarUrl} name={viewer.name} size={72} className="lg:size-28!" />
+          <Avatar src={viewer.avatarUrl} name={viewer.name || "you"} size={72} className="lg:size-28!" />
           <div className="min-w-0 flex-1">
-            <h1 className="t-h2 lg:t-display">{viewer.name}</h1>
+            {viewer.name ? <h1 className="t-h2 lg:t-display">{viewer.name}</h1> : <Link href="/profile/edit" className="t-h2 text-cobalt lg:t-display">add your name →</Link>}
             <p className="t-label text-grey lg:mt-1">{viewer.city} · {viewer.hours} h a week</p>
             <div className="mt-2 flex gap-1.5">{viewer.skills.map((s) => <Chip key={s} tone="cobalt">{s}</Chip>)}</div>
           </div>
+          <Link href="/profile/edit" className="t-small inline-flex h-9 items-center rounded-pill border border-line px-4 font-medium hover:border-ink/30 lg:h-10 lg:px-6">edit</Link>
           <Link href="/settings" className="t-small hidden h-10 items-center rounded-pill border border-line px-6 font-medium hover:border-ink/30 lg:inline-flex">settings</Link>
         </div>
+        {saved && <p role="status" className="t-small mt-4 rounded-[12px] bg-mint-tint px-4 py-3 text-[#12935b]">profile saved.</p>}
 
         <div className="lg:mt-10 lg:grid lg:grid-cols-[minmax(0,540px)_minmax(0,1fr)] lg:items-start lg:gap-6">
           <div>
@@ -83,15 +86,15 @@ export default async function Profile() {
               <Label>seals · {earned.length} of {earned.length + locked.length} · earned, never bought</Label>
               <Link href="/profile/seals" className="t-label text-cobalt">all →</Link>
             </div>
-            <div className="mt-3 grid grid-cols-3 gap-3 lg:mt-5 lg:gap-6">
+            <div className="mt-3 grid grid-cols-3 gap-3 lg:mt-5 lg:grid-cols-4 lg:gap-5 xl:grid-cols-5">
               {earned.map((s) => (
-                <Link key={s.code} href={`/profile/seals/${s.code}`} className="text-center">
+                <Link key={s.code} href={`/profile/seals/${s.code}?from=profile`} className="text-center">
                   <Image src={s.image} alt={s.label} width={150} height={150} className="mx-auto aspect-square w-full rounded-[14px] object-cover" />
                   <p className="t-label mt-1.5">{s.label}</p>
                   {s.ideaTitle && <p className="t-label text-grey">{s.ideaTitle}</p>}
                 </Link>
               ))}
-              {locked.map((s) => (
+              {locked.slice(0, Math.max(0, 6 - earned.length) + 2).map((s) => (
                 <div key={s.code} className="text-center opacity-35 grayscale">
                   <Image src={s.image} alt="" width={150} height={150} className="mx-auto aspect-square w-full rounded-[14px] object-cover" />
                   <p className="t-label mt-1.5 text-grey">{s.label}</p>

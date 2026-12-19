@@ -8,15 +8,16 @@ import { ShareSeal } from "./share";
 export const metadata = { title: "seal" };
 
 // Figma 07.03 · every seal has a serial, the project it came from and the people who earned it with you.
-export default async function SealDetail({ params }: PageProps<"/profile/seals/[code]">) {
+export default async function SealDetail({ params, searchParams }: PageProps<"/profile/seals/[code]">) {
   const { code } = await params;
+  const fromProfile = (await searchParams).from === "profile";
   const viewer = (await db.viewer())!;
   const seal = await db.sealDetail(viewer.id, code);
   if (!seal) notFound();
   const when = new Date(seal.earnedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }).toLowerCase();
   return (
     <div>
-      <TopBar back="/profile/seals" title="seals" />
+      <TopBar back={fromProfile ? "/profile" : "/profile/seals"} title="seal" />
       <div className="anim-rise px-6 pb-10 text-center lg:px-10">
         <Image src={seal.image} alt={seal.label} width={200} height={200} className="mx-auto size-[200px] rounded-[24px] object-cover" priority />
         {seal.serial && <p className="t-label mt-4 text-grey">{seal.serial}</p>}

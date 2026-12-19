@@ -9,9 +9,21 @@ import { startPlan } from "./(app)/billing/actions";
 
 const skill = z.enum(SKILLS);
 
-export async function saveOnboarding(input: { skills: string[]; hours: string; city: string }) {
-  const parsed = z.object({ skills: z.array(skill).min(1).max(2), hours: z.enum(HOURS), city: z.string().max(80) }).parse(input);
+export async function saveOnboarding(input: { name?: string; skills: string[]; hours: string; city: string }) {
+  const parsed = z.object({ name: z.string().trim().max(60).optional(), skills: z.array(skill).min(1).max(2), hours: z.enum(HOURS), city: z.string().trim().max(80) }).parse(input);
   await db.saveOnboarding(parsed);
+}
+
+/** Edit profile (name, city, time, skills). */
+export async function updateProfile(form: FormData) {
+  const parsed = z.object({
+    name: z.string().trim().min(1).max(60), city: z.string().trim().max(80), hours: z.enum(HOURS),
+    skills: z.array(skill).min(1).max(2),
+  }).safeParse({ name: form.get("name"), city: form.get("city") ?? "", hours: form.get("hours"), skills: form.getAll("skills") });
+  if (!parsed.success) redirect(`/profile/edit?error=${String(parsed.error.issues[0]?.path[0] ?? "form")}`);
+  await db.saveOnboarding(parsed.data);
+  revalidatePath("/", "layout");
+  redirect("/profile?saved=1");
 }
 
 export async function joinIdea(slug: string, skillName: string) {

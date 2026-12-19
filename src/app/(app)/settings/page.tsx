@@ -2,7 +2,6 @@ import Link from "next/link";
 import { clsx } from "clsx";
 import { db } from "@/lib/data";
 import { hasPlan, PLANS } from "@/lib/plans";
-import { Label } from "@/components/ui/bits";
 import { TopBar } from "@/components/app/top-bar";
 import { signOut } from "@/app/actions";
 import { PREFS, readPrefs } from "./prefs";
@@ -71,7 +70,7 @@ export default async function Settings({ searchParams }: PageProps<"/settings">)
                 </div>
               ))}
             </dl>
-            <Label className="mt-5">change these from your profile</Label>
+            <Link href="/profile/edit" className="t-small mt-5 inline-flex h-10 items-center rounded-pill border border-line px-6 font-medium hover:border-ink/30">edit profile</Link>
           </>
         )}
       </section>

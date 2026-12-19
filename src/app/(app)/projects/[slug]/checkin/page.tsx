@@ -20,6 +20,7 @@ export default async function Checkin({ params }: PageProps<"/projects/[slug]/ch
         <input type="hidden" name="week" value={week} />
         <Label tone="cobalt">week {pad(week)} · 2 minutes</Label>
         <h1 className="t-title mt-1">how did the week go?</h1>
+        <p className="t-small mt-2 text-grey">every friday each person tells fundi what got done and what&apos;s stuck. fundi moves unfinished tasks, helps with what&apos;s blocked and plans monday. on friday the team gets a short recap of the week.</p>
 
         <Label className="mt-6">done this week</Label>
         {mine.map((t) => (
@@ -28,6 +29,7 @@ export default async function Checkin({ params }: PageProps<"/projects/[slug]/ch
             <div><p className="text-[14px]">{t.title}</p>{t.status !== "done" && <p className="t-label text-grey">moving to next week</p>}</div>
           </div>
         ))}
+        {!mine.length && <p className="t-small py-3 text-grey">no tasks on you this week.</p>}
 
         <Label className="mt-6">anything stuck?</Label>
         <textarea name="stuck" rows={3} placeholder="waiting on real farm photos from tomás" className="mt-2 w-full resize-none rounded-card bg-fog p-4 text-[14px] outline-none focus:ring-1 focus:ring-cobalt" />

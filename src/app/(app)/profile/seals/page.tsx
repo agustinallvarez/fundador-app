@@ -17,7 +17,7 @@ export default async function Seals() {
       <TopBar back="/profile" title="seals" />
       <div className="px-5 pb-10 lg:px-10">
         <Label>{earned.length} of {total} earned</Label>
-        <div className="mt-4 grid grid-cols-3 gap-x-3 gap-y-6 lg:grid-cols-6">
+        <div className="mt-4 grid grid-cols-3 gap-x-3 gap-y-6 lg:grid-cols-6 lg:gap-x-5 xl:grid-cols-8">
           {earned.map((s) => (
             <Link key={s.code} href={`/profile/seals/${s.code}`} className="text-left">
               <Image src={s.image} alt={s.label} width={120} height={120} className="aspect-square w-full rounded-[16px] object-cover transition-transform hover:scale-[1.03]" />

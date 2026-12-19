@@ -47,7 +47,7 @@ export type SeasonMini = { name: string; week: number; weeks: number; demoInDays
 /** Desktop shell: turns the whole page black on fundi, like Figma 11.03. */
 export function AppShell({ children }: { children: ReactNode }) {
   const dark = useActive()("/fundi");
-  return <div className={clsx("min-h-dvh lg:pl-[240px]", dark && "lg:bg-night")}>{children}</div>;
+  return <div className={clsx("min-h-dvh lg:pl-[240px]", dark ? "lg:bg-night" : "app-desk lg:bg-fog")}>{children}</div>;
 }
 
 /** Desktop sidebar (Figma 11 + 19): wordmark, 4 tabs, season mini, post, me. 240 wide. */
@@ -100,9 +100,9 @@ export function Sidebar({ unread, viewer, season }: { unread: number; viewer: { 
       <div className="mt-auto space-y-1">
         <Link href="/settings" className={clsx("flex h-[34px] items-center rounded-[10px] px-3 text-[13px]", active("/settings") ? "bg-cobalt-tint text-cobalt" : dark ? "text-white/45 hover:text-white" : "text-grey hover:text-ink")}>settings</Link>
         <Link href="/profile" className={clsx("flex items-center gap-2.5 rounded-[10px] p-2", dark ? "hover:bg-night2" : "hover:bg-fog", active("/profile") && (dark ? "bg-night2" : "bg-fog"))}>
-          <Avatar src={viewer.avatarUrl} name={viewer.name} size={32} />
+          <Avatar src={viewer.avatarUrl} name={viewer.name || "you"} size={32} />
           <div className="min-w-0">
-            <p className="truncate text-[13px] font-medium">{viewer.name}</p>
+            <p className="truncate text-[13px] font-medium">{viewer.name || "add your name"}</p>
             <p className={clsx("t-label", dark ? "text-white/45" : "text-grey")}>{viewer.plan === "none" ? "no plan" : viewer.plan}</p>
           </div>
         </Link>
