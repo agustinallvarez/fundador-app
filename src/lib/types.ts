@@ -17,6 +17,8 @@ export interface Profile {
   trialEndsAt: string | null;
   foundingNumber: number | null;
   onboarded: boolean;
+  /** 18+ confirmed once at sign-up (only the yes/no is kept, never the date). */
+  isAdult?: boolean;
 }
 
 export interface Spot {
@@ -97,14 +99,20 @@ export interface FundiEvent {
   payload?: Record<string, unknown>;
 }
 
+export type NotificationKind =
+  | "join" | "spot_filled" | "member_left" | "mention" | "task_due" | "task_late" | "checkin" | "fundi"
+  | "wave_open" | "demo_day" | "new_idea" | "seal" | "badge" | "system";
 export interface Notification {
   id: string;
-  kind: "join" | "spot_filled" | "task_due" | "task_late" | "checkin" | "fundi" | "wave_open" | "seal" | "system";
+  kind: NotificationKind;
   title: string;
   body: string | null;
   href: string | null;
   read: boolean;
   createdAt: string;
+  actor?: Pick<Profile, "id" | "name" | "avatarUrl"> | null;
+  ideaId?: string | null;
+  fundiKind?: FundiKind | null;
 }
 
 export interface SealEarned {
@@ -113,6 +121,7 @@ export interface SealEarned {
   image: string;
   ideaTitle: string | null;
   earnedAt: string;
+  serial?: string | null;
 }
 
 export interface WaitlistEntry {

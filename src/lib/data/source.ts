@@ -1,5 +1,6 @@
 import type { Billing } from "../billing/rules";
 import type { ProjectsSource } from "./projects-source";
+import type { AwaySummary, Celebration, NotificationPrefs, PublicPerson, PushSubscriptionInput, SealDetail } from "../notify/types";
 import type { FundiEvent, Hours, Idea, Message, Notification, PlanTier, Profile, SealEarned, Skill, Task, WaitlistEntry } from "../types";
 
 export interface IdeaFilters {
@@ -55,6 +56,23 @@ export interface DataSource extends ProjectsSource {
   waitlist(): Promise<WaitlistEntry | null>;
   /** Plan, trial, grace, founding 100 (payments module, src/lib/billing). */
   billing(opts?: { details?: boolean }): Promise<Billing>;
+
+  // ── module 4 · inbox, notifications, seals, returning sign-in
+  notificationPrefs(): Promise<NotificationPrefs>;
+  saveNotificationPrefs(patch: Partial<NotificationPrefs>): Promise<void>;
+  /** Save this device's push subscription, and/or drop one by endpoint. */
+  savePushSubscription(sub: PushSubscriptionInput | null, removeEndpoint?: string): Promise<void>;
+  /** Marks one notification read and returns where it points. */
+  markNotificationRead(id: string): Promise<string | null>;
+  /** The one seal / badge / nudge to show on open, if any. */
+  pendingCelebration(): Promise<Celebration | null>;
+  markCelebrationSeen(c: Pick<Celebration, "type" | "id">): Promise<void>;
+  sealDetail(userId: string, code: string): Promise<SealDetail | null>;
+  publicPerson(userId: string): Promise<PublicPerson | null>;
+  /** days: how long they were away (the sign-in callback measures it before updating last seen). */
+  awaySummary(days?: number): Promise<AwaySummary | null>;
+  /** Stores only "18+ yes" for the signed-in user, never the date. */
+  confirmAdult(): Promise<void>;
 
   /** Demo only: pretend checkout succeeded. Supabase mode goes through Stripe. */
   setPlan?(tier: PlanTier): Promise<void>;

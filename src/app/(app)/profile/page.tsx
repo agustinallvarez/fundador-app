@@ -70,18 +70,26 @@ export default async function Profile() {
               <span className="text-cobalt">→</span>
             </Link>
 
+            <Link href="/inbox/settings" className="mt-3 flex items-center justify-between rounded-card border border-line p-4">
+              <p className="text-[15px]">notifications</p>
+              <span className="text-cobalt">→</span>
+            </Link>
+
             <form action={signOut} className="mt-8 lg:mt-6"><button className="t-small text-grey">sign out</button></form>
           </div>
 
           <div className="lg:rounded-card lg:border lg:border-line lg:p-6">
-            <Label className="mt-8 lg:mt-0">seals · {earned.length} of {earned.length + locked.length} · earned, never bought</Label>
+            <div className="mt-8 flex items-baseline justify-between lg:mt-0">
+              <Label>seals · {earned.length} of {earned.length + locked.length} · earned, never bought</Label>
+              <Link href="/profile/seals" className="t-label text-cobalt">all →</Link>
+            </div>
             <div className="mt-3 grid grid-cols-3 gap-3 lg:mt-5 lg:gap-6">
               {earned.map((s) => (
-                <div key={s.code} className="text-center">
+                <Link key={s.code} href={`/profile/seals/${s.code}`} className="text-center">
                   <Image src={s.image} alt={s.label} width={150} height={150} className="mx-auto aspect-square w-full rounded-[14px] object-cover" />
                   <p className="t-label mt-1.5">{s.label}</p>
                   {s.ideaTitle && <p className="t-label text-grey">{s.ideaTitle}</p>}
-                </div>
+                </Link>
               ))}
               {locked.map((s) => (
                 <div key={s.code} className="text-center opacity-35 grayscale">

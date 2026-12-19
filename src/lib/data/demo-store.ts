@@ -5,7 +5,8 @@ import type { Idea, Profile, Task } from "../types";
 import type { Applicant, DepartedMember, NextVote, ReportInput } from "../projects/types";
 
 // In-memory store per server process: good enough for previews and design QA.
-export const store = {
+// Kept on globalThis so route handlers and pages (separate module graphs in dev) share it.
+const initial = {
   viewer: structuredClone(seed.viewer) as Profile,
   ideas: structuredClone([...seed.ideas, ...extra.ideas]) as Idea[],
   tasks: structuredClone([...seed.tasks, ...extra.tasks]) as Task[],
@@ -22,3 +23,5 @@ export const store = {
   reports: [] as (ReportInput & { ref: string; at: string })[],
   blocks: [] as string[],
 };
+const g = globalThis as unknown as { __fundadorDemoStore?: typeof initial };
+export const store = (g.__fundadorDemoStore ??= initial);

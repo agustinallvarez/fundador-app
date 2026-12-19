@@ -7,6 +7,7 @@ import type { DataSource } from "./source";
 import { demoBilling } from "../billing/demo";
 import { store } from "./demo-store";
 import { demoProjects } from "./demo-projects";
+import { demoInbox } from "./demo-inbox";
 const PLAN_COOKIE = "fundador_demo_plan";
 
 async function currentPlan(): Promise<PlanTier> {
@@ -19,7 +20,7 @@ export const demo: DataSource = {
   ...demoProjects,
   async viewer() {
     const b = await demoBilling.read();
-    return { ...store.viewer, plan: b.tier, trialEndsAt: b.status === "trialing" ? b.trialEndsAt : null };
+    return { ...store.viewer, isAdult: true, plan: b.tier, trialEndsAt: b.status === "trialing" ? b.trialEndsAt : null };
   },
   async saveOnboarding(input) {
     Object.assign(store.viewer, { skills: input.skills, hours: input.hours, city: input.city, onboarded: true });
@@ -118,6 +119,7 @@ export const demo: DataSource = {
     };
   },
   billing: (opts) => demoBilling.read(opts),
+  ...demoInbox(store),
   async setPlan(tier) {
     const jar = await cookies();
     jar.set(PLAN_COOKIE, tier, { path: "/", maxAge: 60 * 60 * 24 * 30 });

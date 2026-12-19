@@ -4,6 +4,7 @@ import type { Idea, Profile, Season, Task } from "../types";
 import type { DataSource } from "./source";
 import { liveBilling } from "../billing/live";
 import { supabaseProjects } from "./supabase-projects";
+import { supabaseInbox } from "./supabase-inbox";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const person = (p: Row | null) => (p ? { id: p.id, name: p.name, avatarUrl: p.avatar_url } : null);
@@ -57,6 +58,7 @@ export const supabaseSource: DataSource = {
     const profile: Profile = {
       id: p.id, name: p.name, handle: p.handle ?? "", avatarUrl: p.avatar_url, city: p.city, skills: p.skills, hours: p.hours,
       plan: p.plan, trialEndsAt: sub?.trial_ends_at ?? null, foundingNumber: p.founding_number, onboarded: !!p.onboarded_at,
+      isAdult: !!p.is_adult,
     };
     return profile;
   },
@@ -143,8 +145,12 @@ export const supabaseSource: DataSource = {
 
   async notifications() {
     const { sb } = await uid();
-    const { data } = await sb.from("notifications").select("*").order("created_at", { ascending: false }).limit(50);
-    return (data ?? []).map((n) => ({ id: n.id, kind: n.kind, title: n.title, body: n.body, href: n.href, read: !!n.read_at, createdAt: n.created_at }));
+    const { data } = await sb.from("notifications").select("*, actor:profiles!notifications_actor_id_fkey(id, name, avatar_url)")
+      .order("created_at", { ascending: false }).limit(60);
+    return (data ?? []).map((n) => ({
+      id: n.id, kind: n.kind, title: n.title, body: n.body, href: n.href, read: !!n.read_at, createdAt: n.created_at,
+      actor: person(n.actor), ideaId: n.idea_id, fundiKind: n.fundi_kind,
+    }));
   },
   async markAllRead() {
     const { sb, id } = await uid();
@@ -153,12 +159,16 @@ export const supabaseSource: DataSource = {
 
   async seals(userId) {
     const { sb } = await uid();
-    const { data } = await sb.from("seals").select("code, earned_at, idea:ideas(title)").eq("user_id", userId);
-    const { SEALS } = await import("../seals");
-    const earned = (data ?? []).map((s: Row) => ({ ...SEALS[s.code as keyof typeof SEALS], code: s.code, ideaTitle: s.idea?.title ?? null, earnedAt: s.earned_at }));
-    const locked = Object.entries(SEALS).filter(([c]) => !earned.some((e) => e.code === c)).map(([code, v]) => ({ code, ...v }));
+    const { data } = await sb.from("seals").select("code, serial, earned_at, idea:ideas(title)").eq("user_id", userId).order("earned_at", { ascending: false });
+    const { SEALS, sealInfo } = await import("../seals");
+    const earned = (data ?? []).map((s: Row) => {
+      const { label, image } = sealInfo(s.code);
+      return { label, image, code: s.code, serial: s.serial, ideaTitle: s.idea?.title ?? null, earnedAt: s.earned_at };
+    });
+    const locked = Object.entries(SEALS).filter(([c]) => !earned.some((e) => e.code === c)).map(([code, v]) => ({ code, label: v.label, image: v.image }));
     return { earned, locked };
   },
+  ...supabaseInbox(uid),
   async waitlist() {
     const { sb, id } = await uid();
     const { data: w } = await sb.from("waitlist").select("*").eq("user_id", id!).maybeSingle();
