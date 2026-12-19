@@ -11,7 +11,7 @@ export default function Welcome() {
         join an idea.<br />
         <span className="bg-cobalt px-1.5 text-white">build a business.</span>
       </h1>
-      <p className="t-body mt-4 text-grey">add your skill to an idea that needs it. every member owns an equal part, and fundi keeps the team moving for 8 weeks.</p>
+      <p className="t-body mt-4 text-grey">add your skill to an idea that needs it. every member owns an equal part, and fundi keeps the team moving all season, up to 12 weeks.</p>
       <ol className="mt-6 divide-y divide-line border-y border-line">
         {["join with your skill", "own an equal part", "launch on demo day"].map((t, i) => (
           <li key={t} className="flex gap-4 py-3 text-[14px]"><span className="t-label pt-0.5 text-cobalt">0{i + 1}</span>{t}</li>

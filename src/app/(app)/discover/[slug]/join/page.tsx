@@ -24,7 +24,7 @@ export default async function Join({ params, searchParams }: PageProps<"/discove
       <div className="mt-4 divide-y divide-line">
         {[
           ["equal equity", "every member owns the same part, the idea owner too."],
-          [`8 weeks, one season`, `${idea.season?.name ?? "this season"} · demo day ${idea.season?.demoDay ?? ""}`],
+          [`up to 12 weeks, one season`, `${idea.season?.name ?? "this season"} · demo day ${idea.season?.demoDay ?? ""}`],
           ["leave anytime in week 1", "after that your part stays vested by week."],
         ].map(([t, b]) => (
           <div key={t} className="py-3">

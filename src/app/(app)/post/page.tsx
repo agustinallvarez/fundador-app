@@ -22,7 +22,7 @@ export default async function Post() {
       <form action={postIdea} className="px-5 pb-10 lg:max-w-[560px] lg:px-0">
         <Label tone="cobalt" className="hidden lg:block">projects · new idea</Label>
         <h1 className="t-title lg:t-display lg:mt-1">make your idea real.</h1>
-        <p className="t-small mt-2 text-grey">fundi drafts the 8 weeks, finds your team and runs it. everyone who joins owns an equal part.</p>
+        <p className="t-small mt-2 text-grey">fundi drafts the 12-week plan, finds your team and runs it. everyone who joins owns an equal part.</p>
         <Label className="mt-6">name</Label>
         <input name="title" required maxLength={40} placeholder="harvest" className={field} />
         <Label className="mt-5">one line</Label>
@@ -38,7 +38,7 @@ export default async function Post() {
             </label>
           ))}
         </div>
-        <FundiNote className="mt-6">i&apos;ll turn this into an 8-week plan and show it to people with those skills first.</FundiNote>
+        <FundiNote className="mt-6">i&apos;ll turn this into a 12-week plan and show it to people with those skills first.</FundiNote>
         <Button type="submit" className="mt-6 lg:w-auto lg:px-10">post idea</Button>
       </form>
 
