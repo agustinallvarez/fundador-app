@@ -17,7 +17,7 @@ export default async function Tasks({ params, searchParams }: PageProps<"/projec
   const groups = idea.members.map((m) => ({ m, items: list.filter((t) => t.owner?.id === m.user.id) })).filter((g) => g.items.length);
 
   return (
-    <div>
+    <div className="lg:max-w-[800px] lg:pt-6">
       <TopBar back={`/projects/${slug}`} title="tasks" />
       <div className="px-5 lg:px-10">
         <div className="grid grid-cols-3 rounded-pill bg-fog p-1">

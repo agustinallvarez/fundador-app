@@ -70,13 +70,13 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
 
   return (
     <div>
-      <TopBar back={skipHref} close={reason !== "change"} />
-      <div className="mx-auto max-w-[440px] px-5 pb-10">
+      <div className="lg:hidden"><TopBar back={skipHref} close={reason !== "change"} /></div>
+      <div className="mx-auto max-w-[440px] px-5 pb-10 lg:mx-0 lg:max-w-[920px] lg:px-10 lg:pt-10">
         {sp.error === "stripe" && (
           <p className="t-small mb-4 rounded-card bg-red-tint p-3 text-red">payments aren&apos;t switched on yet. add the stripe keys to .env (see README).</p>
         )}
         {head.label && <Label tone="cobalt">{head.label}</Label>}
-        <h1 className="t-title mt-1">{head.title}</h1>
+        <h1 className="t-title mt-1 lg:t-display">{head.title}</h1>
         <p className="t-small mt-2 text-grey">{head.body}</p>
         {idea && <div className="mt-3"><AvatarStack people={idea.members.map((m) => m.user)} size={30} openSpots={1} /></div>}
 

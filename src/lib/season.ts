@@ -23,3 +23,7 @@ export function ago(iso: string) {
 export function weekday(iso: string | null) {
   return iso ? new Date(iso).toLocaleDateString("en-GB", { weekday: "short" }).toLowerCase() : "";
 }
+/** Whole days from now until a date, never negative (e.g. "demo day in 40 days"). */
+export function daysUntil(iso: string, now = new Date()) {
+  return Math.max(0, Math.ceil((new Date(iso).getTime() - now.getTime()) / 864e5));
+}

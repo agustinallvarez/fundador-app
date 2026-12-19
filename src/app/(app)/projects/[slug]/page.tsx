@@ -6,6 +6,7 @@ import { FundiNote } from "@/components/ui/fundi-note";
 import { TopBar } from "@/components/app/top-bar";
 import { TaskRow } from "@/components/app/task-row";
 import { loadProject } from "./data";
+import { WeekDesktop } from "./week-desktop";
 
 export default async function ProjectWeek({ params, searchParams }: PageProps<"/projects/[slug]">) {
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
@@ -15,7 +16,9 @@ export default async function ProjectWeek({ params, searchParams }: PageProps<"/
   const fundi = (await db.fundiFeed()).find((e) => e.ideaId === idea.id);
 
   return (
-    <div>
+    <>
+    <WeekDesktop idea={idea} week={week} tasks={thisWeek} fundi={fundi} />
+    <div className="lg:hidden">
       <TopBar back="/projects" title={idea.title} right={<Link href={`/projects/${slug}/chat`} className="t-small px-3 text-cobalt">chat</Link>} />
       <div className="px-5 lg:px-10">
         {sp.checkin === "sent" && <p className="anim-rise t-small mb-4 rounded-card bg-mint-tint px-4 py-3 text-[#0d6b43]">check-in sent. fundi reads it and plans monday.</p>}
@@ -54,5 +57,6 @@ export default async function ProjectWeek({ params, searchParams }: PageProps<"/
         </Link>
       </div>
     </div>
+    </>
   );
 }

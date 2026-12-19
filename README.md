@@ -51,6 +51,10 @@ src/components/app/*                nav (tab bar + desktop sidebar), top bar, ta
 src/app/(app)/*                     signed-in screens with the tab bar
 src/app/{welcome,signin,onboarding,waitlist}
 src/app/api/waitlist                public endpoint for the marketing site (CORS, honeypot, rate limit)
+src/app/api/waitlist/waves          admin + cron: open a wave (48 h claim links by email), expire invites
+src/app/join/[token]                the claim link: your wave is open / founding 100 / missed wave
+src/lib/waitlist/invites.ts         waves + claim logic (demo tokens: demo, demo-expired, demo-claimed)
+web/                                the marketing site (static), wired to /api/waitlist; see web/README.md
 src/app/api/fundi                   ask fundi (streaming)
 src/app/api/stripe/{checkout,webhook}
 ```
@@ -100,6 +104,6 @@ Each module owns its folder and extends `DataSource` rather than calling Supabas
 3. **fundi**: weekly plan generation, follow-ups, slip options, friday recap, tools that apply changes (`src/app/api/fundi`, `src/app/(app)/fundi`, cron).
 4. **inbox + notifications + realtime**: notification fan-out, push/email, realtime chat and spots, seals + badges pop-ups (`src/app/(app)/inbox`).
 5. **waitlist + launch**: wire the web form to `/api/waitlist`, wave invites + 48 h claim, founding activation, in-app waitlist screens (`src/app/waitlist`).
-6. **desktop**: desktop layouts for Figma 11 + 19 (sidebar is in place), PWA install.
+6. **desktop**: done for the v1 web app: every signed-in screen works at 1440 next to the 240 sidebar (Figma 11 + 19) and stays the mobile layout under `lg` (1024). Desktop-only pieces: discover list + idea panel (`?idea=`), project week columns (`week-desktop.tsx`), fundi feed + ask side by side, inbox list + detail (`?n=`), plans in three columns, `/settings`. Rule: mobile classes first, desktop with `lg:`; never fork a page. Next: PWA install prompt.
 8. **native**: Capacitor shell is set up (see above). Sending push lives in the notifications module.
 7. **safety**: report + block, moderation queue.
