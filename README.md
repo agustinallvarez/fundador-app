@@ -1,6 +1,6 @@
 # fundador · app v1
 
-Join an idea, build a business. Every member owns an equal part, and fundi (the AI team lead) keeps the team moving for an 8-week season.
+Join an idea, build a business. Every member owns an equal part, and fundi (the AI team lead) keeps the team moving through a season: up to 12 weeks to build, demo day around week 16.
 
 ## Run it
 
@@ -100,10 +100,24 @@ Rules: trial once per person. Founding 100 get builder free for 3 months (Stripe
 Each module owns its folder and extends `DataSource` rather than calling Supabase from pages.
 
 1. **payments**: Stripe products, founding-100 coupon, customer portal, trial reminders, plans page states (`src/app/api/stripe`, `src/app/(app)/plans`).
-2. **season + projects**: seasons/waves, week rollover, task CRUD, steps, owner approval for founder ideas, demo day, after demo day (`src/app/(app)/projects`).
+2. **season + projects** (done, see below): seasons/waves, task CRUD, steps, owner approval, leader tools, demo day, after demo day (`src/app/(app)/projects`).
 3. **fundi**: weekly plan generation, follow-ups, slip options, friday recap, tools that apply changes (`src/app/api/fundi`, `src/app/(app)/fundi`, cron).
 4. **inbox + notifications + realtime**: notification fan-out, push/email, realtime chat and spots, seals + badges pop-ups (`src/app/(app)/inbox`).
 5. **waitlist + launch**: wire the web form to `/api/waitlist`, wave invites + 48 h claim, founding activation, in-app waitlist screens (`src/app/waitlist`).
 6. **desktop**: done for the v1 web app: every signed-in screen works at 1440 next to the 240 sidebar (Figma 11 + 19) and stays the mobile layout under `lg` (1024). Desktop-only pieces: discover list + idea panel (`?idea=`), project week columns (`week-desktop.tsx`), fundi feed + ask side by side, inbox list + detail (`?n=`), plans in three columns, `/settings`. Rule: mobile classes first, desktop with `lg:`; never fork a page. Next: PWA install prompt.
+7. **safety**: report + block are in (projects module); moderation queue still open.
 8. **native**: Capacitor shell is set up (see above). Sending push lives in the notifications module.
-7. **safety**: report + block, moderation queue.
+
+## Projects module
+
+| piece | where |
+| --- | --- |
+| calendar: kickoff wk 1 · build 2–8 · test 9–12 · launch 13–16 · demo day wk 16; pauses stop a team's clock | `src/lib/season.ts` |
+| rules: equal parts minus departed vested parts, 12-week vesting, pause max 2 weeks, 3-day answers, 48 h votes (ties keep building), 5-min slots until wk 14 | `src/lib/projects/rules.ts` |
+| `ProjectsSource` (extends `DataSource`), demo + supabase | `src/lib/data/{projects-source,demo-projects,supabase-projects}.ts` |
+| schema + RPCs (remove_member, pause_idea, decide_request, book_demo_slot, propose_next, cast_vote, team_problem, block-aware RLS) | `supabase/migrations/0006_projects_seasons.sql` |
+| actions | `src/app/(app)/projects/actions.ts` |
+| screens: season, demo-day (book, rehearse, live, seal), team (full, remove, spot, requests), pause, edit, leave, problem, next (wrapped, propose, vote, season, export, closed), tasks/new | `src/app/(app)/projects/[slug]/*` |
+| season forming + waves, people/[id] (+ block), report (+ sent), export api | `src/app/(app)/{season,people,report}`, `src/app/api/projects/[slug]/export` |
+
+Demo: marta leads **frame** (requests, remove, pause, edit) and is in **sunday**, a team whose demo day is over (wrapped, vote). `/season?view=forming` shows the forming state.

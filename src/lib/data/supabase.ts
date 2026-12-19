@@ -3,19 +3,20 @@ import { createClient } from "../supabase/server";
 import type { Idea, Profile, Season, Task } from "../types";
 import type { DataSource } from "./source";
 import { liveBilling } from "../billing/live";
+import { supabaseProjects } from "./supabase-projects";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const person = (p: Row | null) => (p ? { id: p.id, name: p.name, avatarUrl: p.avatar_url } : null);
 
 const IDEA_SELECT = `
-  id, slug, title, pitch, city, remote_ok, status, created_at,
+  id, slug, title, pitch, city, remote_ok, status, created_at, approval, paused_until, paused_days, pause_note, closed_at, edited_at,
   owner:profiles!ideas_owner_id_fkey(id, name, avatar_url),
   season:seasons(*),
   spots:idea_spots(id, skill, filled:profiles(id, name, avatar_url)),
   members:memberships(role, skill, left_at, user:profiles(id, name, avatar_url))`;
 
 function toSeason(s: Row | null): Season | null {
-  return s ? { id: s.id, name: s.name, startsOn: s.starts_on, demoDay: s.demo_day, weeks: s.weeks } : null;
+  return s ? { id: s.id, name: s.name, startsOn: s.starts_on, demoDay: s.demo_day, weeks: s.weeks, demoDayWeek: s.demo_day_week ?? undefined } : null;
 }
 function toIdea(r: Row): Idea {
   return {
@@ -24,8 +25,10 @@ function toIdea(r: Row): Idea {
     season: toSeason(r.season),
     spots: (r.spots ?? []).map((s: Row) => ({ id: s.id, skill: s.skill, filledBy: person(s.filled) })),
     members: (r.members ?? []).filter((m: Row) => !m.left_at).map((m: Row) => ({ user: person(m.user)!, role: m.role, skill: m.skill })),
-    plan: [{ week: 1, title: "brand + landing" }, { week: 3, title: "first 10 customers" }, { week: 7, title: "demo day" }],
+    plan: [{ week: 1, title: "brand + landing" }, { week: 3, title: "first 10 customers" }, { week: 9, title: "test with real users" }, { week: 16, title: "demo day" }],
     createdAt: r.created_at,
+    approval: r.approval ?? false, pausedUntil: r.paused_until ?? null, pausedDays: r.paused_days ?? 0, pauseNote: r.pause_note ?? null,
+    closedAt: r.closed_at ?? null, editedAt: r.edited_at ?? null,
   };
 }
 function toTask(r: Row): Task {
@@ -44,6 +47,7 @@ async function uid() {
 }
 
 export const supabaseSource: DataSource = {
+  ...supabaseProjects,
   async viewer() {
     const { sb, id } = await uid();
     if (!id) return null;
@@ -82,8 +86,8 @@ export const supabaseSource: DataSource = {
   async joinIdea(slug, skill) {
     const { sb } = await uid();
     const { data: idea } = await sb.from("ideas").select("id").eq("slug", slug).single();
-    const { error } = await sb.rpc("join_idea", { p_idea: idea?.id, p_skill: skill });
-    if (!error) return { ok: true };
+    const { data, error } = await sb.rpc("join_idea", { p_idea: idea?.id, p_skill: skill });
+    if (!error) return { ok: true, requested: data === "requested" };
     const reason = (["plan_required", "project_cap", "spot_taken"] as const).find((r) => error.message.includes(r)) ?? "spot_taken";
     return { ok: false, reason };
   },

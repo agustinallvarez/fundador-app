@@ -21,7 +21,7 @@ export async function joinIdea(slug: string, skillName: string) {
     return res;
   }
   revalidatePath("/", "layout");
-  redirect(`/discover/${slug}/joined`);
+  redirect(res.requested ? `/discover/${slug}/joined?requested=1` : `/discover/${slug}/joined`);
 }
 
 export async function postIdea(form: FormData) {
@@ -51,7 +51,7 @@ export async function sendMessage(ideaId: string, body: string, path: string) {
 
 export async function sendCheckin(form: FormData) {
   const input = z.object({
-    ideaId: z.string(), slug: z.string(), week: z.coerce.number().int().min(1).max(8),
+    ideaId: z.string(), slug: z.string(), week: z.coerce.number().int().min(1).max(16),
     feeling: z.enum(["heavy", "ok", "good", "great"]), stuck: z.string().max(500).default(""),
   }).parse(Object.fromEntries(form));
   await db.submitCheckin(input);

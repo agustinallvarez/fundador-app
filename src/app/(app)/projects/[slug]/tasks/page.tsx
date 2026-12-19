@@ -3,6 +3,7 @@ import { clsx } from "clsx";
 import { Avatar, Label } from "@/components/ui/bits";
 import { TopBar } from "@/components/app/top-bar";
 import { TaskRow } from "@/components/app/task-row";
+import { IconPlus } from "@/components/ui/icons";
 import { TaskDetail } from "./task-detail";
 import { loadProject } from "../data";
 
@@ -18,7 +19,7 @@ export default async function Tasks({ params, searchParams }: PageProps<"/projec
 
   return (
     <div className="lg:max-w-[800px] lg:pt-6">
-      <TopBar back={`/projects/${slug}`} title="tasks" />
+      <TopBar back={`/projects/${slug}`} title="tasks" right={<Link href={`/projects/${slug}/tasks/new`} aria-label="new task" className="grid size-11 place-items-center"><IconPlus /></Link>} />
       <div className="px-5 lg:px-10">
         <div className="grid grid-cols-3 rounded-pill bg-fog p-1">
           {TABS.map((t) => (
@@ -33,7 +34,7 @@ export default async function Tasks({ params, searchParams }: PageProps<"/projec
         ))}
         {!groups.length && <p className="t-small py-10 text-center text-grey">nothing here.</p>}
       </div>
-      {open && <TaskDetail task={open} week={week} backHref={`?tab=${tab}`} />}
+      {open && <TaskDetail slug={slug} task={open} weeks={idea.season?.weeks ?? 12} members={idea.members.map((m) => m.user)} backHref={`?tab=${tab}`} />}
     </div>
   );
 }
