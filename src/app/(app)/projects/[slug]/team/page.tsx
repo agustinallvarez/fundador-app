@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/env";
 import Link from "next/link";
 import { db } from "@/lib/data";
 import { Avatar, Label } from "@/components/ui/bits";
@@ -58,7 +59,7 @@ export default async function Team({ params, searchParams }: PageProps<"/project
         <div className="mt-6 rounded-card bg-fog p-4">
           <Label>invite link</Label>
           <div className="mt-1 flex items-center justify-between gap-2">
-            <p className="text-[15px]">fundador.ai/j/{team.inviteCode}</p>
+            <p className="break-all text-[15px]">{SITE_URL.replace(/^https?:\/\//, "")}/j/{team.inviteCode}</p>
             {!team.full && <CopyInvite code={team.inviteCode} />}
           </div>
           <Label className="mt-1">{team.full ? "full team · link paused" : `${open.length} spot${open.length === 1 ? "" : "s"} open`}</Label>

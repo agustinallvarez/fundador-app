@@ -12,7 +12,16 @@ import { Phi } from "@/components/ui/phi";
 export const metadata = { title: "post your idea" };
 
 // Figma 03 · post your idea. Founder+ only; the rest land on the paywall.
-export default async function Post() {
+const ERRORS: Record<string, string> = {
+  title: "give it a name, 2 to 40 characters.",
+  pitch: "write one line, 10 to 160 characters.",
+  spots: "pick 1 to 3 skills you're missing.",
+  city: "keep the city under 60 characters.",
+};
+
+export default async function Post({ searchParams }: PageProps<"/post">) {
+  const { error } = await searchParams;
+  const message = typeof error === "string" ? ERRORS[error] ?? "check the form and try again." : null;
   const viewer = (await db.viewer())!;
   if (!canPost(viewer.plan)) redirect("/plans?for=post");
   const field = "mt-2 w-full rounded-[12px] border border-line px-4 py-3 text-[15px] outline-none focus:border-cobalt";
@@ -38,6 +47,7 @@ export default async function Post() {
             </label>
           ))}
         </div>
+        {message && <p role="alert" className="t-small mt-4 text-red">{message}</p>}
         <FundiNote className="mt-6">i&apos;ll turn this into a 12-week plan and show it to people with those skills first.</FundiNote>
         <Button type="submit" className="mt-6 lg:w-auto lg:px-10">post idea</Button>
       </form>

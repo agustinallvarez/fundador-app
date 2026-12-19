@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import type Stripe from "stripe";
+import Stripe from "stripe";
 import { createServiceClient } from "@/lib/supabase/server";
 import { syncSubscription } from "@/lib/billing/live";
 import { stripe } from "@/lib/billing/stripe";
@@ -12,7 +12,11 @@ export async function POST(req: NextRequest) {
   if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET) return NextResponse.json({ error: "not configured" }, { status: 501 });
   let event: Stripe.Event;
   try {
-    event = stripe().webhooks.constructEvent(await req.text(), req.headers.get("stripe-signature") ?? "", process.env.STRIPE_WEBHOOK_SECRET);
+    // Async + Web Crypto: the sync version needs Node's crypto and fails on Cloudflare Workers.
+    event = await stripe().webhooks.constructEventAsync(
+      await req.text(), req.headers.get("stripe-signature") ?? "", process.env.STRIPE_WEBHOOK_SECRET,
+      undefined, Stripe.createSubtleCryptoProvider(),
+    );
   } catch {
     return NextResponse.json({ error: "bad signature" }, { status: 400 });
   }

@@ -15,7 +15,7 @@ export function ideaFor(idea: Idea, viewer: Profile) {
 
 /** Outline rows "week 1–2 · brand + landing", from the grouped plan. */
 function outline(idea: Idea) {
-  const weeks = idea.season?.weeks ?? 8;
+  const weeks = idea.season?.weeks ?? 12;
   return idea.plan.map((p, i) => {
     const end = (idea.plan[i + 1]?.week ?? weeks + 1) - 1;
     return { key: p.week, range: end > p.week ? `week ${p.week}–${end}` : `week ${p.week}`, title: p.title };
@@ -34,23 +34,23 @@ export function IdeaPanel({ idea, viewer, size = "page" }: { idea: Idea; viewer:
       <p className="t-body mt-2 text-grey">{idea.pitch}</p>
 
       <Label className="mt-8">owners · equal parts</Label>
-      <div className="mt-3 flex flex-wrap gap-x-8 gap-y-4">
+      <div className="mt-3 flex flex-wrap gap-x-6 gap-y-4">
         {idea.members.map((m) => (
           <div key={m.user.id} style={{ width: big }}>
             <Avatar src={m.user.avatarUrl} name={m.user.name} size={big} />
-            <p className="t-label mt-2 whitespace-nowrap text-ink">{role(m)} · {pct}%</p>
+            <p className="t-label mt-2 break-words leading-snug text-ink">{role(m)}<br />{pct}%</p>
           </div>
         ))}
         {open.map((s) => (
           <div key={s.id} style={{ width: big }}>
             <span className="grid place-items-center rounded-full border border-dashed border-cobalt text-xl text-cobalt" style={{ width: big, height: big }}>+</span>
-            <p className="t-label mt-2 whitespace-nowrap text-cobalt">{s.skill} · {pct}%</p>
+            <p className="t-label mt-2 break-words leading-snug text-cobalt">{s.skill}<br />{pct}%</p>
           </div>
         ))}
       </div>
 
-      <Label className="mt-8">the plan · {idea.season?.weeks ?? 8} weeks</Label>
-      <div className="mt-3"><WeekBar week={0} weeks={idea.season?.weeks ?? 8} /></div>
+      <Label className="mt-8">the plan · {idea.season?.weeks ?? 12} weeks</Label>
+      <div className="mt-3"><WeekBar week={0} weeks={idea.season?.weeks ?? 12} /></div>
       <ul className="t-small mt-3 space-y-1.5 text-ink/80">
         {outline(idea).map((o) => <li key={o.key}>{o.range} · {o.title}</li>)}
       </ul>

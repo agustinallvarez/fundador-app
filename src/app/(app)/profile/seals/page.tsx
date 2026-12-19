@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { db } from "@/lib/data";
-import { SEALS, sealInfo } from "@/lib/seals";
+import { sealInfo } from "@/lib/seals";
 import { TopBar } from "@/components/app/top-bar";
 import { Label } from "@/components/ui/bits";
 
@@ -11,7 +11,7 @@ export const metadata = { title: "seals" };
 export default async function Seals() {
   const viewer = (await db.viewer())!;
   const { earned, locked } = await db.seals(viewer.id);
-  const total = Object.keys(SEALS).length;
+  const total = earned.length + locked.length;
   return (
     <div>
       <TopBar back="/profile" title="seals" />

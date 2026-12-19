@@ -5,7 +5,7 @@ import { ButtonLink } from "@/components/ui/button";
 // Figma 01.02 · the web promise in one screen.
 export default function Welcome() {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[440px] flex-col px-6 pb-8">
+    <div className="mx-auto flex min-h-dvh max-w-[440px] flex-col overflow-x-clip px-6 pb-8">
       <div className="-mr-16 flex justify-end pt-10"><Phi size={260} /></div>
       <h1 className="t-display mt-auto">
         join an idea.<br />

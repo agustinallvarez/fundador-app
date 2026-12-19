@@ -62,6 +62,7 @@ export function LiveChat({ ideaId, viewerId, initial, members, draft }: { ideaId
   return (
     <>
       <div className="flex-1 space-y-3 px-4 pb-4" aria-live="polite">
+        {list.length === 0 && <p className="t-small pt-16 text-center text-grey">no messages yet. say hi to the team.</p>}
         {list.map((m) => {
           if (!m.user) return <FundiNote key={m.id} meta={ago(m.createdAt)}>{m.body}</FundiNote>;
           const mine = m.user.id === viewerId;

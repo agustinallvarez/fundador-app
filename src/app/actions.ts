@@ -25,12 +25,14 @@ export async function joinIdea(slug: string, skillName: string) {
 }
 
 export async function postIdea(form: FormData) {
-  const input = z.object({
+  const parsed = z.object({
     title: z.string().min(2).max(40),
     pitch: z.string().min(10).max(160),
     city: z.string().max(60).optional().transform((v) => v || null),
     spots: z.array(skill).min(1).max(3),
-  }).parse({ title: form.get("title"), pitch: form.get("pitch"), city: form.get("city"), spots: form.getAll("spots") });
+  }).safeParse({ title: form.get("title"), pitch: form.get("pitch"), city: form.get("city"), spots: form.getAll("spots") });
+  if (!parsed.success) redirect(`/post?error=${String(parsed.error.issues[0]?.path[0] ?? "form")}`);
+  const input = parsed.data;
   const res = await db.postIdea(input);
   if (!res.ok) redirect("/plans?for=post");
   revalidatePath("/", "layout");
