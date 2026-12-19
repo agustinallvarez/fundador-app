@@ -48,7 +48,7 @@ export default async function Profile() {
         </div>
 
         <Label className="mt-8">plan</Label>
-        <Link href="/plans" className="mt-2 flex items-center justify-between rounded-card border border-line p-4">
+        <Link href="/billing" className="mt-2 flex items-center justify-between rounded-card border border-line p-4">
           <div>
             <p className="text-[15px] font-medium">{hasPlan(viewer.plan) ? `${viewer.plan} · $${PLANS[viewer.plan].price}/mo` : "no plan"}</p>
             <p className="t-label text-grey">{viewer.trialEndsAt ? `trial ends ${new Date(viewer.trialEndsAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" }).toLowerCase()}` : "pick a plan to join a team"}</p>

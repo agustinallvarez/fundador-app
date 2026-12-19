@@ -1,3 +1,4 @@
+import type { Billing } from "../billing/rules";
 import type { FundiEvent, Hours, Idea, Message, Notification, PlanTier, Profile, SealEarned, Skill, Task, WaitlistEntry } from "../types";
 
 export interface IdeaFilters {
@@ -51,6 +52,8 @@ export interface DataSource {
 
   seals(userId: string): Promise<{ earned: SealEarned[]; locked: Omit<SealEarned, "ideaTitle" | "earnedAt">[] }>;
   waitlist(): Promise<WaitlistEntry | null>;
+  /** Plan, trial, grace, founding 100 (payments module, src/lib/billing). */
+  billing(opts?: { details?: boolean }): Promise<Billing>;
 
   /** Demo only: pretend checkout succeeded. Supabase mode goes through Stripe. */
   setPlan?(tier: PlanTier): Promise<void>;

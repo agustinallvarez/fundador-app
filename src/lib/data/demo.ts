@@ -1,9 +1,10 @@
 import "server-only";
 import { cookies } from "next/headers";
 import * as seed from "../demo/seed";
-import { activeProjectCap, canJoin, canPost, TRIAL_DAYS } from "../plans";
+import { activeProjectCap, canJoin, canPost } from "../plans";
 import type { Idea, PlanTier, Profile } from "../types";
 import type { DataSource } from "./source";
+import { demoBilling } from "../billing/demo";
 
 // In-memory store per server process: good enough for previews and design QA.
 const store = {
@@ -17,16 +18,15 @@ const store = {
 const PLAN_COOKIE = "fundador_demo_plan";
 
 async function currentPlan(): Promise<PlanTier> {
-  const c = (await cookies()).get(PLAN_COOKIE)?.value as PlanTier | undefined;
-  return c ?? "none";
+  return (await demoBilling.read()).tier; // grace + trial aware
 }
 const me = () => ({ id: store.viewer.id, name: store.viewer.name, avatarUrl: store.viewer.avatarUrl });
 const isMember = (i: Idea) => i.members.some((m) => m.user.id === store.viewer.id);
 
 export const demo: DataSource = {
   async viewer() {
-    const plan = await currentPlan();
-    return { ...store.viewer, plan, trialEndsAt: plan === "none" ? null : new Date(Date.now() + TRIAL_DAYS * 864e5).toISOString() };
+    const b = await demoBilling.read();
+    return { ...store.viewer, plan: b.tier, trialEndsAt: b.status === "trialing" ? b.trialEndsAt : null };
   },
   async saveOnboarding(input) {
     Object.assign(store.viewer, { skills: input.skills, hours: input.hours, city: input.city, onboarded: true });
@@ -115,7 +115,10 @@ export const demo: DataSource = {
       foundingSpotsLeft: 63, nextWave: "jan 5", stats: { people: 142, ideas: 31, seasonStart: "jan 12" },
     };
   },
+  billing: (opts) => demoBilling.read(opts),
   async setPlan(tier) {
-    (await cookies()).set(PLAN_COOKIE, tier, { path: "/", maxAge: 60 * 60 * 24 * 30 });
+    const jar = await cookies();
+    jar.set(PLAN_COOKIE, tier, { path: "/", maxAge: 60 * 60 * 24 * 30 });
+    jar.delete("fundador_demo_billing"); // billing state is rebuilt from the plan cookie
   },
 };

@@ -55,6 +55,32 @@ src/app/api/fundi                   ask fundi (streaming)
 src/app/api/stripe/{checkout,webhook}
 ```
 
+## Payments (module 1)
+
+Everything lives in `src/lib/billing` (rules, demo, Stripe) and `src/app/(app)/billing` (screens + server actions). Pages read billing with `db.billing()`; writes go through the actions in `src/app/(app)/billing/actions.ts`.
+
+| flow | where | Figma |
+| --- | --- | --- |
+| paywall (onboarding, discover blur, join, post, projects, fundi, change plan) | `/plans?for=…` | 13.01, 20.01–20.04 |
+| checkout | Stripe Checkout (cards + Apple Pay / Google Pay) | 13.02 |
+| your 7 days start now | `/billing/started` | 13.03 |
+| trial ends soon (+ strip in the app) | `/billing/trial-ending` | 13.04 |
+| payment failed, 3 days of grace | `/billing/payment-failed` | 13.05 |
+| plan + billing | `/billing` (card, invoices, email via the Stripe portal) | 13.06 |
+| cancel at period end, resume | `/billing/cancel` | 13.07 |
+| founding 100: 3 months builder free, then founder 50% for life | `/billing/founding` | 13.08 |
+
+Rules: trial once per person. Founding 100 get builder free for 3 months (Stripe trial), and founder always at 50% (coupon, forever). At month 3 they choose; doing nothing keeps them on builder at $9, nobody is moved to a pricier plan silently. A failed charge keeps access for 3 days (`grace_until`), then `profiles.plan` goes to none until `invoice.paid`. Joining after paying lands straight on "you're in".
+
+**Demo:** `/billing` has a panel to jump to any state (trial ending, payment failed, founding…). The demo viewer is founding #037, but founding terms are off until you pick "no plan · founding 100".
+
+**Going live (test mode first):**
+1. `STRIPE_SECRET_KEY=sk_test_… node scripts/stripe-setup.mjs` → paste the printed `STRIPE_PRICE_*` and `STRIPE_COUPON_FOUNDING` into `.env.local`.
+2. Webhook → `/api/stripe/webhook` with events `checkout.session.completed`, `customer.subscription.created|updated|deleted|trial_will_end`, `invoice.paid`, `invoice.payment_failed`. Locally: `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
+3. Stripe dashboard → Billing → Revenue recovery: retries over 3 days, then cancel the subscription. Turn on Apple Pay / Google Pay in payment methods.
+4. Run migration `0003_billing.sql`, then call `GET /api/billing/grace` daily with `Authorization: Bearer $CRON_SECRET`.
+5. Swap to `sk_live_` keys at launch (re-run the setup script with `--live`).
+
 ## Rules baked in (decided by Agustin)
 
 - No free plan. builder $9 (join up to 3 teams, fundi basic, check-ins), founder $29 (post + lead up to 10 ideas, full fundi), studio $99 (unlimited). 7-day trial. Founding 100: 3 months builder free, then founder at $14.50/mo for life.
