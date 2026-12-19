@@ -1,7 +1,6 @@
 // Cloudflare entry: the OpenNext worker for every request, plus Cron Triggers
 // (wrangler.jsonc → triggers.crons) that call our cron routes with CRON_SECRET.
-// Same schedule as vercel.json, which only applies on Vercel.
-// @ts-expect-error built by `opennextjs-cloudflare build`
+// Same schedule as vercel.json, which only applies on Vercel. (Excluded from tsconfig: .open-next only exists after a build.)
 import { default as handler } from "./.open-next/worker.js";
 
 type Env = { CRON_SECRET?: string; NEXT_PUBLIC_SITE_URL?: string };
