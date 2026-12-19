@@ -98,7 +98,7 @@ export const supabaseSource: DataSource = {
     const slug = `${input.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Math.random().toString(36).slice(2, 6)}`;
     const { data, error } = await sb.from("ideas").insert({ slug, owner_id: id, title: input.title, pitch: input.pitch, city: input.city, remote_ok: !input.city }).select("id").single();
     if (error || !data) return { ok: false, reason: "plan_required" };
-    await sb.from("memberships").insert({ idea_id: data.id, user_id: id, role: "idea" });
+    // the owner's membership is added by the idea_owner_membership trigger (0010)
     await sb.from("idea_spots").insert(input.spots.map((skill) => ({ idea_id: data.id, skill })));
     return { ok: true, slug };
   },

@@ -36,15 +36,15 @@ export function IdeaPanel({ idea, viewer, size = "page" }: { idea: Idea; viewer:
       <Label className="mt-8">owners · equal parts</Label>
       <div className="mt-3 flex flex-wrap gap-x-6 gap-y-4">
         {idea.members.map((m) => (
-          <div key={m.user.id} style={{ width: big }}>
+          <div key={m.user.id} style={{ minWidth: big }}>
             <Avatar src={m.user.avatarUrl} name={m.user.name} size={big} />
-            <p className="t-label mt-2 break-words leading-snug text-ink">{role(m)}<br />{pct}%</p>
+            <p className="t-label mt-2 whitespace-nowrap leading-snug text-ink">{role(m)}<br />{pct}%</p>
           </div>
         ))}
         {open.map((s) => (
-          <div key={s.id} style={{ width: big }}>
+          <div key={s.id} style={{ minWidth: big }}>
             <span className="grid place-items-center rounded-full border border-dashed border-cobalt text-xl text-cobalt" style={{ width: big, height: big }}>+</span>
-            <p className="t-label mt-2 break-words leading-snug text-cobalt">{s.skill}<br />{pct}%</p>
+            <p className="t-label mt-2 whitespace-nowrap leading-snug text-cobalt">{s.skill}<br />{pct}%</p>
           </div>
         ))}
       </div>

@@ -65,7 +65,7 @@ export const supabaseFundi: FundiStore = {
       .select(`id, slug, title, pitch, city, remote_ok, status, created_at, owner_id,
         owner:profiles!ideas_owner_id_fkey(id, name, avatar_url), season:seasons(*),
         members:memberships(role, skill, left_at, user:profiles(id, name, avatar_url))`)
-      .eq("status", "active");
+      .in("status", ["open", "forming", "active"]); // nothing moves ideas to "active" yet, so run on every live team
     const today = isoDate(new Date());
     const out: FundiProject[] = [];
     for (const r of data ?? []) {
@@ -76,6 +76,7 @@ export const supabaseFundi: FundiStore = {
         spots: [], plan: [],
         members: ((r.members as Row[]) ?? []).filter((m) => !m.left_at).map((m) => ({ user: { id: m.user.id, name: m.user.name, avatarUrl: m.user.avatar_url }, role: m.role, skill: m.skill })),
       };
+      if (idea.members.length < 2) continue; // fundi runs teams, not solo ideas
       const { data: t } = await sb.from("tasks").select("*, owner:profiles(id, name, avatar_url)").eq("idea_id", idea.id);
       const tasks: Task[] = (t ?? []).map((x: Row) => ({
         id: x.id, ideaId: x.idea_id, week: x.week, title: x.title, owner: x.owner ? { id: x.owner.id, name: x.owner.name, avatarUrl: x.owner.avatar_url } : null,

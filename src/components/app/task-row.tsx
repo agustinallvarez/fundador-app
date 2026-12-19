@@ -25,7 +25,7 @@ export function TaskRow({ task, href, showOwner }: { task: Task; href?: string; 
       </button>
       <Link href={href ?? "#"} className="min-w-0 flex-1">
         <p className={clsx("text-[14px]", done && "text-grey")}>{task.title}</p>
-        <p className={clsx("t-label", late ? "text-red" : "text-grey")}>{late ? "1 day late" : `due ${weekday(task.dueOn)} · ${task.hours}h`}</p>
+        <p className={clsx("t-label", late ? "text-red" : "text-grey")}>{late ? lateLabel(task.dueOn) : task.dueOn ? `due ${weekday(task.dueOn)} · ${task.hours}h` : `${task.hours}h`}</p>
       </Link>
       {showOwner && (
         <>
@@ -35,4 +35,9 @@ export function TaskRow({ task, href, showOwner }: { task: Task; href?: string; 
       )}
     </div>
   );
+}
+
+function lateLabel(due: string | null) {
+  const d = due ? Math.max(1, Math.floor((Date.now() - new Date(due).getTime()) / 864e5)) : 1;
+  return `${d} day${d === 1 ? "" : "s"} late`;
 }

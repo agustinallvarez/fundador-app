@@ -28,7 +28,7 @@ export function TaskDetail({ slug, task, weeks, members, backHref }: { slug: str
   });
   return (
     <Sheet onClose={close}>
-      <Chip tone={task.late && !done ? "red" : "cobalt"}>{task.ownerSkill ?? "idea"} · due {weekday(task.dueOn)}{task.late && !done ? " · late" : ""}</Chip>
+      <Chip tone={task.late && !done ? "red" : "cobalt"}>{task.ownerSkill ?? "idea"}{task.dueOn ? ` · due ${weekday(task.dueOn)}` : ""}{task.late && !done ? " · late" : ""}</Chip>
       <h2 className="t-title mt-3">{task.title}</h2>
       <dl className="mt-5 divide-y divide-line border-y border-line text-[14px]">
         <div className="flex items-center justify-between py-2.5">

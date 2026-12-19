@@ -102,7 +102,7 @@ export default async function ProjectWeek({ params, searchParams }: PageProps<"/
           </Link>
           {!after && (
             <Link href={`${base}/season`} className="flex items-center justify-between rounded-card border border-line p-4">
-              <div><p className="text-[14px] font-medium">demo day in {daysToDemoDay(idea.season)} days</p><p className="t-label text-grey">week {idea.season?.demoDayWeek ?? 16} · live online</p></div>
+              <div><p className="text-[14px] font-medium">{idea.season ? `demo day in ${daysToDemoDay(idea.season)} days` : "demo day"}</p><p className="t-label text-grey">{idea.season ? `week ${idea.season.demoDayWeek ?? 16} · live online` : "date set when the season opens"}</p></div>
               <span className="text-cobalt">→</span>
             </Link>
           )}
