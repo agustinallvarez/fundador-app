@@ -14,7 +14,7 @@ export default async function Code({ searchParams }: PageProps<"/signin/code">) 
       <div className="px-6">
         <p className="t-label text-cobalt">sign in · step 2 of 2</p>
         <h1 className="t-title mt-1">check your email</h1>
-        <p className="t-small mt-1 text-grey">we sent a 6-digit code to {email || "your email"}</p>
+        <p className="t-small mt-1 text-grey">we sent an email to {email || "your email"}. tap the link in it on this device, or type the 6-digit code if it shows one. check spam too.</p>
         <CodeForm email={email} next={next} />
       </div>
     </div>
