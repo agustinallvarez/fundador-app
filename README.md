@@ -153,3 +153,10 @@ Each module owns its folder and extends `DataSource` rather than calling Supabas
 | season forming + waves, people/[id] (+ block), report (+ sent), export api | `src/app/(app)/{season,people,report}`, `src/app/api/projects/[slug]/export` |
 
 Demo: marta leads **frame** (requests, remove, pause, edit) and is in **sunday**, a team whose demo day is over (wrapped, vote). `/season?view=forming` shows the forming state.
+
+## Deploy on Cloudflare (Workers + OpenNext)
+
+- `npm run cf:preview` builds with `@opennextjs/cloudflare` and runs it locally in workerd; `npm run cf:deploy` ships it. Config: `wrangler.jsonc`, `open-next.config.ts`, `worker.ts`.
+- `worker.ts` adds Cron Triggers that call the cron routes with `CRON_SECRET` (fundi daily 07:00 UTC + grace + waitlist invite expiry, digest 08:00, fundi friday 17:00). `vercel.json` only matters on Vercel.
+- `NEXT_PUBLIC_*` values are baked in at build time, so set them as build variables too (Workers Builds → Settings → Build variables), and the secrets under Variables and Secrets.
+- After the first deploy: add the URL to Supabase → Auth → URL configuration (site URL + redirect `/auth/callback`), create the Stripe webhook to `/api/stripe/webhook` and save its secret, and point the Supabase `notifications` INSERT webhook at `/api/notify/deliver`.

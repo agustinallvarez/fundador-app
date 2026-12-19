@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fundador-app",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["0 7 * * *", "0 8 * * *", "0 17 * * 5"] }
+  // secrets (SUPABASE_SERVICE_ROLE_KEY, STRIPE_*, ANTHROPIC_API_KEY, CRON_SECRET…) go in
+  // Cloudflare → Workers → fundador-app → Settings → Variables, never in this file.
+}

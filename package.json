@@ -9,7 +9,10 @@
     "lint": "eslint",
     "cap:sync": "cap sync",
     "ios": "cap sync ios && cap open ios",
-    "android": "cap sync android && cap open android"
+    "android": "cap sync android && cap open android",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",
@@ -36,6 +39,7 @@
     "@capacitor/android": "^9.2.0",
     "@capacitor/cli": "^8.7.1",
     "@capacitor/ios": "^9.2.0",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -43,6 +47,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.176.0"
   }
 }
