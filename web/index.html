@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fundador · join an idea. build a business.</title>
+<meta name="description" content="Bring your skills to someone’s idea, or bring yours. Everyone builds it, everyone owns an equal share. Fundi, your AI lead, takes it from idea to a business that makes money in a season of 8 to 12 weeks.">
+<meta name="theme-color" content="#ffffff">
+<!-- where the waitlist form posts: the app's origin (POST /api/waitlist). Empty = same origin. -->
+<meta name="fundador-api" content="https://app.fundador.ai">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fundador · join an idea. build a business.">
+<meta property="og:description" content="Join ideas with your skills and build real businesses together, with equal equity for every member. seasons of 8 to 12 weeks and Fundi, your AI lead.">
+<meta property="og:image" content="img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="Fundador homepage, v20 improved with Agustin's comments: a fine stippled Φ hero, a statement that inks in over a dotted ring turning like a galaxy, equal owners, how it works, the app flow, why fundador as a scroll story, fundi re-planning the week from a check-in with a mint orb, an idea that becomes a business over a flow of dots, the seal unlock on a phone, seals, pricing with three features per plan and the founding member banner, questions and a white footer with the Φ in cobalt halftone.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232433FF'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='5' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M16 5v22' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/v20.css">
+<link rel="stylesheet" href="css/v22.css">
+<script>document.documentElement.classList.replace('no-js','js')</script>
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="module" src="js/main.js"></script>
+<script type="module" src="js/v22.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+
+<header class="nav" id="nav">
+ <div class="w nav-in">
+  <a class="logo" href="#top" aria-label="fundador, back to top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><ellipse cx="13" cy="13" rx="11" ry="5"/><path d="M13 2v22"/></svg><span>fundador</span></a>
+  <nav class="links" id="menu" aria-label="main">
+   <a href="#how">how it works</a><a href="#fundi">fundi</a><a href="#journey">seasons</a><a href="#pricing">pricing</a>
+   <a class="btn b ar menu-cta" href="#waitlist">join the waitlist</a>
+  </nav>
+  <span class="m clock" id="clk" aria-hidden="true" hidden>lisbon · --:--</span>
+  <a class="btn k nav-cta" href="#waitlist">join the waitlist</a>
+  <button class="burger" id="burger" aria-controls="menu" aria-expanded="false" aria-label="open menu"><i></i><i></i></button>
+ </div>
+</header>
+
+<main id="main">
+
+<!-- 01 · HERO (hero 29 layout): the full long lockup in round cobalt dots, bigger than the screen, sliding slowly left -->
+<section id="top" class="hv4" aria-labelledby="h-hero">
+ <div class="hv4-glow" aria-hidden="true"></div>
+ <canvas id="heroCv" class="hv4-dots" role="img" aria-label="the fundador Φ, drawn in fine dots"></canvas>
+ <span class="m hv4-tel" aria-hidden="true">Φ&nbsp; 38.72 n&nbsp; 9.14 w</span>
+
+  <div class="w hv4-in">
+  <h1 id="h-hero" class="r" style="--d:.5s">join an idea.<br><span class="hl">build a business.</span></h1>
+  <div class="hv4-side r" style="--d:.75s">
+   <p class="sub">bring your skills to someone’s idea, or bring yours and find the skills it’s missing. everyone owns an equal share. fundi, your ai lead, takes it to a business that makes money.</p>
+   <div class="ctas"><a class="btn k" href="#waitlist">join the waitlist</a><a class="btn o" href="#waitlist" data-idea>post your idea</a></div>
+   <span class="m hv4-wl"><b id="wqHero">63</b> / 100 founding places taken · we open with the first 100</span>
+  </div>
+ </div>
+</section>
+
+<!-- 02 · STATEMENT: one sentence inks in as you scroll, over a dotted ring that turns like a galaxy -->
+<section id="what" class="stmt" aria-label="what fundador is">
+ <canvas class="cvabs" id="stmtCv" aria-hidden="true"></canvas>
+ <div class="w stmt-in">
+  <p class="big" id="stmtText">most ideas die in a notes app. fundador gives yours a team that owns it with you, an ai lead that keeps it moving, and eight weeks to become a business.</p>
+  <div class="team-row r">
+   <span class="st-avs"><img src="img/tomas.jpg" alt="" width="36" height="36"><img src="img/maya.jpg" alt="" width="36" height="36"><img src="img/leo.jpg" alt="" width="36" height="36"><span class="open">+</span></span>
+   <span class="cap">harvest · 3 owners · 1 open spot for growth</span>
+  </div>
+ </div>
+</section>
+
+<!-- 03 · EQUITY: one ring, split into equal arcs as each owner joins -->
+<section id="equity" class="fog" aria-labelledby="h-eq">
+ <div class="w">
+  <div class="top"><div><div class="m c lab r">equal equity</div><h2 id="h-eq" class="r" style="--d:.1s">one idea.<br><span class="hl">equal owners.</span></h2></div>
+   <p class="sub r" style="--d:.25s">having the idea doesn’t mean owning more. everyone who builds the business owns the same share, so everyone pushes like it’s theirs. because it is.</p></div>
+  <div class="eq r" id="eq">
+   <div class="eqr" id="eqr">
+    <canvas id="cEqR" aria-hidden="true"></canvas><svg class="eq-arcs" id="eqArcs" aria-hidden="true"></svg><div class="eq-nodes" id="eqNodes"></div>
+    <div class="eq-c" aria-live="polite"><span class="m c" id="eqOn">1 owner · the idea</span><b id="eqP">100%</b><span class="m">harvest · each</span></div>
+   </div>
+   <ol class="eq-pts">
+    <li class="r" style="--d:.2s"><span class="m c">01</span><b>the idea is a seat, not a crown.</b><span>the person who posts it builds with everyone else and owns the same share.</span></li>
+    <li class="r" style="--d:.35s"><span class="m c">02</span><b>every skill is worth the same.</b><span>design, dev, growth, product, ops. a business needs all of them to work.</span></li>
+    <li class="r" style="--d:.5s"><span class="m c">03</span><b>you build it, you own it.</b><span>no salaries, no clients. you’re an owner of the business from day one.</span></li>
+   </ol>
+  </div>
+ </div>
+</section>
+
+<!-- 04 · HOW IT WORKS: three moves, played by the scroll -->
+<section id="how" class="fog hw" aria-labelledby="h-how">
+ <div class="hw-pin">
+  <div class="w">
+   <h2 id="h-how">from idea to <span class="hl">team</span> in three moves.</h2>
+   <div class="how" id="howS">
+    <div class="how-step s1"><span class="m c st-l"><b aria-hidden="true"></b>step 01 · post the idea</span>
+     <div class="card mini"><span class="m">idea · posted 2 min ago</span><div class="row my14"><canvas class="g-tile" data-g="fundi" data-c="#FFFFFF" aria-hidden="true"></canvas><div><b>harvest</b><span class="m">prototype · lisbon</span></div></div><div class="row"><div class="dots" aria-hidden="true"><i class="f"></i><i></i><i></i><i></i></div><span class="m k">1 of 4 · 3 open spots</span></div><div class="row wrap mt14"><span class="tag">design</span><span class="tag">engineering</span><span class="tag">growth</span></div></div>
+    </div>
+    <div class="how-step s2"><span class="m c st-l"><b aria-hidden="true"></b>step 02 · people join</span>
+     <div class="card match"><div class="match-band" aria-hidden="true"></div><div class="match-in"><img class="av" src="img/marta.jpg" alt="" width="56" height="56" loading="lazy"><div class="row sp mt8"><div><b class="nm">marta ribeiro</b><div class="m">product designer · lisbon · 15 h/wk</div></div><div class="ta-r"><b class="pct"><span id="howPct">0</span>%</b><br><span class="tag ok">strong match</span></div></div><div class="mwhy"><span class="m c">why fundi matched her</span><br>— shipped two agri-tech products<br>— can start this week, overlaps 6 h/day</div></div></div>
+     <img class="hw-seal sl-a" src="img/seal_design.webp" alt="" loading="lazy">
+    </div>
+    <div class="how-step s3"><span class="m c st-l"><b aria-hidden="true"></b>step 03 · build it together</span>
+     <div class="card mini"><div class="row sp"><b>harvest</b><span class="tag ok">on track</span></div><p class="mini-p">marketplace for small farms to sell direct.</p><div class="row"><div class="dots" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i id="howDot"></i></div><span class="m k" id="howSp">3 of 4 spots</span></div><div class="row sp mt14"><span class="m">progress</span><span class="m k"><span id="howPg">0</span>%</span></div><div class="bar hw-bar"><i></i></div><span class="m">season i · week 3</span></div>
+     <img class="hw-seal sl-b" src="img/seal_join.webp" alt="" loading="lazy">
+    </div>
+    <div class="steps-line" aria-hidden="true"><i class="hw-run"></i></div>
+    <div class="track" aria-hidden="true"><canvas id="cTrack"></canvas></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 05 · THE APP: the whole flow, from a project to the team's first call and plan -->
+<section id="app" aria-labelledby="h-app">
+ <div class="w">
+  <div class="top"><div><div class="m c lab r">the app, live</div><h2 id="h-app">join an idea.<br><span class="hl">meet your team.</span></h2></div>
+   <p class="sub r" style="--d:.25s">the real flow: marta finds harvest, applies, tomás accepts, and fundi brings the team together for its first call.</p></div>
+  <div class="tour">
+  <div class="horizon" aria-hidden="true" data-par="-.5"><canvas id="cHorizon"></canvas></div>
+  <div class="aw r" id="aw" data-ch="0" data-s="0" style="--d:.2s">
+   <div class="aw-bar" aria-hidden="true"><i></i><i></i><i></i><span class="aw-url m">fundador.app/<b id="awUrl">discover</b></span></div>
+   <div class="aw-body" aria-hidden="true">
+    <aside class="aw-side"><span class="aw-logo">FUNDADOR</span><span class="aw-nav on" data-nav="discover">discover</span><span class="aw-nav" data-nav="projects">projects</span><span class="aw-nav" data-nav="fundi">fundi</span><span class="aw-nav" data-nav="inbox">inbox <em class="nb" id="awBadge">1</em></span></aside>
+    <div class="aw-main">
+     <!-- A · discover + project -->
+     <div class="aw-list">
+      <div class="row sp"><b class="aw-h">ideas looking for design</b><span class="m">12 results</span></div>
+      <article class="ic" id="icH"><div class="row"><img src="img/tomas.jpg" alt="" width="40" height="40" loading="lazy"><div><b>harvest</b><span class="m">by tomás · lisbon · season i</span></div><span class="tag ok ml-a">open spot</span></div><p>marketplace for small farms to sell direct.</p><div class="row sp"><div class="row g6"><span class="dts"><i class="f"></i><i class="f"></i><i class="f"></i><i id="dtOpen"></i></span><span class="m k">design skill needed</span></div><span class="btn b s" id="btnView">view</span></div></article>
+      <article class="ic"><div class="row"><span class="ini">R</span><div><b>route</b><span class="m">carpool planner for night shifts</span></div></div><div class="row sp mt14"><span class="tag">needs design</span><span class="btn o s">view</span></div></article>
+      <article class="ic"><div class="row"><span class="ini">T</span><div><b>tide</b><span class="m">surf school scheduling</span></div></div><div class="row sp mt14"><span class="tag">needs design + growth</span><span class="btn o s">view</span></div></article>
+     </div>
+     <div class="aw-det">
+      <div class="pane p-idea">
+       <b class="aw-t">harvest</b><p class="m2">marketplace for small farms to sell direct.</p>
+       <span class="m">owners · equal parts</span>
+       <div class="own">
+        <div><img src="img/tomas.jpg" alt="" width="56" height="56" loading="lazy"><span class="m k">idea</span><span class="m">25%</span></div>
+        <div><img src="img/leo.jpg" alt="" width="56" height="56" loading="lazy"><span class="m k">dev</span><span class="m">25%</span></div>
+        <div><img src="img/sam.jpg" alt="" width="56" height="56" loading="lazy"><span class="m k">growth</span><span class="m">25%</span></div>
+        <div class="open" id="ownOpen"><span class="hole"></span><img class="me" src="img/marta.jpg" alt="" width="56" height="56"><span class="m c">design</span><span class="m">25%</span></div>
+       </div>
+       <div class="apl" id="apl"><span class="m">your note to the owners</span><p id="aplTxt"></p></div>
+       <span class="btn b full" id="btnApply">apply as design · 25%</span>
+       <span class="apl-ok m" id="aplOk"><i class="spin"></i>application sent · tomás usually answers in a few hours</span>
+      </div>
+     </div>
+     <!-- B · team chat + first call + plan -->
+     <div class="aw-chat">
+      <div class="row sp"><b class="aw-h">harvest · team chat</b><span class="avs sm"><img src="img/tomas.jpg" alt="" width="22" height="22"><img src="img/leo.jpg" alt="" width="22" height="22"><img src="img/sam.jpg" alt="" width="22" height="22"><img src="img/marta.jpg" alt="" width="22" height="22"><em class="m">4 owners</em></span></div>
+      <div class="msgs" id="msgs">
+       <div class="mg fu"><span class="fdot"></span><div><b class="m mint">fundi</b><p>welcome to harvest, marta 👋 quick intros: <u>tomás</u> had the idea, <u>leo</u> builds it, <u>sam</u> runs growth, and <u>marta</u> joins on design. 4 owners, 25% each.</p></div></div>
+       <div class="mg"><img src="img/tomas.jpg" alt="" width="28" height="28"><div><b>tomás</b><p>welcome marta! 👋</p></div></div>
+       <div class="mg"><img src="img/leo.jpg" alt="" width="28" height="28"><div><b>leo</b><p>hey! excited to have design on board</p></div></div>
+       <div class="mg me"><div><p>so happy to be here. can’t wait to start 🙌</p></div></div>
+       <div class="mg fu"><span class="fdot"></span><div><b class="m mint">fundi</b><p>i booked your first call: <b class="wh">thu 18:00</b>, all four owners. i’ll lead it and we’ll leave with the plan for week 1.</p><div class="row g6 mt8"><span class="btn s mintbtn" id="btnCal">add to calendar</span><span class="btn s gbtn">see agenda</span></div></div></div>
+      </div>
+      <div class="cin"><span>message harvest…</span><i></i></div>
+     </div>
+     <div class="aw-call">
+      <div class="row sp"><b class="aw-h">first call · thu 18:00</b><span class="tag live"><i></i>live · <span id="callT">00:00</span></span></div>
+      <div class="vids">
+       <div class="vd"><img src="img/tomas.jpg" alt="" width="80" height="80"><span class="m">tomás · idea</span></div>
+       <div class="vd talk"><img src="img/leo.jpg" alt="" width="80" height="80"><span class="m">leo · dev</span></div>
+       <div class="vd"><img src="img/sam.jpg" alt="" width="80" height="80"><span class="m">sam · growth</span></div>
+       <div class="vd me"><img src="img/marta.jpg" alt="" width="80" height="80"><span class="m">marta · design</span></div>
+      </div>
+      <div class="agenda"><span class="m mint">● fundi leads the call</span>
+       <ol id="agenda"><li>roles</li><li>goals for the season</li><li>week 1</li><li>next check-in</li></ol>
+       <p class="ag-say" id="agSay">“let’s agree who does what this week.”</p>
+      </div>
+     </div>
+     <div class="aw-plan">
+      <span class="m c">first call · thu 18:00</span><b class="aw-t">the plan for week 1</b>
+      <ul class="pl1" id="pl1">
+       <li><img src="img/tomas.jpg" alt="" width="30" height="30"><span><b>tomás</b><em>talk to 5 farms</em></span><i class="ok">agreed</i></li>
+       <li><img src="img/leo.jpg" alt="" width="30" height="30"><span><b>leo</b><em>oauth + listings</em></span><i class="ok">agreed</i></li>
+       <li><img src="img/sam.jpg" alt="" width="30" height="30"><span><b>sam</b><em>landing waitlist</em></span><i class="ok">agreed</i></li>
+       <li class="you"><img src="img/marta.jpg" alt="" width="30" height="30"><span><b>marta</b><em>onboarding screens</em></span><i class="ok">agreed</i></li>
+      </ul>
+      <div class="fn"><span class="m mint">● fundi</span><p>plan saved for all four owners. next check-in: mon 10:00. i’ll follow up on each task.</p></div>
+     </div>
+    </div>
+    <span class="toast" id="awToast"><img src="img/tomas.jpg" alt="" width="26" height="26"><span><b>tomás accepted you</b>you own 25% of harvest</span></span>
+    <span class="acur" id="awCur"></span>
+   </div>
+   <div class="awj" aria-hidden="true"><div class="awj-in"><canvas id="awjCv"></canvas><span class="m awj-l">seal unlocked · first team</span><b>you joined harvest.</b><div class="awj-own"><i>t</i><i>m</i><i>l</i><i class="you">you</i><span class="m">4 owners · 25% each</span></div></div></div>
+   <div class="awpl">
+    <button class="pl-b" id="plBtn" aria-label="pause the tour"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="ic-pause" d="M6 4h3v12H6zM11 4h3v12h-3z"/><path class="ic-play" d="M6 4l10 6-10 6z"/></svg></button>
+    <span class="pl-t m" id="plT">0:00 / 0:40</span>
+    <div class="awpl-r" id="plR"><i id="plF"></i><b id="plK"></b></div>
+    <span class="m pl-cc">cc</span>
+   </div>
+  </div>
+  </div>
+  <div class="chs c6" role="tablist" aria-label="the flow, step by step">
+   <button class="ch on" role="tab" data-i="0"><i><b></b></i><span class="m">01</span><span><b>find a project</b></span></button>
+   <button class="ch" role="tab" data-i="1"><i><b></b></i><span class="m">02</span><span><b>apply</b></span></button>
+   <button class="ch" role="tab" data-i="2"><i><b></b></i><span class="m">03</span><span><b>accepted</b></span></button>
+   <button class="ch" role="tab" data-i="3"><i><b></b></i><span class="m">04</span><span><b>team chat</b></span></button>
+   <button class="ch" role="tab" data-i="4"><i><b></b></i><span class="m">05</span><span><b>first call</b></span></button>
+   <button class="ch" role="tab" data-i="5"><i><b></b></i><span class="m">06</span><span><b>the plan</b></span></button>
+  </div>
+ </div>
+</section>
+
+<!-- 06 · WHY: a scroll story, one reason at a time -->
+<section id="why" class="wy night" aria-labelledby="h-why">
+ <div class="wy-pin">
+  <div class="w wy-in">
+   <div class="wy-intro" id="wyIntro"><div class="m c lab">why fundador</div><h2 id="h-why">built for people who<br><span class="hl">finish things.</span></h2>
+    <p class="sub">most side projects die in a notes app. fundador gives you the people, the plan and the deadline to take an idea all the way to customers.</p><span class="m wy-cue">scroll · four reasons, one at a time ↓</span></div>
+   <div class="wy-sc" id="wySc">
+    <div class="wy-g"><canvas id="cWy" aria-hidden="true"></canvas></div>
+    <div class="wy-tx">
+     <article class="wy-s"><h3>own an equal part.</h3><p>everyone who builds it owns the same share. including the person who had the idea.</p></article>
+     <article class="wy-s"><h3>a team that finishes.</h3><p>people join because their skill fits, and eight weeks keep everyone moving to a real launch.</p></article>
+     <article class="wy-s"><h3>an ai lead, not another tool.</h3><p>fundi plans the week, checks in and handles delays, so the project never stalls.</p></article>
+     <article class="wy-s"><h3>$9 to join.</h3><p>one small price for a paid community of builders. join teams, own your part, try it free for 7 days.</p></article>
+    </div>
+    <div class="wy-pg" aria-hidden="true"><span class="m" id="wyN">01 / 04</span><div class="wy-bars"><i></i><i></i><i></i><i></i></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 07 · FUNDI: a big introduction that becomes the hub as you scroll -->
+<section id="fundi" class="night fnx" aria-labelledby="h-fundi">
+ <span class="m fn-lab">07 · fundi</span>
+ <h2 id="h-fundi" class="vh">fundi, the ai project manager of every team</h2>
+ <div class="fn-in">
+  <div class="fn-head"><div class="fn-orb"><canvas id="fnOrb" aria-hidden="true"></canvas></div><span class="fn-st" id="fnSt" aria-live="polite">thinking…</span></div>
+  <div class="fn-card" id="fnCard">
+   <span class="m fn-who">leo · check-in</span>
+   <p class="fn-q"><span id="fnQ">the orders api needs two more days.</span><i class="fn-car" aria-hidden="true"></i></p>
+   <hr>
+   <span class="m fn-who"><canvas class="fn-mini" id="fnMini" aria-hidden="true"></canvas>fundi</span>
+   <p class="fn-a" id="fnA">got it. the pricing page moves to friday and sam takes the farm photos, so week 3 still closes on time. i’ll check in with you thursday.</p>
+   <div class="fn-act" id="fnAct"><a class="btn b fn-btn" href="#waitlist">approve the new plan</a><span class="fn-fit">3 tasks moved</span></div>
+  </div>
+ </div>
+</section>
+
+<!-- 08 · YOUR IDEA: from a sentence to a business, the app on a phone over a moving field -->
+<section id="journey" class="fog" aria-labelledby="h-journey">
+ <div class="w">
+  <div class="top"><div><div class="m c lab r">from a sentence to a business</div><h2 id="h-journey" class="r" style="--d:.1s">every business<br><span class="hl">starts as a sentence.</span></h2></div>
+   <p class="sub r" style="--d:.25s">somewhere in your notes there’s a line that could be a company. this is the distance between that line and a business with customers. it’s shorter than it looks.</p></div>
+ </div>
+ <div class="jx8" id="jx8">
+  <canvas id="jxCv" aria-hidden="true"></canvas>
+  <div class="w jx8-in">
+   <div class="jx8-l" aria-hidden="true"><span class="m">day 0</span><b>“farm marketplace??”</b></div>
+   <div class="phone p8" aria-hidden="true">
+    <div class="ph-dev"><div class="ph-notch"></div>
+     <div class="ph-top"><span>9:41</span><span class="m">harvest</span><span>●●●</span></div>
+     <div class="ph-scr s8" id="phScr">
+      <div class="scr" data-s="0">
+       <span class="m">new idea</span>
+       <div class="pc-in"><p id="phTxt"></p><i class="cur"></i></div>
+       <span class="m mt14">skills it needs</span>
+       <div class="pc-sk"><i>design</i><i>dev</i><i>growth</i></div>
+       <span class="pc-btn" id="phPost">post idea</span>
+       <div class="pc-toast" id="phToast">harvest is live in discover</div>
+      </div>
+      <div class="scr" data-s="1">
+       <span class="m">harvest · owners</span>
+       <div class="pj-bar" id="pjBar"><i></i><i></i><i></i><i></i></div>
+       <ul class="pj-l" id="pjL">
+        <li><img class="av" src="img/tomas.jpg" alt="" width="30" height="30" loading="lazy"><span><b>tomás</b><span class="m">had the idea</span></span><em>25%</em></li>
+        <li><img class="av" src="img/maya.jpg" alt="" width="30" height="30" loading="lazy"><span><b>maya joined</b><span class="m">design</span></span><em>25%</em></li>
+        <li><img class="av" src="img/leo.jpg" alt="" width="30" height="30" loading="lazy"><span><b>leo joined</b><span class="m">dev</span></span><em>25%</em></li>
+        <li><img class="av" src="img/sam.jpg" alt="" width="30" height="30" loading="lazy"><span><b>sam joined</b><span class="m">growth</span></span><em>25%</em></li>
+       </ul>
+      </div>
+      <div class="scr" data-s="2">
+       <span class="m">harvest · 4 owners</span>
+       <div class="chat8" id="phChat">
+        <div class="bb"><img class="av" src="img/maya.jpg" alt="" width="24" height="24" loading="lazy"><p>logo sketches tonight ✏️</p></div>
+        <div class="bb"><img class="av" src="img/leo.jpg" alt="" width="24" height="24" loading="lazy"><p>i’ll set up the landing page</p></div>
+        <div class="bb me"><p>i’ll call 3 farms tomorrow</p></div>
+        <div class="bb fu"><i class="fdot"></i><p><b>fundi</b>welcome, owners. week 1 plan is ready: 3 tasks each, first check-in monday.</p></div>
+       </div>
+       <div class="fg-t"><span class="m">your next task</span><b>call 3 farms · thu</b><div class="bar" style="--v:64%"><i></i></div></div>
+      </div>
+      <div class="scr" data-s="3">
+       <span class="m">tasks · week 3</span>
+       <div class="kb" id="kb">
+        <div class="kc"><span class="m">to do</span><i class="kt">pricing page<em>sam</em></i><i class="kt">farm photos<em>tomás</em></i></div>
+        <div class="kc"><span class="m">doing</span><i class="kt mv" id="kMv">onboarding<em>maya</em></i><i class="kt">oauth<em>leo</em></i></div>
+        <div class="kc" id="kDone"><span class="m">done</span><i class="kt dn">landing<em>leo</em></i><i class="kt dn">logo<em>maya</em></i></div>
+       </div>
+      </div>
+      <div class="scr" data-s="4">
+       <span class="m">harvest.market</span>
+       <div class="lv"><b>harvest is live.</b><span class="m">week 8 · demo day</span><div class="row g16 mt14"><div class="kp"><b>12</b><span class="m">farms</span></div><div class="kp"><b>31</b><span class="m">orders</span></div></div><img src="img/seal_demoday.webp" alt="" width="120" height="120"></div>
+      </div>
+     </div>
+     <div class="ph-tab"><i class="on"></i><i></i><i></i><i></i></div>
+    </div>
+   </div>
+   <div class="jx8-r" aria-hidden="true"><span class="m">week 8</span><b>harvest.market · 12 customers</b></div>
+  </div>
+  <div class="w jx8-now" aria-live="polite"><span class="m c" id="jxW">day 0</span><b id="jxT">a sentence</b><span id="jxD">one line in your notes. nobody else has seen it.</span>
+   <div class="jx8-ticks" id="jxTicks"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+ </div>
+</section>
+
+<!-- 09 · ON YOUR PHONE: FINISH IT, EARN IT -->
+<section id="phone" class="fog" aria-labelledby="h-phone">
+ <div class="w mob">
+  <div class="mob-l">
+   <div class="m c lab r">on your phone</div>
+   <h2 id="h-phone">finish it.<br><span class="hl">earn it.</span></h2>
+   <p class="sub r" style="--d:.2s">when your team ships, the app celebrates it. every launch leaves a seal on the profile of everyone who built it.</p>
+   <ol class="mob-st" id="mobSt">
+    <li class="on"><span class="m">01</span><div><b>the last task is done</b><span>week 8, every box checked.</span></div></li>
+    <li><span class="m">02</span><div><b>harvest goes live</b><span>demo day: real users, a live product.</span></div></li>
+    <li><span class="m">03</span><div><b>the seal is yours</b><span>it lands on your profile, for good.</span></div></li>
+   </ol>
+  </div>
+  <div class="ph r" style="--d:.15s" aria-hidden="true">
+   <div class="ph-scr" id="ph" data-s="0">
+    <div class="ph-sb"><b>9:41</b><span class="ph-isl"></span></div>
+    <div class="ph-wk"><span class="m">harvest · 4 owners</span><b>week 08 / 08</b><div class="wk"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div>
+     <ul class="tk"><li class="d"><i></i>landing page</li><li class="d"><i></i>first 10 customers</li><li id="tkLast"><i></i>demo day slot</li></ul></div>
+    <div class="ph-scrim"></div>
+    <div class="ph-glow"></div>
+    <div class="ph-cf" id="phCf"></div>
+    <img class="ph-seal" src="img/seal_demoday.webp" alt="" width="220" height="220">
+    <div class="ph-sh"><span class="m c">seal unlocked · demo day</span><b>harvest is live.</b><p>season i complete. 4 owners, 25% each. this seal is now on all four profiles.</p>
+     <div class="row g10"><span class="avs"><img src="img/tomas.jpg" alt="" width="40" height="40" loading="lazy"><img src="img/marta.jpg" alt="" width="40" height="40" loading="lazy"><img src="img/leo.jpg" alt="" width="40" height="40" loading="lazy"><img src="img/sam.jpg" alt="" width="40" height="40" loading="lazy"></span><span class="m">+1 seal each</span></div>
+     <span class="btn b full">add to my profile</span><span class="btn o full">share the launch</span></div>
+    <span class="ph-home"></span>
+   </div>
+  </div>
+  <div class="pf r" style="--d:.3s" aria-hidden="true">
+   <div class="row g12"><img src="img/marta.jpg" alt="" width="56" height="56"><div><b>marta ribeiro</b><span>product designer · lisbon</span></div></div>
+   <div class="pf-st"><div><b>3</b><span class="m">businesses</span></div><div><b>2</b><span class="m">launches</span></div><div><b class="c" id="pfN">14</b><span class="m">seals</span></div></div>
+   <span class="m">latest seals</span>
+   <div class="pf-seals" id="pfSeals"><span class="new"><img src="img/seal_demoday.webp" alt="" width="64" height="64"><em class="m c">new</em></span><img src="img/seal_fullteam.webp" alt="" width="64" height="64"><img src="img/seal_design.webp" alt="" width="64" height="64"><img src="img/seal_phi.webp" alt="" width="64" height="64"></div>
+   <p class="pf-n">founders see your seals before they invite you.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 10 · SEALS -->
+<section id="seals" aria-labelledby="h-seals">
+ <div class="w">
+  <div class="top"><div><div class="m c lab r">seals · your track record</div><h2 id="h-seals" class="r" style="--d:.1s">you can’t buy a seal.<br><span class="hl">you earn it.</span></h2></div>
+   <p class="sub r" style="--d:.25s">every business you help launch leaves a seal on your profile. it’s your track record as a builder, and the first thing other owners see.</p></div>
+  <div class="sprof r">
+   <div class="sp-id"><img class="av" src="img/marta.jpg" alt="marta ribeiro" width="96" height="96" loading="lazy"><div><b>marta ribeiro</b><span class="m">product designer · lisbon · 15 h/wk</span></div>
+    <dl class="sp-st"><div><dd>3</dd><dt class="m">businesses launched</dt></div><div><dd>2</dd><dt class="m">seasons</dt></div><div><dd>14</dd><dt class="m">seals</dt></div></dl>
+    <div class="sp-tm"><span class="m">owner of</span><div><i class="tg">harvest</i><i class="tg">fieldbox</i><i class="tg">kiln</i></div></div>
+    <a class="btn b ar" href="#waitlist">invite marta to your idea</a></div>
+   <div class="plate" id="plate">
+    <span class="m pl-l">fundador.app/marta · seals</span><span class="m pl-r" id="plr" aria-live="polite">14 seals · tap the stack</span>
+    <div class="stack" id="stack"></div>
+    <div class="zoom" id="zoom" role="dialog" aria-modal="false" aria-labelledby="zt" hidden><img alt=""><div><span class="m c" id="zn"></span><b id="zt"></b><span id="zh"></span><span class="m" id="zs"></span></div><button class="m zx" id="zx">close ×</button></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+
+
+<!-- 12 · PRICING: simple cards + the founding member banner -->
+<section id="pricing" class="fog" aria-labelledby="h-pricing">
+ <div class="w">
+  <div class="top"><div><div class="m c lab r">pricing</div><h2 id="h-pricing" class="r" style="--d:.1s">a paid community.<br><span class="hl">join a team for $9.</span></h2></div>
+   <p class="sub r" style="--d:.25s">prices at launch. no free plan, so every team is serious. join the waitlist now: the first 100 get founding member pricing.</p></div>
+  <div class="plans p20 p3" id="plans">
+   <article class="card pl r"><div class="row sp"><h3>builder</h3></div><span class="m">for people who join ideas</span><div class="price">$9<small>/ month</small></div><ul class="feat"><li>join any team, equal share</li><li>fundi, basic plan</li><li>weekly check-ins</li></ul><a class="btn k full" href="#waitlist">join the waitlist</a></article>
+   <article class="card pl r hot" style="--d:.1s"><div class="row sp"><h3>founder</h3><span class="tag cobbg">most picked</span></div><span class="m">for people with an idea</span><div class="price">$29<small>/ month</small></div><ul class="feat"><li>post and lead your ideas</li><li>fundi as full ai lead</li><li>reminders and follow-ups</li></ul><a class="btn b full" href="#waitlist">join the waitlist</a></article>
+   <article class="card pl r" style="--d:.2s"><div class="row sp"><h3>studio</h3></div><span class="m">for studios and schools</span><div class="price">$99<small>/ month</small></div><ul class="feat"><li>unlimited projects</li><li>fundi for every team</li><li>priority on demo day</li></ul><a class="btn k full" href="#waitlist">join the waitlist</a></article>
+  </div>
+  <div class="fm r" id="fm">
+   <img class="fm-seal" src="img/seal_f100.webp" alt="" width="190" height="190">
+   <div class="fm-t"><span class="m mint">founding member</span><b>be one of the first 100.</b><p>3 months of builder free, then founder at half price, for life.</p><a class="btn mintb" href="#waitlist">claim your place</a></div>
+   <div class="fm-g"><div class="g100" id="g100" aria-hidden="true"></div><span class="m"><b class="wh" id="fmLeft">37</b> founder places available</span></div>
+  </div>
+ </div>
+</section>
+
+<!-- 13 · QUESTIONS: night, with stickers -->
+<section id="faq" class="night fqn" aria-labelledby="h-faq">
+ <div class="w">
+  <div class="faq">
+   <div class="fq-l"><div class="m lab mint r">questions</div><h2 id="h-faq" class="r" style="--d:.1s">the honest<br><span class="hl">answers.</span></h2>
+    <div class="fq-st" aria-hidden="true"><img class="st1" src="img/seal_phi.webp" alt="" width="260" height="260" data-par="-.4"><img class="st2" src="img/seal_demoday.webp" alt="" width="150" height="150" data-par=".3"></div></div>
+   <div class="faq-l r" style="--d:.2s">
+    <details open><summary>who owns the business?</summary><p>everyone who builds it, in equal parts. if harvest has four owners, each one has 25%, including the person who posted the idea.</p></details>
+    <details><summary>why doesn’t the idea get more?</summary><p>because an idea on its own isn’t a business. the design, the code, the sales and the hours are. equal shares keep everyone pushing like it’s theirs.</p></details>
+    <details><summary>when does fundador open?</summary><p>when the first 100 founders are on the waitlist. then we open in small batches, 20 to 30 people a week, so every team fills fast. season i ends with a live demo day.</p></details>
+    <details><summary>is there a free plan?</summary><p>no. every plan starts with a 7-day trial. builder is $9 a month to join teams; founder is $29 to post and lead your own ideas.</p></details>
+    <details><summary>what does fundi actually do?</summary><p>fundi is the ai lead of every business: it turns the idea into a plan of 8 to 12 weeks, gives each owner their next task, runs the monday check-in, follows up and handles delays. the owners approve the big decisions.</p></details>
+    <details><summary>what happens after demo day?</summary><p>the business is yours. keep growing it with the same owners, and with fundi, in the next season.</p></details>
+    <details><summary>how much time does it take?</summary><p>you choose when you join. most owners give between 10 and 15 hours a week during a season.</p></details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 12b · WAITLIST: everything on the page leads here. role, an optional idea, founding 100, and a referral link to move up -->
+<section id="waitlist" class="wq" aria-labelledby="h-wl">
+ <div class="w wq-in">
+  <div class="wq-l">
+   <span class="m c lab r">waitlist · season i</span>
+   <h2 id="h-wl" class="r" style="--d:.1s">get in before<br><span class="hl">the doors open.</span></h2>
+   <p class="sub r" style="--d:.2s">we open fundador when the first 100 founders are in. leave your role and, if you have one, your idea. it goes live on day one, with its open spots.</p>
+   <div class="wq-f100 r" style="--d:.3s">
+    <div class="wq-bar" aria-hidden="true"><i id="wqBar"></i></div>
+    <div class="row sp"><span class="m"><b id="wqN">63</b> / 100 founding places taken</span><span class="m mint-d">3 months of builder free</span></div>
+   </div>
+   <ol class="wq-steps r" style="--d:.4s">
+    <li><span class="m">01</span><b>join the line</b><p>your role, and your idea if you have one.</p></li>
+    <li><span class="m">02</span><b>invite to move up</b><p>every friend who joins moves you 10 places.</p></li>
+    <li><span class="m">03</span><b>we open in batches</b><p>20 to 30 people a week, so every team fills fast.</p></li>
+   </ol>
+  </div>
+  <div class="wq-card r" style="--d:.2s" id="wqCard">
+   <form class="wq-form" id="wqForm" novalidate>
+    <label class="wq-fld"><span class="m">email</span><input type="email" id="wqEmail" placeholder="you@email.com" autocomplete="email" required></label>
+    <fieldset class="wq-fld"><legend class="m">what do you bring?</legend>
+     <div class="wq-chips" id="wqRole" role="radiogroup">
+      <button type="button" role="radio" aria-checked="false">design</button><button type="button" role="radio" aria-checked="false">dev</button><button type="button" role="radio" aria-checked="false">growth</button><button type="button" role="radio" aria-checked="false">product</button><button type="button" role="radio" aria-checked="false">sales</button><button type="button" role="radio" aria-checked="false">ops</button>
+     </div>
+    </fieldset>
+    <label class="wq-tg"><input type="checkbox" id="wqHas"><i aria-hidden="true"></i><span>i have an idea</span><span class="m">optional</span></label>
+    <div class="wq-idea" id="wqIdea"><div class="wq-idea-in">
+     <label class="wq-fld"><span class="m">your idea, in one line</span><input type="text" id="wqIdeaT" maxlength="120" placeholder="a marketplace for small farms to sell direct to restaurants."></label>
+     <fieldset class="wq-fld"><legend class="m">skills it needs</legend><div class="wq-chips multi" id="wqNeeds"><button type="button" aria-pressed="false">design</button><button type="button" aria-pressed="false">dev</button><button type="button" aria-pressed="false">growth</button><button type="button" aria-pressed="false">product</button><button type="button" aria-pressed="false">sales</button></div></fieldset>
+    </div></div>
+    <input type="text" id="wqWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+    <button class="btn b full wq-go" type="submit">join the waitlist</button>
+    <p class="m wq-err" id="wqErr" aria-live="polite"></p>
+    <p class="m wq-fine">no card now. you only pay when we open, after a 7-day trial.</p>
+   </form>
+   <div class="wq-done" id="wqDone" aria-live="polite" hidden>
+    <canvas id="wqCv" aria-hidden="true"></canvas>
+    <span class="m c">you’re in · founding 100</span>
+    <b class="wq-pos">#<span id="wqPos">64</span> in line</b>
+    <p id="wqMsg">we’ll email you when your batch opens.</p>
+    <div class="wq-ref">
+     <span class="m">invite friends, move up 10 places each</span>
+     <div class="wq-link"><input id="wqLink" readonly value="fundador.app/w/your-code"><button type="button" class="btn k" id="wqCopy">copy</button></div>
+     <div class="wq-share"><a class="btn o" id="wqX" href="#" target="_blank" rel="noopener">post on x</a><a class="btn o" id="wqLi" href="#" target="_blank" rel="noopener">linkedin</a><a class="btn o" id="wqWa" href="#" target="_blank" rel="noopener">whatsapp</a></div>
+     <div class="wq-inv"><span class="m">invited</span><span class="wq-dots" id="wqDots"><i></i><i></i><i></i></span><span class="m" id="wqInv">0 of 3 · +30 places</span></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 13 · CIERRE + FOOTER: white, one line, the links, and the Φ in cobalt halftone rising from the bottom -->
+</main>
+
+<footer class="cz" id="ft">
+ <canvas class="cz-gal" id="czGal" aria-hidden="true"></canvas>
+ <div class="w cz-cta" id="join">
+  <span class="m cz-lab">waitlist open · we open at 100 members · <b id="czLeft">37</b> founding places left</span>
+  <h2 class="cz-h" id="h-join"><span class="cz-w">your</span> <span class="cz-w">business</span> <span class="cz-w">is</span> <span class="cz-w cz-pill" aria-hidden="true"><canvas id="czPill"></canvas></span> <span class="cz-w">one</span> <span class="cz-w cz-join">join</span> <span class="cz-w">away.</span></h2>
+  <div class="ctas cz-ctas"><a class="btn b" href="#waitlist">join the waitlist</a><a class="btn o cz-o" href="#waitlist" data-idea>post your idea</a></div>
+ </div>
+ <div class="w cz-grid">
+  <div class="cz-side cz-l">
+   <div class="cz-brand"><a class="cz-logo" href="#top" aria-label="fundador, back to top"><svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><ellipse cx="13" cy="13" rx="11" ry="5"/><path d="M13 2v22"/></svg><span>FUNDADOR</span></a><p>bring your skills to an idea, or bring yours.<br>build it together. own it equally.</p></div>
+   <nav aria-label="product"><b class="m">product</b><a href="#how">how it works</a><a href="#equity">equity</a><a href="#fundi">fundi</a><a href="#journey">seasons</a><a href="#pricing">pricing</a><a href="#faq">questions</a></nav>
+   <nav aria-label="company"><b class="m">company</b><a href="#">manifesto</a><a href="#">careers</a><a href="#">press</a><a href="#">contact</a></nav>
+  </div>
+  <div class="cz-side cz-r">
+   <nav aria-label="social"><b class="m">social</b><a href="#" rel="noopener">x</a><a href="#" rel="noopener">linkedin</a><a href="#" rel="noopener">instagram</a></nav>
+   <div class="cz-cd"><b class="m">opens at 100 members</b><div class="cd" aria-label="members on the waitlist out of 100"><span><b id="czTaken">63</b><i class="m">of 100 in</i></span><span><b id="czLeft2">37</b><i class="m">places left</i></span></div><a class="btn b" href="#waitlist">join the waitlist →</a></div>
+  </div>
+ </div>
+ <div class="w cz-bt"><span class="m">© 2026 fundador</span><span class="m">made in lisbon · season i</span><span class="m"><a href="#">privacy</a> · <a href="#">terms</a></span></div>
+</footer>
+</body>
+</html>

@@ -35,13 +35,13 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* type scale */
-.t-display { font-size: 40px; line-height: 1.02; letter-spacing: -0.05em; font-weight: 500; }
-.t-title { font-size: 28px; line-height: 1.08; letter-spacing: -0.04em; font-weight: 500; }
-.t-h2 { font-size: 20px; line-height: 1.15; letter-spacing: -0.03em; font-weight: 500; }
-.t-body { font-size: 15px; line-height: 1.45; }
-.t-small { font-size: 13px; line-height: 1.4; }
-.t-label { font-family: var(--font-mono); font-size: 11px; line-height: 1.3; letter-spacing: 0.01em; text-transform: lowercase; }
+/* type scale (utilities, so lg:t-display etc. work on desktop) */
+@utility t-display { font-size: 40px; line-height: 1.02; letter-spacing: -0.05em; font-weight: 500; }
+@utility t-title { font-size: 28px; line-height: 1.08; letter-spacing: -0.04em; font-weight: 500; }
+@utility t-h2 { font-size: 20px; line-height: 1.15; letter-spacing: -0.03em; font-weight: 500; }
+@utility t-body { font-size: 15px; line-height: 1.45; }
+@utility t-small { font-size: 13px; line-height: 1.4; }
+@utility t-label { font-family: var(--font-mono); font-size: 11px; line-height: 1.3; letter-spacing: 0.01em; text-transform: lowercase; }
 
 .dark-surface { background: var(--color-night); color: #fff; }
 

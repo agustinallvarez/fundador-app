@@ -6,7 +6,8 @@ const day = 86_400_000;
 const iso = (offsetDays: number) => new Date(Date.now() + offsetDays * day).toISOString();
 const date = (offsetDays: number) => iso(offsetDays).slice(0, 10);
 
-export const season: Season = { id: 1, name: "season i", startsOn: date(-16), demoDay: date(40), weeks: 8 };
+// up to 12 weeks to build + test, launch until demo day in week 16 (day 105 after kickoff).
+export const season: Season = { id: 1, name: "season i", startsOn: date(-16), demoDay: date(-16 + 105), weeks: 12, demoDayWeek: 16 };
 
 type P = Pick<Profile, "id" | "name" | "avatarUrl">;
 export const people: Record<string, P> = {
@@ -35,7 +36,8 @@ export const viewer: Profile = {
 const outline = [
   { week: 1, title: "brand + landing" },
   { week: 3, title: "first 10 customers" },
-  { week: 7, title: "demo day" },
+  { week: 9, title: "test with real users" },
+  { week: 16, title: "demo day" },
 ];
 
 let spotN = 0;
@@ -134,11 +136,13 @@ export const fundiEvents: FundiEvent[] = [
 ];
 
 export const notifications: Notification[] = [
-  { id: "n1", kind: "fundi", title: "fundi drafted your week 4", body: "11 tasks, about 26 hours across the team.", href: "/fundi", read: false, createdAt: iso(-0.01) },
-  { id: "n2", kind: "task_late", title: "orders api is 1 day late", body: "leo · harvest", href: "/projects/harvest/tasks", read: false, createdAt: iso(-0.08) },
+  { id: "n0", kind: "mention", title: "tomás mentioned you", body: "“hero photo is in files”", href: "/projects/harvest/chat", read: false, createdAt: iso(-0.04), actor: people.tomas },
+  { id: "n1", kind: "fundi", fundiKind: "plan", title: "week 04 plan is ready", body: "harvest · approve by monday 12:00", href: "/fundi", read: false, createdAt: iso(-0.01) },
+  { id: "n2", kind: "task_late", title: "orders api is 1 day late", body: "leo · harvest", href: "/projects/harvest/tasks", read: false, createdAt: iso(-0.08), actor: people.leo },
   { id: "n3", kind: "checkin", title: "friday check-in opens at 17:00", body: "two minutes. what moved, what's stuck.", href: "/projects/harvest/checkin", read: false, createdAt: iso(-0.3) },
   { id: "n4", kind: "spot_filled", title: "someone joined route", body: "the design spot is still open.", href: "/discover/route", read: true, createdAt: iso(-1.2) },
-  { id: "n5", kind: "seal", title: "seal unlocked · first team", body: "you joined harvest.", href: "/profile", read: true, createdAt: iso(-15) },
+  { id: "n6", kind: "join", title: "sam joined harvest as growth", body: "say hi", href: "/inbox/joined/harvest/u-sam", read: true, createdAt: iso(-14), actor: people.sam },
+  { id: "n5", kind: "seal", title: "seal earned · first team", body: "you joined harvest.", href: "/profile/seals/first_team", read: true, createdAt: iso(-15) },
 ];
 
 export const sealsEarned = [
