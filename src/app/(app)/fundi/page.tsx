@@ -38,39 +38,8 @@ export default async function Fundi({ searchParams }: PageProps<"/fundi">) {
   const history = events.filter((e) => !e.needsAction).slice(0, 12);
   const q = `?team=${project.idea.slug}`;
 
-  return (
-    <div className="dark-surface min-h-dvh px-5 pt-6 lg:grid lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] lg:gap-6 lg:px-10 lg:pt-10">
-      {/* desktop (Figma 11.03): feed on the left, the orb on the right */}
-      <div className="min-w-0">
-      <div className="flex items-start justify-between">
-        <div>
-          <Label tone="mint">{project.idea.title} · week {pad(week)}</Label>
-          <h1 className="t-title mt-1">fundi</h1>
-          {access.level === "full" && access.via && <p className="t-label mt-2 w-fit rounded-[6px] bg-night2 px-2 py-1 text-white/70">via {access.via}</p>}
-          {access.level === "basic" && <p className="t-label mt-2 w-fit rounded-[6px] bg-night2 px-2 py-1 text-white/70">basic · your tasks, check-ins, reminders</p>}
-        </div>
-        <FundiFigure state={pending.length ? "thinking" : "ready"} size={120} className="-mr-3 -mt-3 lg:hidden" />
-      </div>
-
-      {projects.length > 1 && (
-        <nav className="mt-3 flex gap-2 overflow-x-auto">
-          {projects.map((p) => (
-            <Link key={p.id} href={`/fundi?team=${p.slug}`} className={`t-label shrink-0 rounded-pill px-3 py-1.5 ${p.id === project.idea.id ? "bg-mint text-ink" : "bg-night2 text-white/70"}`}>{p.title}</Link>
-          ))}
-        </nav>
-      )}
-
-      <div className="mt-4 space-y-2.5">
-        {pending.map((e) => <Pending key={e.id} e={e} />)}
-        {!pending.length && <p className="t-small rounded-card bg-night2 p-4 text-white/70">nothing needs you right now. i&apos;ll ping you if something slips.</p>}
-        {history.map((e) => (
-          <Link key={e.id} href={e.kind === "recap" ? `/fundi/recap/${e.id}` : "#"} className="block rounded-card bg-night2/60 p-4">
-            <p className="t-label text-white/40">{ago(e.createdAt)} · {e.title}</p>
-            <p className="t-small mt-1.5 text-white/85">{e.body}</p>
-          </Link>
-        ))}
-      </div>
-
+  const side = (
+    <>
       {(() => {
         // fundi tracks, it doesn't chat: the week's progress is the call to action
         const all = project.tasks.filter((t) => t.week === week && t.status !== "moved");
@@ -105,13 +74,66 @@ export default async function Fundi({ searchParams }: PageProps<"/fundi">) {
         </div>
       )}
 
+    </>
+  );
+
+  return (
+    <div className="dark-surface min-h-dvh px-5 pt-6 lg:grid lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] lg:gap-6 lg:px-10 lg:pt-10">
+      {/* desktop (Figma 11.03): feed on the left; fundi, the week and the plan on the right */}
+      <div className="min-w-0">
+      <div className="flex items-start justify-between">
+        <div>
+          <Label tone="mint">{project.idea.title} · week {pad(week)}</Label>
+          <h1 className="t-title mt-1">fundi</h1>
+          {access.level === "full" && access.via && <p className="t-label mt-2 w-fit rounded-[6px] bg-night2 px-2 py-1 text-white/70">via {access.via}</p>}
+          {access.level === "basic" && <p className="t-label mt-2 w-fit rounded-[6px] bg-night2 px-2 py-1 text-white/70">basic · your tasks, check-ins, reminders</p>}
+        </div>
+        <FundiFigure state={pending.length ? "thinking" : "ready"} size={120} className="-mr-3 -mt-3 lg:hidden" />
+      </div>
+
+      {projects.length > 1 && (
+        <nav className="mt-3 flex gap-2 overflow-x-auto">
+          {projects.map((p) => (
+            <Link key={p.id} href={`/fundi?team=${p.slug}`} className={`t-label shrink-0 rounded-pill px-3 py-1.5 ${p.id === project.idea.id ? "bg-mint text-ink" : "bg-night2 text-white/70"}`}>{p.title}</Link>
+          ))}
+        </nav>
+      )}
+
+      <div className="mt-4 space-y-2.5">
+        {pending.map((e) => <Pending key={e.id} e={e} />)}
+        {!pending.length && <p className="t-small rounded-card bg-night2 p-4 text-white/70">nothing needs you right now. i&apos;ll ping you if something slips.</p>}
+        {history.map((e) => (
+          <Link key={e.id} href={e.kind === "recap" ? `/fundi/recap/${e.id}` : "#"} className="block rounded-card bg-night2/60 p-4">
+            <p className="t-label text-white/40">{ago(e.createdAt)} · {e.title}</p>
+            <p className="t-small mt-1.5 text-white/85">{e.body}</p>
+          </Link>
+        ))}
+      </div>
+
+      <div className="lg:hidden">{side}</div>
+
       {isDemo && <DemoControls />}
       <div className="h-6" />
       </div>
 
-      <div className="hidden min-w-0 lg:flex lg:justify-end">
-        <div className="lg:sticky lg:top-10 lg:h-fit"><FundiFigure state={pending.length ? "thinking" : "ready"} size={260} /></div>
-      </div>
+      {/* desktop: fundi, what it does, the week and the plan stay in view next to the feed */}
+      <aside className="hidden min-w-0 lg:block">
+        <div className="lg:sticky lg:top-10 lg:max-w-[420px]">
+          <div className="flex items-center gap-4">
+            <FundiFigure state={pending.length ? "thinking" : "ready"} size={120} />
+            <div>
+              <p className="t-label text-mint">{pending.length ? `${pending.length} thing${pending.length > 1 ? "s" : ""} need you` : "all on track"}</p>
+              <p className="t-small mt-1 text-white/60">your team&apos;s project manager. it plans, reminds and follows up. you approve every change.</p>
+            </div>
+          </div>
+          <ul className="mt-5 space-y-2 rounded-card border border-white/10 p-4 text-[13px] text-white/75">
+            <li><span className="t-label mr-2 text-mint">mon</span>drafts the week: 2–3 tasks per person</li>
+            <li><span className="t-label mr-2 text-mint">daily</span>reminds before things are due, follows up when they slip</li>
+            <li><span className="t-label mr-2 text-mint">fri</span>check-in, then a short recap for the team</li>
+          </ul>
+          {side}
+        </div>
+      </aside>
     </div>
   );
 }

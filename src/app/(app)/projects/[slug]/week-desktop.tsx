@@ -12,18 +12,17 @@ export function WeekDesktop({ idea, week, tasks, fundi, menu, children }: { idea
   const slug = idea.slug;
   const role = (m: Idea["members"][number]) => (m.role === "idea" ? "idea" : m.skill === "development" ? "dev" : m.skill);
   return (
-    <div className="hidden px-10 pt-10 lg:block">
+    <div className="hidden px-10 pt-7 lg:block">
       {children}
       <div className="flex items-start justify-between gap-8">
         <div className="min-w-0 flex-1">
-          <Label tone="cobalt">{idea.title} · {idea.season?.name} · {weekLabel(week, idea.season)}</Label>
+          <Label tone="cobalt">{weekLabel(week, idea.season)}</Label>
           <h1 className="t-display mt-1">this week</h1>
           <div className="mt-3 max-w-[760px]"><WeekBar week={week} weeks={weeks} /></div>
         </div>
         <div className="flex flex-col items-end gap-3">
           <div className="flex">{idea.members.map((m, i) => <Avatar key={m.user.id} src={m.user.avatarUrl} name={m.user.name} size={40} ring className={i ? "-ml-2" : ""} />)}</div>
           <div className="flex items-center gap-1">
-            <Link href={`/projects/${slug}/chat`} className="t-small inline-flex h-10 items-center rounded-pill border border-line px-6 font-medium hover:border-ink/30">team chat</Link>
             {menu}
           </div>
         </div>

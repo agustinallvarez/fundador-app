@@ -16,7 +16,7 @@ export default async function FundiSettingsPage({ params }: PageProps<"/fundi/se
   const isLeader = project.idea.owner.id === viewer!.id;
   const status = level === "full" ? `full pm · via ${via}` : level === "paused" ? "paused · leader's plan ended" : level === "basic" ? "basic · your tasks and reminders" : "off";
   return (
-    <div className="min-h-dvh bg-white">
+    <div className="min-h-dvh bg-white lg:mx-10 lg:mt-10 lg:min-h-0 lg:overflow-hidden lg:rounded-card">
       <TopBar back={`/fundi?team=${slug}`} title={`${project.idea.title} · settings`} />
       <div className="px-5 pb-8">
         <div className="flex items-start justify-between border-b border-line py-4">

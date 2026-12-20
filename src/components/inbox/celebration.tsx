@@ -1,6 +1,6 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { clsx } from "clsx";
 import { Button } from "@/components/ui/button";
 import { seenCelebration } from "@/app/inbox-actions";
@@ -18,6 +18,8 @@ export function Celebration({ item, askPush }: { item: C; askPush: boolean }) {
   const [gone, setGone] = useState(false);
   const [built, setBuilt] = useState(false);
   const [, start] = useTransition();
+  // the words never wait on the canvas: if the dots can't animate (hidden tab, slow device), the text still shows
+  useEffect(() => { const t = setTimeout(() => setBuilt(true), 700); return () => clearTimeout(t); }, []);
 
   const close = (to?: string) => {
     setGone(true);
@@ -45,7 +47,7 @@ export function Celebration({ item, askPush }: { item: C; askPush: boolean }) {
   if (item.type === "badge") {
     const reached = item.levels.filter((l) => l <= item.level);
     return (
-      <div className="anim-fade fixed inset-0 z-[60] flex flex-col bg-night px-6 pb-8 pt-12 text-white lg:left-[232px]" role="dialog" aria-modal aria-label={item.title}>
+      <div className="anim-fade fixed inset-0 z-[60] flex flex-col bg-night px-6 pb-8 pt-12 text-white lg:left-[240px]" role="dialog" aria-modal aria-label={item.title}>
         <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col">
           <div className="flex justify-center"><SealBuild size={260} tone="dark" onDone={() => setBuilt(true)} /></div>
           <div className={clsx("mt-auto transition-opacity duration-500", built ? "opacity-100" : "opacity-0")}>
@@ -70,9 +72,9 @@ export function Celebration({ item, askPush }: { item: C; askPush: boolean }) {
   const pct = item.owners ? Math.round(100 / item.owners) : null;
   const next = askPush && item.code === "first_team" ? `/inbox/allow?next=${encodeURIComponent(item.ideaSlug ? `/projects/${item.ideaSlug}` : path)}` : undefined;
   return (
-    <div className="anim-fade fixed inset-0 z-[60] flex flex-col bg-white/95 px-6 pb-8 pt-10 backdrop-blur-md" role="dialog" aria-modal aria-label={`seal unlocked · ${item.label}`}>
-      <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col">
-        <div className="flex flex-1 items-center justify-center"><SealBuild size={300} onDone={() => setBuilt(true)} /></div>
+    <div className="anim-fade fixed inset-0 z-[60] flex flex-col bg-white/95 px-6 pb-8 pt-10 backdrop-blur-md lg:left-[240px] lg:justify-center" role="dialog" aria-modal aria-label={`seal unlocked · ${item.label}`}>
+      <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col lg:flex-none">
+        <div className="flex flex-1 items-center justify-center lg:flex-none"><SealBuild size={300} onDone={() => setBuilt(true)} /></div>
         <div className={clsx("text-center transition-all duration-500", built ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0")}>
           <p className="t-label text-cobalt">seal unlocked · {item.label}</p>
           <h1 className="t-title mt-3">{joined ? `you joined ${item.ideaTitle}.` : item.label + "."}</h1>

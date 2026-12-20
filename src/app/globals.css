@@ -66,6 +66,9 @@ body {
 @media (min-width: 1024px) {
   .app-desk main .rounded-card.border:not([class*="bg-"]) { background: #fff; }
   .app-desk main :is(input, textarea, select)[class*="bg-fog"] { background: #fff; }
-  .app-desk main header.sticky { background: transparent !important; }
   .app-desk main .rounded-pill.border:not([class*="bg-"]) { background: #fff; }
+}
+/* desktop: detail screens (the ones with a top bar) read as one column, not stretched across the screen */
+@media (min-width: 1024px) {
+  main :has(> header.topbar):not(.desk-wide):not(.dark-surface) { max-width: 880px; }
 }

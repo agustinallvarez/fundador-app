@@ -57,7 +57,7 @@ export default async function ProjectWeek({ params, searchParams }: PageProps<"/
     return (
       <div className="pb-16">
         <div className="lg:hidden"><TopBar back="/projects" title={idea.title} right={<Menu items={menu} />} /></div>
-        <div className="px-5 lg:px-10 lg:pt-10">
+        <div className="px-5 lg:px-10 lg:pt-7">
           {banners}
           <OwnerIdea idea={idea} roadmap={roadmap} interviewDone={interviewDone} leader={leader} actions={<>
             <Link href={`${base}/chat`} className={`${pill} bg-cobalt text-white`}>team chat</Link>
