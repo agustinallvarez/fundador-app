@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
-import { googleUrl, outlookUrl } from "@/lib/meetings/calendar-links";
+import { googleUrl } from "@/lib/meetings/calendar-links";
 import { FIRST_CALL_POINTS, isFirstCall, rank } from "@/lib/meetings/rules";
 import { FundiNote } from "@/components/ui/fundi-note";
 import { PROVIDER_LABEL } from "@/lib/meetings/types";
@@ -86,7 +86,7 @@ function Confirmed({ m, slug, projectTitle, people }: { m: NonNullable<Awaited<R
         {m.joinUrl && !past && (
           <a href={m.joinUrl} target="_blank" rel="noopener noreferrer"
             className={`press t-small mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-pill font-medium ${live ? "bg-mint text-ink" : "bg-white text-ink hover:bg-fog"}`}>
-            {live && <span className="live-dot size-[6px]!" aria-hidden />} join {m.provider === "link" ? "the call" : PROVIDER_LABEL[m.provider].split(" · ")[0]}
+            {live && <span className="live-dot size-[6px]!" aria-hidden />} join {PROVIDER_LABEL[m.provider].split(" · ")[0]}
           </a>
         )}
         {m.joinUrl && !past && <p className="t-label mt-2 truncate text-center text-white/40">{m.joinUrl.replace(/^https:\/\//, "")}</p>}
@@ -96,13 +96,11 @@ function Confirmed({ m, slug, projectTitle, people }: { m: NonNullable<Awaited<R
         <>
           <Label className="mt-6">add to your calendar</Label>
           {m.calendarSynced && (
-            <p className="t-small mt-1 text-grey">invites went out from {m.createdBy.name.split(" ")[0]}&apos;s {m.calendarSynced === "google" ? "google calendar" : "outlook"}, so it&apos;s probably in yours already. otherwise, one tap:</p>
+            <p className="t-small mt-1 text-grey">invites went out from {m.createdBy.name.split(" ")[0]}&apos;s google calendar, so it&apos;s probably in yours already. otherwise, one tap:</p>
           )}
-          <div className="mt-2 grid grid-cols-2 gap-2 lg:grid-cols-4">
-            <a className={add} href={googleUrl(ev)} target="_blank" rel="noopener noreferrer">google</a>
-            <a className={add} href={outlookUrl(ev, "outlook.live.com")} target="_blank" rel="noopener noreferrer">outlook.com</a>
-            <a className={add} href={outlookUrl(ev, "outlook.office.com")} target="_blank" rel="noopener noreferrer">outlook work</a>
-            <a className={add} href={`/api/meetings/${m.id}/ics`}>apple · .ics</a>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <a className={add} href={googleUrl(ev)} target="_blank" rel="noopener noreferrer">google calendar</a>
+            <a className={add} href={`/api/meetings/${m.id}/ics`}>other calendar · .ics</a>
           </div>
         </>
       )}

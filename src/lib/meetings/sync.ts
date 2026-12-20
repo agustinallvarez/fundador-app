@@ -4,9 +4,9 @@ import { jitsiUrl } from "./rules";
 import type { CalendarAccount, Meeting } from "./types";
 
 // When a meeting is confirmed: make the call link and put the event in the organizer's calendar,
-// which sends a real invite to everyone on the team (so it shows up in their google / outlook / apple calendar).
+// which sends a real invite to everyone on the team (so it shows up in their calendar).
 // Nothing here is required: without connected accounts the meeting still gets a jitsi link and every
-// member can add it with one tap (google / outlook links or the .ics) or through their calendar feed.
+// member can add it with one tap (google link or the .ics) or through their calendar feed.
 
 export interface SyncIO {
   tokens(account: CalendarAccount): Promise<P.Tokens | null>;
@@ -35,57 +35,30 @@ export async function syncConfirmed(m: Meeting & { slug: string; projectTitle: s
   const requestId = `fundador-${m.id}`;
   const fail = (what: string) => (out.warning = out.warning ?? what);
 
-  // 1 · zoom makes its own link first
-  if (m.provider === "zoom") {
-    try {
-      const t = await token(io, "zoom");
-      if (t) {
-        const z = await P.createZoomMeeting(t, { title, description, startsAt: m.startsAt!, durationMin: m.durationMin });
-        out.joinUrl = z.joinUrl;
-        out.external.zoom = z.eventId;
-      } else fail("zoom isn't connected, so the team got a free jitsi link instead.");
-    } catch {
-      fail("zoom didn't answer, so the team got a free jitsi link instead.");
-    }
-  }
-
-  // 2 · the calendar event (with meet / teams when that's the pick)
-  const order: CalendarAccount[] = m.provider === "teams" ? ["microsoft", "google"] : ["google", "microsoft"];
-  for (const a of order) {
-    const withCall = (a === "google" && m.provider === "google_meet") || (a === "microsoft" && m.provider === "teams");
-    let t: string | null = null;
-    try { t = await token(io, a); } catch { fail(`your ${a} account needs to be connected again.`); }
-    if (!t) continue;
+  // the google calendar event (with a meet link when that's the pick); google sends the invites
+  const withCall = m.provider === "google_meet";
+  let t: string | null = null;
+  try { t = await token(io, "google"); } catch { fail("your google account needs to be connected again."); }
+  if (t) {
     if (!withCall && !out.joinUrl) out.joinUrl = jitsiUrl(m.slug);
     try {
-      const input = { title, description, startsAt: m.startsAt!, durationMin: m.durationMin, attendees, joinUrl: withCall ? null : out.joinUrl, withCall, requestId };
-      const c = a === "google" ? await P.createGoogleEvent(t, input) : await P.createOutlookEvent(t, input);
-      out.external[a] = c.eventId;
+      const c = await P.createGoogleEvent(t, { title, description, startsAt: m.startsAt!, durationMin: m.durationMin, attendees, joinUrl: withCall ? null : out.joinUrl, withCall, requestId });
+      out.external.google = c.eventId;
       out.joinUrl = c.joinUrl ?? out.joinUrl;
-      out.calendarSynced = a;
-      break;
+      out.calendarSynced = "google";
     } catch {
-      fail(`${a === "google" ? "google calendar" : "outlook"} didn't take the event. everyone can still add it from here.`);
+      fail("google calendar didn't take the event. everyone can still add it from here.");
     }
   }
-
-  if ((m.provider === "google_meet" || m.provider === "teams") && out.calendarSynced !== (m.provider === "teams" ? "microsoft" : "google")) {
-    fail(`${m.provider === "teams" ? "microsoft" : "google"} isn't connected, so the team got a free jitsi link instead.`);
-  }
+  if (withCall && out.calendarSynced !== "google") fail("google isn't connected, so the team got a free jitsi link instead.");
   if (!out.joinUrl) out.joinUrl = jitsiUrl(m.slug);
   return out;
 }
 
 export async function cancelExternal(external: Partial<Record<CalendarAccount, string>>, io: SyncIO) {
-  const jobs: Promise<unknown>[] = [];
-  for (const [a, id] of Object.entries(external) as [CalendarAccount, string][]) {
-    jobs.push((async () => {
-      const t = await token(io, a);
-      if (!t) return;
-      if (a === "google") await P.cancelGoogleEvent(t, id);
-      if (a === "microsoft") await P.cancelOutlookEvent(t, id);
-      if (a === "zoom") await P.cancelZoomMeeting(t, id);
-    })().catch(() => undefined));
-  }
-  await Promise.all(jobs);
+  if (!external.google) return;
+  try {
+    const t = await token(io, "google");
+    if (t) await P.cancelGoogleEvent(t, external.google);
+  } catch { /* the meeting is canceled in fundador either way */ }
 }

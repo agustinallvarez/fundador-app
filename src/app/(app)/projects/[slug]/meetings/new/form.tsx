@@ -17,10 +17,7 @@ const SKIP = "fundador_calendar_skip";
 type Person = { id: string; name: string; avatarUrl: string | null };
 const WHERE: { id: MeetingProvider; label: string; hint: string }[] = [
   { id: "google_meet", label: "google meet", hint: "the meet link and the invite come from your google calendar" },
-  { id: "teams", label: "microsoft teams", hint: "the teams link and the invite come from your outlook" },
-  { id: "zoom", label: "zoom", hint: "a zoom link is made for you" },
   { id: "jitsi", label: "jitsi · free video call", hint: "no account needed. the link goes to everyone in the app and in the team chat" },
-  { id: "link", label: "my own link", hint: "paste any https link" },
 ];
 
 /** local yyyy-mm-dd + hh:mm in the browser's zone → UTC ISO */
@@ -36,15 +33,13 @@ export function NewMeetingForm({ slug, team, connections, ready, notice }: {
   const [days, setDays] = useState<string[]>([]);
   const [times, setTimes] = useState<string[]>([]);
   const [custom, setCustom] = useState("");
-  const [provider, setProvider] = useState<MeetingProvider>(() => (connections.some((c) => c.account === "google") ? "google_meet" : connections.some((c) => c.account === "microsoft") ? "teams" : "jitsi"));
-  const [link, setLink] = useState("");
+  const [provider, setProvider] = useState<MeetingProvider>(() => (connections.some((c) => c.account === "google") ? "google_meet" : "jitsi"));
   const [removed, setRemoved] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [now] = useState(() => Date.now());
   // first meeting someone proposes: ask them to connect their calendar before anything else
-  const anyReady = (["google", "microsoft"] as const).some((a) => ready[a]);
-  const [askConnect, setAskConnect] = useState(() => connections.length === 0 && anyReady);
+  const [askConnect, setAskConnect] = useState(() => connections.length === 0 && !!ready.google);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- they already chose "not now" on this device
     if (localStorage.getItem(SKIP)) setAskConnect(false);
@@ -58,7 +53,7 @@ export function NewMeetingForm({ slug, team, connections, ready, notice }: {
     try {
       const d = JSON.parse(raw);
       /* eslint-disable react-hooks/set-state-in-effect -- restoring a saved draft once on mount */
-      setTitle(d.title); setNote(d.note); setDuration(d.duration); setDays(d.days); setTimes(d.times); setLink(d.link);
+      setTitle(d.title); setNote(d.note); setDuration(d.duration); setDays(d.days); setTimes(d.times);
       if (d.provider) setProvider(d.provider);
       /* eslint-enable react-hooks/set-state-in-effect */
     } catch { /* ignore */ }
@@ -85,15 +80,15 @@ export function NewMeetingForm({ slug, team, connections, ready, notice }: {
 
   const toggle = (list: string[], v: string, set: (x: string[]) => void) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v].sort());
   const connect = (a: CalendarAccount) => {
-    sessionStorage.setItem(DRAFT, JSON.stringify({ title, note, duration, days, times, link, provider }));
-    // full page load on purpose: the api route redirects to google / microsoft / zoom
+    sessionStorage.setItem(DRAFT, JSON.stringify({ title, note, duration, days, times, provider }));
+    // full page load on purpose: the api route redirects to google
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.href = `/api/calendar/connect/${a}?back=${encodeURIComponent(`/projects/${slug}/meetings/new`)}`;
   };
 
   const submit = () => start(async () => {
     setError(null);
-    const res = await proposeMeeting({ slug, title, note, durationMin: duration, provider, link, options: options.map((o) => o.iso), tz });
+    const res = await proposeMeeting({ slug, title, note, durationMin: duration, provider, options: options.map((o) => o.iso), tz });
     if (res && !res.ok) setError(res.error);
   });
 
@@ -191,11 +186,6 @@ export function NewMeetingForm({ slug, team, connections, ready, notice }: {
                   <button type="button" onClick={() => connect(acc)} className="press t-small inline-flex h-9 shrink-0 items-center rounded-pill bg-ink px-4 font-medium text-white">connect {acc}</button>
                 </div>
               )}
-              {on && w.id === "link" && (
-                <div className="border-t border-cobalt/15 px-4 py-3">
-                  <input value={link} onChange={(e) => setLink(e.target.value)} type="url" placeholder="https://…" className="h-10 w-full rounded-[10px] bg-white px-3 text-[14px] outline-none focus:ring-1 focus:ring-cobalt" aria-label="meeting link" />
-                </div>
-              )}
             </div>
           );
         })}
@@ -205,7 +195,7 @@ export function NewMeetingForm({ slug, team, connections, ready, notice }: {
       <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500} placeholder="what we'll cover" className="mt-2 w-full resize-none rounded-card bg-fog p-4 text-[14px] outline-none focus:ring-1 focus:ring-cobalt" />
 
       {error && <p className="t-small mt-4 text-center text-red">{error}</p>}
-      <Button className="mt-6" disabled={pending || !options.length || tooMany || title.trim().length < 2 || blocked || (provider === "link" && !/^https:\/\//.test(link))} onClick={submit}>
+      <Button className="mt-6" disabled={pending || !options.length || tooMany || title.trim().length < 2 || blocked} onClick={submit}>
         {pending ? "sending…" : !options.length ? "pick a day and a time" : tooMany ? `remove ${options.length - MAX_OPTIONS} time${options.length - MAX_OPTIONS > 1 ? "s" : ""}` : blocked ? `connect ${needs} or pick jitsi` : options.length === 1 ? "set it and invite the team" : `send ${options.length} times to the team`}
       </Button>
       <p className="t-label mt-3 text-center text-grey">everyone gets a notification. you can always set a time yourself.</p>
@@ -217,8 +207,6 @@ export function NewMeetingForm({ slug, team, connections, ready, notice }: {
 function ConnectFirst({ ready, onConnect, onSkip }: { ready: Record<string, boolean>; onConnect: (a: CalendarAccount) => void; onSkip: () => void }) {
   const ACC: { id: CalendarAccount; label: string; what: string }[] = [
     { id: "google", label: "google", what: "gmail · google calendar · meet links" },
-    { id: "microsoft", label: "microsoft", what: "outlook · microsoft 365 · teams links" },
-    { id: "zoom", label: "zoom", what: "zoom links (add google or microsoft too for the invites)" },
   ];
   return (
     <div className="anim-rise px-5 pb-12 lg:px-10">

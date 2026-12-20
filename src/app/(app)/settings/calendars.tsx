@@ -7,8 +7,6 @@ import { Disconnect, CopyFeed } from "./calendar-buttons";
 
 const INFO: Record<CalendarAccount, { name: string; what: string }> = {
   google: { name: "google", what: "meet links + invites from your google calendar" },
-  microsoft: { name: "microsoft", what: "teams links + invites from outlook / microsoft 365" },
-  zoom: { name: "zoom", what: "zoom links for the meetings you set up" },
 };
 
 // Settings · calendars: connect the accounts that make call links, and subscribe to your meetings feed.
@@ -24,14 +22,13 @@ export async function Calendars({ connected, failed }: { connected: string | nul
 
       <p className="t-label mt-5 text-grey">your meetings in any calendar</p>
       <p className="t-small mt-1 text-grey">subscribe once. every meeting your teams set shows up by itself, and moves or cancellations update too.</p>
-      <div className="mt-3 grid grid-cols-3 gap-2">
-        <a className={sub} href={feed.google} target="_blank" rel="noopener noreferrer">google</a>
-        <a className={sub} href={feed.outlook} target="_blank" rel="noopener noreferrer">outlook</a>
-        <a className={sub} href={feed.apple}>apple</a>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <a className={sub} href={feed.google} target="_blank" rel="noopener noreferrer">google calendar</a>
+        <a className={sub} href={feed.apple}>apple calendar</a>
       </div>
       <CopyFeed url={feed.url} />
 
-      <p className="t-label mt-8 text-grey">make call links by themselves</p>
+      <p className="t-label mt-8 text-grey">make meet links by themselves</p>
       <p className="t-small mt-1 text-grey">when a meeting you organize gets its time, fundador creates the call and sends the invite from your account. you only connect once.</p>
       <ul className="mt-3">
         {CALENDAR_ACCOUNTS.map((a) => {

@@ -3,11 +3,8 @@ import { SITE_URL } from "../env";
 import { endOf } from "./rules";
 import type { CalendarAccount } from "./types";
 
-// OAuth + "create the event" for the three accounts people use most.
-// google    → Google Calendar event with a Meet link; Google emails the invite to every attendee.
-// microsoft → Outlook / Microsoft 365 event with a Teams link; Outlook sends the invites.
-// zoom      → a Zoom meeting (link only; the calendar invite comes from google/outlook if connected, or the .ics).
-// Each one only turns on when its client id + secret are set (see .env.example).
+// OAuth + "create the event" for google: a Google Calendar event with a Meet link,
+// and Google emails the invite to every attendee. Turns on when GOOGLE_CLIENT_ID + SECRET are set.
 
 export interface Tokens {
   accessToken: string;
@@ -33,21 +30,6 @@ const CONF: Record<CalendarAccount, Conf> = {
     scope: "openid email https://www.googleapis.com/auth/calendar.events",
     extra: { access_type: "offline", prompt: "consent", include_granted_scopes: "true" },
   },
-  microsoft: {
-    id: process.env.MICROSOFT_CLIENT_ID,
-    secret: process.env.MICROSOFT_CLIENT_SECRET,
-    authorize: "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
-    token: "https://login.microsoftonline.com/common/oauth2/v2.0/token",
-    scope: "offline_access openid email User.Read Calendars.ReadWrite",
-    extra: { response_mode: "query", prompt: "select_account" },
-  },
-  zoom: {
-    id: process.env.ZOOM_CLIENT_ID,
-    secret: process.env.ZOOM_CLIENT_SECRET,
-    authorize: "https://zoom.us/oauth/authorize",
-    token: "https://zoom.us/oauth/token",
-    scope: "",
-  },
 };
 
 export const redirectUri = (a: CalendarAccount) => `${SITE_URL}/api/calendar/callback/${a}`;
@@ -61,11 +43,8 @@ export function authorizeUrl(a: CalendarAccount, state: string) {
 
 async function tokenCall(a: CalendarAccount, body: Record<string, string>) {
   const c = CONF[a];
-  const headers: Record<string, string> = { "content-type": "application/x-www-form-urlencoded" };
-  const form: Record<string, string> = { ...body };
-  if (a === "zoom") headers.authorization = `Basic ${btoa(`${c.id}:${c.secret}`)}`;
-  else Object.assign(form, { client_id: c.id!, client_secret: c.secret! }, a === "microsoft" ? { scope: c.scope } : {});
-  const res = await fetch(c.token, { method: "POST", headers, body: new URLSearchParams(form) });
+  const form = { ...body, client_id: c.id!, client_secret: c.secret! };
+  const res = await fetch(c.token, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(form) });
   const json = (await res.json()) as Record<string, unknown>;
   if (!res.ok || typeof json.access_token !== "string") throw new Error(`${a} token: ${res.status} ${String(json.error_description ?? json.error ?? json.reason ?? "")}`);
   return {
@@ -86,9 +65,7 @@ export async function exchangeCode(a: CalendarAccount, code: string): Promise<To
   const t = await tokenCall(a, { grant_type: "authorization_code", code, redirect_uri: redirectUri(a) });
   let email: string | null = null;
   try {
-    if (a === "google") email = (await api("https://openidconnect.googleapis.com/v1/userinfo", t.accessToken)).email ?? null;
-    if (a === "microsoft") { const me = await api("https://graph.microsoft.com/v1.0/me", t.accessToken); email = me.mail ?? me.userPrincipalName ?? null; }
-    if (a === "zoom") email = (await api("https://api.zoom.us/v2/users/me", t.accessToken)).email ?? null;
+    email = (await api("https://openidconnect.googleapis.com/v1/userinfo", t.accessToken)).email ?? null;
   } catch { /* the email is only a label */ }
   return { ...t, email };
 }
@@ -106,9 +83,9 @@ export interface EventInput {
   startsAt: string;
   durationMin: number;
   attendees: string[];
-  /** set when the link already exists (zoom / jitsi / own link); otherwise the provider makes one */
+  /** set when the link already exists (jitsi); otherwise google makes a meet link */
   joinUrl: string | null;
-  /** ask google / microsoft to attach their own call (meet / teams) */
+  /** ask google to attach a meet call */
   withCall: boolean;
   requestId: string;
 }
@@ -135,48 +112,4 @@ export async function createGoogleEvent(token: string, e: EventInput): Promise<C
 
 export async function cancelGoogleEvent(token: string, eventId: string) {
   await api(`https://www.googleapis.com/calendar/v3/calendars/primary/events/${encodeURIComponent(eventId)}?sendUpdates=all`, token, { method: "DELETE" });
-}
-
-const graphTime = (iso: string) => ({ dateTime: iso.slice(0, 19), timeZone: "UTC" });
-export async function createOutlookEvent(token: string, e: EventInput): Promise<Created> {
-  const body = {
-    subject: e.title,
-    body: { contentType: "text", content: e.description },
-    start: graphTime(e.startsAt),
-    end: graphTime(endOf(e.startsAt, e.durationMin)),
-    attendees: e.attendees.map((address) => ({ emailAddress: { address }, type: "required" })),
-    ...(e.joinUrl ? { location: { displayName: e.joinUrl } } : {}),
-    // work / school accounts get a teams link; personal outlook.com accounts get their default (skype/teams) one
-    ...(e.withCall ? { isOnlineMeeting: true, onlineMeetingProvider: "teamsForBusiness" } : {}),
-    transactionId: e.requestId,
-  };
-  let r: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-  try {
-    r = await api("https://graph.microsoft.com/v1.0/me/events", token, { method: "POST", body: JSON.stringify(body) });
-  } catch (err) {
-    if (!e.withCall) throw err;
-    // personal accounts can't do teamsForBusiness: let outlook pick the account's own online meeting
-    const { onlineMeetingProvider: _drop, ...rest } = body as typeof body & { onlineMeetingProvider?: string }; // eslint-disable-line @typescript-eslint/no-unused-vars
-    r = await api("https://graph.microsoft.com/v1.0/me/events", token, { method: "POST", body: JSON.stringify({ ...rest, transactionId: `${e.requestId}-2` }) });
-  }
-  return { eventId: r.id, joinUrl: e.withCall ? r.onlineMeeting?.joinUrl ?? r.onlineMeetingUrl ?? null : e.joinUrl };
-}
-
-export async function cancelOutlookEvent(token: string, eventId: string) {
-  await api(`https://graph.microsoft.com/v1.0/me/events/${encodeURIComponent(eventId)}/cancel`, token, { method: "POST", body: JSON.stringify({ comment: "canceled in fundador" }) });
-}
-
-export async function createZoomMeeting(token: string, e: Pick<EventInput, "title" | "description" | "startsAt" | "durationMin">): Promise<Created> {
-  const r = await api("https://api.zoom.us/v2/users/me/meetings", token, {
-    method: "POST",
-    body: JSON.stringify({
-      topic: e.title, type: 2, start_time: e.startsAt.replace(/\.\d{3}Z$/, "Z"), duration: e.durationMin, timezone: "UTC", agenda: e.description.slice(0, 1900),
-      settings: { join_before_host: true, waiting_room: false },
-    }),
-  });
-  return { eventId: String(r.id), joinUrl: r.join_url ?? null };
-}
-
-export async function cancelZoomMeeting(token: string, id: string) {
-  await api(`https://api.zoom.us/v2/meetings/${encodeURIComponent(id)}`, token, { method: "DELETE" });
 }

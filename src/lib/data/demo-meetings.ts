@@ -1,7 +1,7 @@
 import "server-only";
 import { store } from "./demo-store";
 import * as seed from "../demo/seed-meetings";
-import { autoPick, isFirstCall, isSafeUrl, jitsiUrl, setMessage } from "../meetings/rules";
+import { autoPick, isFirstCall, jitsiUrl, setMessage } from "../meetings/rules";
 import type { DemoMeeting } from "../demo/seed-meetings";
 import type { CalendarAccount, Meeting } from "../meetings/types";
 import type { MeetingsSource } from "./meetings-source";
@@ -33,11 +33,9 @@ function fakeSync(m: DemoMeeting, slug: string): string | null {
   const c = cals();
   let warning: string | null = null;
   if (m.provider === "google_meet" && c.google) m.joinUrl = `https://meet.google.com/${rnd(3)}-${rnd(4)}-${rnd(3)}`;
-  else if (m.provider === "teams" && c.microsoft) m.joinUrl = `https://teams.microsoft.com/l/meetup-join/demo-${rnd(12)}`;
-  else if (m.provider === "zoom" && c.zoom) m.joinUrl = `https://zoom.us/j/${rnd(10, "0123456789")}`;
-  else if (m.provider !== "link" && m.provider !== "jitsi") warning = `${m.provider === "zoom" ? "zoom" : m.provider === "teams" ? "microsoft" : "google"} isn't connected, so the team got a free jitsi link instead.`;
+  else if (m.provider === "google_meet") warning = "google isn't connected, so the team got a free jitsi link instead.";
   if (!m.joinUrl) m.joinUrl = jitsiUrl(slug);
-  m.calendarSynced = m.provider === "teams" && c.microsoft ? "microsoft" : c.google ? "google" : c.microsoft ? "microsoft" : null;
+  m.calendarSynced = c.google ? "google" : null;
   return warning;
 }
 
@@ -68,7 +66,7 @@ export const demoMeetings: MeetingsSource = {
     const opts = [...new Set(input.options)].sort().map((startsAt, i) => ({ id: `op${Date.now()}-${i}`, startsAt }));
     const m: DemoMeeting = {
       id: `mt${Date.now()}`, ideaId: input.ideaId, title: input.title, note: input.note, durationMin: input.durationMin, provider: input.provider,
-      joinUrl: input.provider === "link" && isSafeUrl(input.link) ? input.link : null, status: "polling", startsAt: null,
+      joinUrl: null, status: "polling", startsAt: null,
       createdBy: viewerId(), createdAt: new Date().toISOString(), tz: input.tz, options: opts, answers: { [viewerId()]: opts.map((o) => o.id) },
       calendarSynced: null, external: {},
     };

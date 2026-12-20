@@ -3,12 +3,12 @@ import type { Profile } from "../types";
 // Team meetings: someone proposes a day and a few times, everyone ticks what works,
 // the slot everyone can make is picked, and it lands in each person's calendar with a call link.
 
-/** Where the call happens. google_meet / teams / zoom create the link through the organizer's connected account. */
-export const MEETING_PROVIDERS = ["google_meet", "teams", "zoom", "jitsi", "link"] as const;
+/** Where the call happens. google_meet is created through the organizer's connected google account; jitsi is the free plan b. */
+export const MEETING_PROVIDERS = ["google_meet", "jitsi"] as const;
 export type MeetingProvider = (typeof MEETING_PROVIDERS)[number];
 
-/** Accounts a person can connect. google → Meet + Google Calendar, microsoft → Teams + Outlook. */
-export const CALENDAR_ACCOUNTS = ["google", "microsoft", "zoom"] as const;
+/** Accounts a person can connect. google → Meet + Google Calendar. */
+export const CALENDAR_ACCOUNTS = ["google"] as const;
 export type CalendarAccount = (typeof CALENDAR_ACCOUNTS)[number];
 
 export const DURATIONS = [15, 30, 45, 60] as const;
@@ -40,7 +40,7 @@ export interface Meeting {
   options: MeetingOption[];
   /** who has answered (even if nothing worked for them) */
   answered: string[];
-  /** set when the event was created in the organizer's google / outlook calendar (invites went out from there) */
+  /** set when the event was created in the organizer's google calendar (invites went out from there) */
   calendarSynced: CalendarAccount | null;
 }
 
@@ -50,7 +50,6 @@ export interface NewMeetingInput {
   note: string | null;
   durationMin: number;
   provider: MeetingProvider;
-  link: string | null;
   options: string[]; // ISO instants
   tz: string;
 }
@@ -62,14 +61,9 @@ export interface CalendarConnection {
 
 export const PROVIDER_LABEL: Record<MeetingProvider, string> = {
   google_meet: "google meet",
-  teams: "microsoft teams",
-  zoom: "zoom",
   jitsi: "jitsi · free video call",
-  link: "my own link",
 };
 /** which connected account each provider needs to create the link by itself */
 export const PROVIDER_ACCOUNT: Partial<Record<MeetingProvider, CalendarAccount>> = {
   google_meet: "google",
-  teams: "microsoft",
-  zoom: "zoom",
 };

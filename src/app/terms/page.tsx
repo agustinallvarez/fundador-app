@@ -28,7 +28,7 @@ export default function Terms() {
       </ul>
 
       <h2>connected accounts</h2>
-      <p>if you connect google, microsoft or zoom, fundador acts on your behalf only to create and manage the meetings you organize. see the <Link className="underline" href="/privacy">privacy policy</Link>.</p>
+      <p>if you connect google, fundador acts on your behalf only to create and manage the meetings you organize. see the <Link className="underline" href="/privacy">privacy policy</Link>.</p>
 
       <h2>acceptable use</h2>
       <p>no harassment, spam, illegal content or attempts to break or misuse the service. we may suspend accounts that break these rules.</p>

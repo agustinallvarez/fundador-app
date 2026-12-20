@@ -4,7 +4,7 @@ import { exchangeCode } from "@/lib/meetings/providers";
 import { CALENDAR_ACCOUNTS, type CalendarAccount } from "@/lib/meetings/types";
 import { safeBack, withParam } from "@/lib/meetings/rules";
 
-// OAuth redirect from google / microsoft / zoom. Saves the tokens (server-only table) and goes back.
+// OAuth redirect from google. Saves the tokens (server-only table) and goes back.
 export async function GET(req: NextRequest, ctx: RouteContext<"/api/calendar/callback/[account]">) {
   const { account } = await ctx.params;
   let saved: { state?: string; account?: string; back?: string } = {};

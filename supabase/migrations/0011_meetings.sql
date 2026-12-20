@@ -2,7 +2,7 @@
 -- Someone proposes a day and a few times, every member ticks what works, the slot everyone can make
 -- is picked on its own (or the organizer picks), and it goes to everyone's calendar with a call link.
 -- Call links / calendar events are made by the app server (src/lib/meetings/sync.ts) with the
--- organizer's connected google / microsoft / zoom account; tokens live in calendar_connections,
+-- organizer's connected google account; tokens live in calendar_connections,
 -- which only service_role can read.
 
 create table meetings (
@@ -12,13 +12,13 @@ create table meetings (
   title text not null check (char_length(title) between 2 and 80),
   note text check (char_length(note) <= 500),
   duration_min int not null default 30 check (duration_min between 10 and 240),
-  provider text not null default 'jitsi' check (provider in ('google_meet','teams','zoom','jitsi','link')),
+  provider text not null default 'jitsi' check (provider in ('google_meet','jitsi')),
   join_url text check (join_url is null or join_url ~ '^https://'),
   status text not null default 'polling' check (status in ('polling','confirmed','canceled')),
   starts_at timestamptz,
   tz text not null default 'UTC',
-  calendar_synced text check (calendar_synced in ('google','microsoft')),
-  external jsonb not null default '{}'::jsonb,   -- event / meeting ids in google, outlook, zoom
+  calendar_synced text check (calendar_synced in ('google')),
+  external jsonb not null default '{}'::jsonb,   -- event / meeting ids in google
   created_at timestamptz not null default now()
 );
 create index meetings_idea on meetings (idea_id, status, starts_at);
@@ -41,7 +41,7 @@ create table meeting_answers (
 -- oauth tokens: never readable by the api roles, only by the server (service_role)
 create table calendar_connections (
   user_id uuid not null references profiles on delete cascade,
-  account text not null check (account in ('google','microsoft','zoom')),
+  account text not null check (account in ('google')),
   email text,
   access_token text not null,
   refresh_token text,

@@ -2,7 +2,7 @@ import "server-only";
 import { createClient, createServiceClient } from "../supabase/server";
 import { SITE_URL } from "../env";
 import { cancelExternal, syncConfirmed, type SyncIO } from "../meetings/sync";
-import { isFirstCall, isSafeUrl, setMessage } from "../meetings/rules";
+import { isFirstCall, setMessage } from "../meetings/rules";
 import type { Tokens } from "../meetings/providers";
 import type { CalendarAccount, Meeting } from "../meetings/types";
 import type { MeetingsSource } from "./meetings-source";
@@ -97,7 +97,7 @@ export const supabaseMeetings: MeetingsSource = {
     const { sb } = await ctx();
     const { data: id, error } = await sb.rpc("create_meeting", {
       p_idea: input.ideaId, p_title: input.title, p_note: input.note ?? "", p_duration: input.durationMin, p_provider: input.provider,
-      p_link: isSafeUrl(input.link) ? input.link : null, p_options: input.options, p_tz: input.tz,
+      p_link: null, p_options: input.options, p_tz: input.tz,
     });
     if (error) throw new Error(error.message);
     const confirmed = input.options.length === 1;

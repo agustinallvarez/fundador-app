@@ -51,7 +51,7 @@ export default async function Meetings({ params }: PageProps<"/projects/[slug]/m
           <Link href="/settings?s=calendars" className="group mt-8 flex items-center justify-between gap-4 rounded-card bg-fog p-4">
             <div>
               <p className="text-[14px] font-medium">get meetings in your calendar on their own</p>
-              <p className="t-label text-grey">connect google, outlook or zoom · or subscribe once from apple calendar</p>
+              <p className="t-label text-grey">connect google for meet links · or plan it on jitsi, free</p>
             </div>
             <span className="nudge text-cobalt">→</span>
           </Link>

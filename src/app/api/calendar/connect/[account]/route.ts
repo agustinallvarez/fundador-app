@@ -5,7 +5,7 @@ import { accountReady, authorizeUrl } from "@/lib/meetings/providers";
 import { safeBack, withParam } from "@/lib/meetings/rules";
 import { CALENDAR_ACCOUNTS, type CalendarAccount } from "@/lib/meetings/types";
 
-// Starts "connect google / microsoft / zoom". The state cookie ties the callback to this browser.
+// Starts "connect google". The state cookie ties the callback to this browser.
 export async function GET(req: NextRequest, ctx: RouteContext<"/api/calendar/connect/[account]">) {
   const { account } = await ctx.params;
   const back = safeBack(req.nextUrl.searchParams.get("back"));
