@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/data";
 import { SITE_URL } from "@/lib/env";
 import { googleUrl, outlookUrl } from "@/lib/meetings/calendar-links";
-import { rank } from "@/lib/meetings/rules";
+import { FIRST_CALL_POINTS, isFirstCall, rank } from "@/lib/meetings/rules";
+import { FundiNote } from "@/components/ui/fundi-note";
 import { PROVIDER_LABEL } from "@/lib/meetings/types";
 import { Avatar, Chip, Label } from "@/components/ui/bits";
 import { TopBar } from "@/components/app/top-bar";
@@ -15,8 +16,9 @@ import { CancelMeeting } from "./cancel";
 export default async function MeetingPage({ params, searchParams }: PageProps<"/projects/[slug]/meetings/[id]">) {
   const [{ slug, id }, sp] = await Promise.all([params, searchParams]);
   const { idea, viewer, leader } = await loadProject(slug);
-  const m = await db.meeting(id);
+  const [m, all] = await Promise.all([db.meeting(id), db.meetings(idea.id)]);
   if (!m || m.ideaId !== idea.id) notFound();
+  const firstCall = m.status !== "canceled" && !isPast(m) && isFirstCall(m, all);
   const manage = m.createdBy.id === viewer.id || leader;
   const warn = typeof sp.warn === "string" ? sp.warn : null;
   const banner = sp.set ? "it's set. everyone got a notification." : sp.sent ? "sent. everyone gets a notification and picks what works." : sp.answered ? "thanks. your times are in." : null;
@@ -50,6 +52,15 @@ export default async function MeetingPage({ params, searchParams }: PageProps<"/
               mine={m.options.filter((o) => o.yes.some((p) => p.id === viewer.id)).map((o) => o.id)} answered={m.answered.includes(viewer.id)}
               manage={manage} members={idea.members.length} />
           </>
+        )}
+
+        {firstCall && (
+          <FundiNote label="fundi · your first call" className="mt-6">
+            <p>first time the whole team talks. cover these and you leave with a plan:</p>
+            <ol className="mt-2 space-y-1.5">
+              {FIRST_CALL_POINTS.map((p, i) => <li key={p} className="flex gap-2"><span className="t-label mt-[3px] text-mint">{i + 1}</span><span>{p}</span></li>)}
+            </ol>
+          </FundiNote>
         )}
 
         {manage && m.status !== "canceled" && !isPast(m) && <CancelMeeting slug={slug} meetingId={m.id} />}

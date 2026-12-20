@@ -64,7 +64,17 @@ export function LiveChat({ ideaId, viewerId, initial, members, draft }: { ideaId
       <div className="flex-1 space-y-3 px-4 pb-4" aria-live="polite">
         {list.length === 0 && <p className="t-small pt-16 text-center text-grey">no messages yet. say hi to the team.</p>}
         {list.map((m) => {
-          if (!m.user) return <FundiNote key={m.id} meta={ago(m.createdAt)}>{m.body}</FundiNote>;
+          if (!m.user) {
+            // "join: https://…" in a fundi message becomes a button (meeting set)
+            const join = m.body.match(/^join: (https:\/\/\S+)$/m)?.[1];
+            const text = join ? m.body.replace(/^join: \S+\n*/m, "") : m.body;
+            return (
+              <FundiNote key={m.id} meta={ago(m.createdAt)}
+                action={join ? <a href={join} target="_blank" rel="noopener noreferrer" className="press t-small inline-flex h-9 items-center rounded-pill bg-mint px-4 font-medium text-ink hover:bg-[#3fd894]">join the call ↗</a> : undefined}>
+                <span className="whitespace-pre-wrap">{text}</span>
+              </FundiNote>
+            );
+          }
           const mine = m.user.id === viewerId;
           return (
             <div key={m.id} className={`flex items-end gap-2 ${mine ? "justify-end" : ""}`}>

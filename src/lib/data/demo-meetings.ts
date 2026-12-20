@@ -1,7 +1,7 @@
 import "server-only";
 import { store } from "./demo-store";
 import * as seed from "../demo/seed-meetings";
-import { autoPick, isSafeUrl, jitsiUrl } from "../meetings/rules";
+import { autoPick, isFirstCall, isSafeUrl, jitsiUrl, setMessage } from "../meetings/rules";
 import type { DemoMeeting } from "../demo/seed-meetings";
 import type { CalendarAccount, Meeting } from "../meetings/types";
 import type { MeetingsSource } from "./meetings-source";
@@ -49,7 +49,7 @@ function confirm(m: DemoMeeting, optionId: string) {
   m.startsAt = o.startsAt;
   const warning = fakeSync(m, idea.slug);
   const when = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: m.tz }).format(new Date(o.startsAt)).toLowerCase();
-  store.messages.push({ id: `m${Date.now()}`, ideaId: m.ideaId, user: null, body: `${m.title} is set for ${when}. it's in meetings, with the call link and add-to-calendar.`, createdAt: new Date().toISOString() });
+  store.messages.push({ id: `m${Date.now()}`, ideaId: m.ideaId, user: null, body: setMessage(m.title, when, m.joinUrl, isFirstCall(m, list().filter((x) => x.ideaId === m.ideaId))), createdAt: new Date().toISOString() });
   store.notifications.unshift({ id: `n${Date.now()}${Math.random()}`, kind: "system", title: `${m.title} is set`, body: when, href: `/projects/${idea.slug}/meetings/${m.id}`, read: false, createdAt: new Date().toISOString() });
   return { ok: true as const, warning };
 }

@@ -64,7 +64,7 @@ export const PROVIDER_LABEL: Record<MeetingProvider, string> = {
   google_meet: "google meet",
   teams: "microsoft teams",
   zoom: "zoom",
-  jitsi: "free video link (jitsi)",
+  jitsi: "jitsi · free video call",
   link: "my own link",
 };
 /** which connected account each provider needs to create the link by itself */

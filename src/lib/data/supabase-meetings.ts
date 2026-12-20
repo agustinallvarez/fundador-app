@@ -2,7 +2,7 @@ import "server-only";
 import { createClient, createServiceClient } from "../supabase/server";
 import { SITE_URL } from "../env";
 import { cancelExternal, syncConfirmed, type SyncIO } from "../meetings/sync";
-import { isSafeUrl } from "../meetings/rules";
+import { isFirstCall, isSafeUrl, setMessage } from "../meetings/rules";
 import type { Tokens } from "../meetings/providers";
 import type { CalendarAccount, Meeting } from "../meetings/types";
 import type { MeetingsSource } from "./meetings-source";
@@ -67,6 +67,11 @@ async function afterConfirm(meetingId: string): Promise<string | null> {
     const idea = r.idea as Row;
     const res = await syncConfirmed({ ...m, slug: idea.slug, projectTitle: idea.title, projectUrl: `${SITE_URL}/projects/${idea.slug}/meetings/${m.id}` }, emails, io(r.created_by));
     await admin.from("meetings").update({ join_url: res.joinUrl, calendar_synced: res.calendarSynced, external: res.external }).eq("id", meetingId);
+    const { data: others } = await admin.from("meetings").select("id, status, starts_at, created_at").eq("idea_id", r.idea_id);
+    const first = isFirstCall(m, (others ?? []).map((x) => ({ id: x.id, status: x.status, startsAt: x.starts_at, createdAt: x.created_at })));
+    const when = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: m.tz }).format(new Date(m.startsAt!)).toLowerCase();
+    const zone = (m.tz.split("/").pop() ?? m.tz).replace(/_/g, " ").toLowerCase();
+    await admin.from("messages").insert({ idea_id: r.idea_id, user_id: null, body: setMessage(m.title, `${when} ${zone} time`, res.joinUrl, first) });
     return res.warning;
   } catch {
     return null;

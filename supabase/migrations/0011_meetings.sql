@@ -82,7 +82,7 @@ language sql stable security definer set search_path = public as $$
   select '/projects/' || i.slug || '/meetings/' || m.id from meetings m join ideas i on i.id = m.idea_id where m.id = p_meeting
 $$;
 
--- set the slot, tell the team, and have fundi drop it in the team chat
+-- set the slot and tell the team
 create or replace function meeting_confirm_internal(p_meeting uuid, p_option uuid) returns void
 language plpgsql security definer set search_path = public as $$
 declare v meetings; v_at timestamptz; r record;
@@ -94,8 +94,7 @@ begin
   for r in select user_id from memberships where idea_id = v.idea_id and left_at is null loop
     perform notify_user(r.user_id, 'system', v.title || ' is set', meeting_when(v_at, v.tz), meeting_href(v.id), v.created_by, v.idea_id);
   end loop;
-  insert into messages (idea_id, user_id, body)
-  values (v.idea_id, null, v.title || ' is set for ' || meeting_when(v_at, v.tz) || '. it''s in meetings, with the call link and add-to-calendar.');
+  -- fundi's message in the team chat is posted by the app once the call link exists (supabase-meetings.ts)
 end $$;
 
 -- ───────── propose: 1..8 future times. one time = set right away

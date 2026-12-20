@@ -19,7 +19,7 @@ const WHERE: { id: MeetingProvider; label: string; hint: string }[] = [
   { id: "google_meet", label: "google meet", hint: "the meet link and the invite come from your google calendar" },
   { id: "teams", label: "microsoft teams", hint: "the teams link and the invite come from your outlook" },
   { id: "zoom", label: "zoom", hint: "a zoom link is made for you" },
-  { id: "jitsi", label: "free video link", hint: "jitsi: opens in the browser, nobody needs an account or an app" },
+  { id: "jitsi", label: "jitsi · free video call", hint: "no account needed. the link goes to everyone in the app and in the team chat" },
   { id: "link", label: "my own link", hint: "paste any https link" },
 ];
 
@@ -239,7 +239,8 @@ function ConnectFirst({ ready, onConnect, onSkip }: { ready: Record<string, bool
         ))}
       </div>
       <p className="t-label mt-4 text-grey">we only add the meetings you set up in fundador. we never read your other events.</p>
-      <button type="button" onClick={onSkip} className="t-small mt-6 w-full text-center text-grey hover:text-ink">not now, use a free video link</button>
+      <button type="button" onClick={onSkip} className="t-small mt-6 w-full text-center text-grey hover:text-ink">don&apos;t want to connect? plan it on jitsi, a free video call</button>
+      <p className="t-label mt-1 text-center text-grey">no account for anyone. the team gets the link in the app and in the project chat.</p>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { AvatarStack, Chip } from "@/components/ui/bits";
 import { LocalTime } from "@/components/app/local-time";
 import { T } from "@/components/app/route-transition";
 
-export const providerShort = (p: Meeting["provider"]) => (p === "jitsi" ? "free video link" : p === "link" ? "own link" : PROVIDER_LABEL[p]);
+export const providerShort = (p: Meeting["provider"]) => (p === "jitsi" ? "jitsi" : p === "link" ? "own link" : PROVIDER_LABEL[p]);
 
 /** joinable from 15 minutes before until the end */
 export const isLive = (m: Meeting) => {

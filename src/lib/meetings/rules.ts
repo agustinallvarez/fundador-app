@@ -41,3 +41,28 @@ export function safeBack(v: string | null | undefined) {
 export function withParam(path: string, k: string, v: string) {
   return `${path}${path.includes("?") ? "&" : "?"}${k}=${encodeURIComponent(v)}`;
 }
+
+/** Fundi's talking points for a team's first call. Same for every project on purpose (works for any idea). */
+export const FIRST_CALL_POINTS = [
+  "intros: who you are, your skill, and how many hours a week you can really give",
+  "the idea in one sentence: who it's for and which problem it solves",
+  "what “done” looks like on demo day: the one thing you'll show live",
+  "who owns what (design, dev, growth…) and how you decide when you disagree",
+  "how you work: when you meet, the friday check-in, where you talk",
+  "this week: 1 or 2 first tasks each. tell fundi after the call and it turns them into the plan",
+];
+
+/** A team's first call = no other confirmed meeting before this one. */
+export function isFirstCall(m: { id: string; startsAt: string | null; createdAt: string }, all: { id: string; status: string; startsAt: string | null; createdAt: string }[]) {
+  const key = m.startsAt ?? m.createdAt;
+  return !all.some((x) => x.id !== m.id && x.status === "confirmed" && (x.startsAt ?? x.createdAt) < key);
+}
+
+/** What fundi posts in the team chat when a time is set. The "join:" line becomes a button in the chat. */
+export function setMessage(title: string, when: string, joinUrl: string | null, firstCall: boolean) {
+  return [
+    `${title} is set for ${when}. it's in meetings, with add-to-calendar.`,
+    joinUrl ? `join: ${joinUrl}` : null,
+    firstCall ? `your first call. talk about:\n${FIRST_CALL_POINTS.map((p, i) => `${i + 1}. ${p}`).join("\n")}` : null,
+  ].filter(Boolean).join("\n\n");
+}
