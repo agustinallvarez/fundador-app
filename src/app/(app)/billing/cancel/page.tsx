@@ -18,7 +18,7 @@ export default async function Cancel() {
   const leading = projects.filter((p) => p.owner.id === viewer!.id && p.status !== "launched").length;
 
   const rows = [
-    { tone: "mint" as const, t: "stays", b: "your profile, seals and the parts you vested." },
+    { tone: "mint" as const, t: "stays", b: "your profile, your seals and what you built." },
     {
       tone: "amber" as const, t: "pauses",
       b: leading ? `the ${leading} project${leading === 1 ? "" : "s"} you lead and the teams you joined, until you come back.` : "the teams you joined, until you come back.",

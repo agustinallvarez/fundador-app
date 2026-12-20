@@ -15,7 +15,7 @@ export default async function PauseOrClose({ params, searchParams }: PageProps<"
   const options = [
     { v: "pause1", title: "pause 1 week", body: `season clock stops for ${idea.title}. back on ${inWeeks(1)}.`, ok: left >= 7 },
     { v: "pause2", title: "pause 2 weeks", body: "the longest pause. demo day slot moves to the next one if you need it.", ok: left >= 14 },
-    { v: "close", title: "close the project", body: `${idea.title} ends. everyone keeps their seals and vested parts.`, ok: true, danger: true },
+    { v: "close", title: "close the project", body: `${idea.title} ends. everyone keeps their seals and what they built on their profile.`, ok: true, danger: true },
   ];
   const first = options.find((o) => o.ok)!.v;
   return (

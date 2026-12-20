@@ -51,7 +51,7 @@ export default async function Team({ params, searchParams }: PageProps<"/project
               <div key={d.user.id + d.leftAt} className="flex items-center gap-3 border-b border-line py-3 opacity-70">
                 <Avatar src={d.user.avatarUrl} name={d.user.name} size={28} />
                 <p className="flex-1 text-[13px]">{d.user.name}</p>
-                <span className="t-label text-grey">keeps {d.vestedPct}% · {d.vestedWeeks}/12 wks</span>
+                <span className="t-label text-grey">left · seals kept</span>
               </div>
             ))}
           </>

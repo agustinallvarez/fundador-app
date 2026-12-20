@@ -1,6 +1,6 @@
 import type { Task } from "../types";
 import type {
-  Applicant, DemoDay, FitSuggestion, IdeaPatch, NewTaskInput, NextChoice, NextVote, PublicProfile, RemovePreview,
+  Applicant, DemoDay, FitSuggestion, IdeaPatch, NewTaskInput, PublicProfile, RemovePreview,
   RemoveReason, ReportInput, SeasonOverview, TaskPatch, TeamProblem, TeamView, Wrapped,
 } from "../projects/types";
 
@@ -37,9 +37,6 @@ export interface ProjectsSource {
 
   // after demo day
   wrapped(ideaId: string): Promise<Wrapped>;
-  nextVote(ideaId: string): Promise<NextVote | null>;
-  proposeNext(ideaId: string, choice: NextChoice): Promise<void>;
-  castVote(ideaId: string, yes: boolean): Promise<void>;
 
   // safety
   person(userId: string): Promise<PublicProfile | null>;

@@ -40,7 +40,7 @@ export default async function IdeaDetail({ params }: PageProps<"/discover/[slug]
           <ul className="mt-3 space-y-3 text-[14px]">
             <li><p className="font-medium">equal parts</p><p className="t-small text-grey">every owner holds the same share, the idea owner too.</p></li>
             <li><p className="font-medium">up to 12 weeks, then demo day</p><p className="t-small text-grey">fundi gives you 2–3 tasks a week, sized to your hours.</p></li>
-            <li><p className="font-medium">leave anytime in week 1</p><p className="t-small text-grey">after that your part vests week by week.</p></li>
+            <li><p className="font-medium">leave anytime in week 1</p><p className="t-small text-grey">after that, tell the team first. parts are always equal.</p></li>
           </ul>
           <div className="mt-6"><IdeaCta idea={idea} viewer={viewer!} /></div>
         </aside>

@@ -3,7 +3,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { TopBar } from "@/components/app/top-bar";
 import { loadProject } from "../../data";
 
-// Figma 15.05 · take it outside: export plan, tasks, files and the equal-parts agreement.
+// after season wrapped: the team takes the project to market outside fundador. export plan, tasks, chat and the equal-parts agreement.
 export default async function Export({ params }: PageProps<"/projects/[slug]/next/export">) {
   const { slug } = await params;
   const { idea } = await loadProject(slug);
@@ -17,9 +17,9 @@ export default async function Export({ params }: PageProps<"/projects/[slug]/nex
     <div>
       <TopBar back={`/projects/${slug}/next`} />
       <div className="px-5 pb-10 lg:px-10">
-        <Label tone="cobalt">export · everything is yours</Label>
-        <h1 className="t-title mt-1">take {idea.title} outside.</h1>
-        <p className="t-small mt-2 text-grey">download what you built. fundador keeps nothing you need.</p>
+        <Label tone="cobalt">ready for market · everything is yours</Label>
+        <h1 className="t-title mt-1">take {idea.title} to market.</h1>
+        <p className="t-small mt-2 text-grey">the season is over, the building isn&apos;t. download what you built and keep going together, in equal parts.</p>
         <div className="mt-5">
           {rows.map(([t, m, href]) => (
             <a key={t} href={href} download className="flex items-center gap-3 border-b border-line py-3">

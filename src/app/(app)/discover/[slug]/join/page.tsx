@@ -26,7 +26,7 @@ export default async function Join({ params, searchParams }: PageProps<"/discove
         {[
           ["equal equity", "every member owns the same part, the idea owner too."],
           [`up to 12 weeks, one season`, `${idea.season?.name ?? "this season"} · demo day ${idea.season?.demoDay ?? ""}`],
-          ["leave anytime in week 1", "after that your part stays vested by week."],
+          ["leave anytime in week 1", "after that, tell the team first. equal parts, always."],
         ].map(([t, b]) => (
           <div key={t} className="py-3">
             <p className="text-[14px] font-medium">{t}</p>
