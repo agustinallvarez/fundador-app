@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { db } from "@/lib/data";
 import { daysToDemoDay, demoDayPassed, pad, shortDate, weekLabel } from "@/lib/season";
-import { Avatar, Label, WeekBar } from "@/components/ui/bits";
+import { Label, ProgressAvatar, WeekBar } from "@/components/ui/bits";
+import { T } from "@/components/app/route-transition";
 import { FundiNote } from "@/components/ui/fundi-note";
 import { TopBar } from "@/components/app/top-bar";
 import { TaskRow } from "@/components/app/task-row";
@@ -85,21 +86,21 @@ export default async function ProjectWeek({ params, searchParams }: PageProps<"/
         <h1 className="t-title mt-1">this week</h1>
         <div className="mt-3"><WeekBar week={week} weeks={idea.season?.weeks ?? 12} /></div>
 
-        <div className="mt-5 grid grid-cols-4 gap-2 rounded-card bg-fog p-4">
+        <div className="stagger mt-5 grid grid-cols-4 gap-2 rounded-card bg-fog p-4">
           {idea.members.map((m) => {
             const t = thisWeek.filter((x) => x.owner?.id === m.user.id);
             const done = t.filter((x) => x.status === "done").length;
             const late = t.some((x) => x.late);
             return (
               <div key={m.user.id} className="flex flex-col items-center">
-                <Avatar src={m.user.avatarUrl} name={m.user.name} size={40} />
-                <span className={`t-label mt-1.5 ${late ? "text-red" : "text-grey"}`}>{done}/{t.length}</span>
+                <ProgressAvatar src={m.user.avatarUrl} name={m.user.name} size={40} done={done} total={t.length} late={late} />
+                <span className={`t-label mt-1 ${late ? "text-red" : "text-grey"}`}>{m.user.name.split(" ")[0]} · {done}/{t.length}</span>
               </div>
             );
           })}
           {openSpots > 0 && (
-            <Link href={leader ? `${base}/team/spot` : `${base}/team`} className="flex flex-col items-center">
-              <span className="size-10 rounded-full border border-dashed border-cobalt" />
+            <Link href={leader ? `${base}/team/spot` : `${base}/team`} transitionTypes={T.forward} className="group flex flex-col items-center">
+              <span className="m-1 grid size-10 place-items-center rounded-full border border-dashed border-cobalt text-cobalt transition-transform group-hover:scale-105">+</span>
               <span className="t-label mt-1.5 text-cobalt">open</span>
             </Link>
           )}
@@ -107,9 +108,9 @@ export default async function ProjectWeek({ params, searchParams }: PageProps<"/
 
         <div className="mt-6 flex items-center justify-between">
           <Label>your tasks</Label>
-          <Link href={`${base}/tasks`} className="t-label text-cobalt">all tasks →</Link>
+          <Link href={`${base}/tasks`} transitionTypes={T.forward} className="group t-label text-cobalt">all tasks <span className="nudge">→</span></Link>
         </div>
-        <div className="mt-1">
+        <div className="stagger mt-1">
           {mine.map((t) => <TaskRow key={t.id} task={t} href={`${base}/tasks?task=${t.id}`} />)}
           {!mine.length && <p className="t-small py-4 text-grey">nothing on you this week.</p>}
         </div>
@@ -117,14 +118,14 @@ export default async function ProjectWeek({ params, searchParams }: PageProps<"/
         {fundi && <FundiNote className="mt-5">{fundi.body}</FundiNote>}
 
         <div className="mt-4 grid gap-2 lg:grid-cols-2">
-          <Link href={`${base}/checkin`} className="flex items-center justify-between rounded-card border border-line p-4">
+          <Link href={`${base}/checkin`} transitionTypes={T.forward} className="group flex items-center justify-between gap-3 rounded-card border border-line p-4">
             <div><p className="text-[14px] font-medium">friday check-in · week {pad(week)}</p><p className="t-label text-grey">2 minutes: what you finished, what&apos;s stuck. fundi uses it to plan monday.</p></div>
-            <span className="text-cobalt">→</span>
+            <span className="nudge text-cobalt">→</span>
           </Link>
           {!after && (
-            <Link href={`${base}/season`} className="flex items-center justify-between rounded-card border border-line p-4">
+            <Link href={`${base}/season`} transitionTypes={T.forward} className="group flex items-center justify-between gap-3 rounded-card border border-line p-4">
               <div><p className="text-[14px] font-medium">{idea.season ? `demo day in ${daysToDemoDay(idea.season)} days` : "demo day"}</p><p className="t-label text-grey">{idea.season ? `week ${idea.season.demoDayWeek ?? 16} · live online` : "date set when the season opens"}</p></div>
-              <span className="text-cobalt">→</span>
+              <span className="nudge text-cobalt">→</span>
             </Link>
           )}
         </div>

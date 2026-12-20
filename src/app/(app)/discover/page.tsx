@@ -8,6 +8,7 @@ import { IdeaCard } from "@/components/ui/idea-card";
 import { ButtonLink } from "@/components/ui/button";
 import { IdeaCta, IdeaPanel } from "@/components/app/idea-panel";
 import { isNativeApp } from "@/lib/native";
+import { Crossfade } from "@/components/app/route-transition";
 
 export const metadata = { title: "discover" };
 
@@ -42,11 +43,11 @@ export default async function Discover({ searchParams }: PageProps<"/discover">)
 
       <div className="no-scrollbar -mx-5 mt-4 flex gap-1.5 overflow-x-auto px-5">
         {viewer.skills.concat(SKILLS.filter((s) => !viewer.skills.includes(s))).slice(0, 5).map((s) => (
-          <Link key={s} href={q({ skill: s })}><Chip tone={s === skill ? "cobalt" : "neutral"}>{s}{s === skill && " ✓"}</Chip></Link>
+          <Link key={s} href={q({ skill: s })} scroll={false} className="press rounded-pill"><Chip tone={s === skill ? "cobalt" : "neutral"} className={s === skill ? "" : "hover:bg-[#e8e8eb] hover:text-ink"}>{s}{s === skill && " ✓"}</Chip></Link>
         ))}
         <span className="mx-1 w-px shrink-0 bg-line" />
         {[["any city", undefined], ["lisbon", "lisbon"], ["porto", "porto"], ["remote ok", "remote"]].map(([l, v]) => (
-          <Link key={l} href={q({ city: v })}><Chip tone={city === v ? "cobalt" : "neutral"}>{l}</Chip></Link>
+          <Link key={l} href={q({ city: v })} scroll={false} className="press rounded-pill"><Chip tone={city === v ? "cobalt" : "neutral"} className={city === v ? "" : "hover:bg-[#e8e8eb] hover:text-ink"}>{l}</Chip></Link>
         ))}
       </div>
 
@@ -56,7 +57,7 @@ export default async function Discover({ searchParams }: PageProps<"/discover">)
         </p>
       )}
 
-      <div className="mt-4 grid gap-3 lg:mt-5 lg:gap-4">
+      <div className="stagger mt-4 grid gap-3 lg:mt-5 lg:gap-4">
         {visible.map((idea) => {
           const on = idea.slug === selected?.slug;
           return <IdeaCard key={idea.id} idea={idea} highlight={on} cta={on ? "join" : "view"} desktopHref={q({ idea: idea.slug })} />;
@@ -85,11 +86,13 @@ export default async function Discover({ searchParams }: PageProps<"/discover">)
 
       {selected && (
         <aside className="hidden lg:block">
-          <div className="sticky top-10 flex max-h-[calc(100dvh-80px)] flex-col rounded-card border border-line bg-white">
-            <div className="min-h-0 flex-1 overflow-y-auto p-7">
-              <IdeaPanel idea={selected} viewer={viewer} size="panel" />
-            </div>
-            <div className="p-7 pt-0"><IdeaCta idea={selected} viewer={viewer} /></div>
+          <div className="sticky top-10 flex max-h-[calc(100dvh-80px)] flex-col overflow-hidden rounded-card border border-line bg-white shadow-[0_1px_2px_rgba(11,11,13,.04),0_24px_60px_-40px_rgba(11,11,13,.35)]">
+            <Crossfade k={selected.slug}>
+              <div className="max-h-[calc(100dvh-80px-112px)] min-h-0 overflow-y-auto p-7">
+                <IdeaPanel idea={selected} viewer={viewer} size="panel" />
+              </div>
+            </Crossfade>
+            <div className="border-t border-line bg-white/90 p-5 px-7 backdrop-blur"><IdeaCta idea={selected} viewer={viewer} /></div>
           </div>
         </aside>
       )}
