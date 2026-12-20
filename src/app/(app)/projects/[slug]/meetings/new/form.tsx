@@ -12,13 +12,14 @@ const SUGGEST = ["weekly sync", "kickoff", "design review", "demo rehearsal", "u
 const HOURS = Array.from({ length: 15 }, (_, i) => i + 8); // 08:00 … 22:00
 const field = "h-12 w-full rounded-card bg-fog px-4 text-[15px] outline-none focus:ring-1 focus:ring-cobalt";
 const DRAFT = "fundador_meeting_draft";
+const SKIP = "fundador_calendar_skip";
 
 type Person = { id: string; name: string; avatarUrl: string | null };
 const WHERE: { id: MeetingProvider; label: string; hint: string }[] = [
   { id: "google_meet", label: "google meet", hint: "the meet link and the invite come from your google calendar" },
   { id: "teams", label: "microsoft teams", hint: "the teams link and the invite come from your outlook" },
   { id: "zoom", label: "zoom", hint: "a zoom link is made for you" },
-  { id: "jitsi", label: "jitsi", hint: "free video link, nobody needs an account" },
+  { id: "jitsi", label: "free video link", hint: "jitsi: opens in the browser, nobody needs an account or an app" },
   { id: "link", label: "my own link", hint: "paste any https link" },
 ];
 
@@ -41,6 +42,13 @@ export function NewMeetingForm({ slug, team, connections, ready, notice }: {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [now] = useState(() => Date.now());
+  // first meeting someone proposes: ask them to connect their calendar before anything else
+  const anyReady = (["google", "microsoft"] as const).some((a) => ready[a]);
+  const [askConnect, setAskConnect] = useState(() => connections.length === 0 && anyReady);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- they already chose "not now" on this device
+    if (localStorage.getItem(SKIP)) setAskConnect(false);
+  }, []);
 
   // keep the draft when someone leaves to connect an account and comes back
   useEffect(() => {
@@ -91,6 +99,8 @@ export function NewMeetingForm({ slug, team, connections, ready, notice }: {
 
   const chip = (on: boolean) => clsx("press t-small inline-flex h-10 items-center justify-center rounded-pill border px-4 tabular-nums transition-colors", on ? "border-cobalt bg-cobalt text-white" : "border-line bg-white hover:border-ink/30");
   const dayLabel = (d: string, i: number) => (i === 0 ? "today" : i === 1 ? "tomorrow" : fmt(`${d}T12:00:00`, "day", Intl.DateTimeFormat().resolvedOptions().timeZone));
+
+  if (askConnect) return <ConnectFirst ready={ready} onConnect={connect} onSkip={() => { localStorage.setItem(SKIP, "1"); setProvider("jitsi"); setAskConnect(false); }} />;
 
   return (
     <div className="px-5 pb-12 lg:px-10">
@@ -199,6 +209,37 @@ export function NewMeetingForm({ slug, team, connections, ready, notice }: {
         {pending ? "sending…" : !options.length ? "pick a day and a time" : tooMany ? `remove ${options.length - MAX_OPTIONS} time${options.length - MAX_OPTIONS > 1 ? "s" : ""}` : blocked ? `connect ${needs} or pick jitsi` : options.length === 1 ? "set it and invite the team" : `send ${options.length} times to the team`}
       </Button>
       <p className="t-label mt-3 text-center text-grey">everyone gets a notification. you can always set a time yourself.</p>
+    </div>
+  );
+}
+
+/** Step 0, the first time: connect the calendar so the call link and the invites go out by themselves. */
+function ConnectFirst({ ready, onConnect, onSkip }: { ready: Record<string, boolean>; onConnect: (a: CalendarAccount) => void; onSkip: () => void }) {
+  const ACC: { id: CalendarAccount; label: string; what: string }[] = [
+    { id: "google", label: "google", what: "gmail · google calendar · meet links" },
+    { id: "microsoft", label: "microsoft", what: "outlook · microsoft 365 · teams links" },
+    { id: "zoom", label: "zoom", what: "zoom links (add google or microsoft too for the invites)" },
+  ];
+  return (
+    <div className="anim-rise px-5 pb-12 lg:px-10">
+      <p className="t-label text-cobalt">before your first meeting</p>
+      <h1 className="t-title mt-1">connect your calendar</h1>
+      <p className="t-small mt-2 max-w-[520px] text-grey">once the team picks a time, fundador creates the call link and sends the invite to everyone from your calendar. you do this once, it takes 10 seconds.</p>
+      <ol className="mt-6 space-y-2">
+        {["you propose a day and a few times", "everyone ticks what works", "the time everyone can make goes to each person's calendar, with the link"].map((t, i) => (
+          <li key={t} className="flex items-center gap-3 text-[14px]"><span className="t-label grid size-6 place-items-center rounded-full bg-cobalt-tint text-cobalt">{i + 1}</span>{t}</li>
+        ))}
+      </ol>
+      <div className="stagger mt-7 space-y-2">
+        {ACC.filter((a) => ready[a.id]).map((a) => (
+          <button key={a.id} type="button" onClick={() => onConnect(a.id)} className="group card-i flex w-full items-center gap-4 rounded-card border border-line bg-white p-4 text-left">
+            <span className="min-w-0 flex-1"><span className="block text-[15px] font-medium">continue with {a.label}</span><span className="t-label block text-grey">{a.what}</span></span>
+            <span className="nudge text-cobalt">→</span>
+          </button>
+        ))}
+      </div>
+      <p className="t-label mt-4 text-grey">we only add the meetings you set up in fundador. we never read your other events.</p>
+      <button type="button" onClick={onSkip} className="t-small mt-6 w-full text-center text-grey hover:text-ink">not now, use a free video link</button>
     </div>
   );
 }
