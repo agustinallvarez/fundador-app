@@ -2,7 +2,7 @@ import "server-only";
 import * as seed from "../demo/seed";
 import * as extra from "../demo/seed-projects";
 import type { Idea, Profile, Task } from "../types";
-import type { Applicant, DepartedMember, NextVote, ReportInput } from "../projects/types";
+import type { Applicant, DepartedMember, ReportInput } from "../projects/types";
 
 // In-memory store per server process: good enough for previews and design QA.
 // Kept on globalThis so route handlers and pages (separate module graphs in dev) share it.
@@ -19,7 +19,6 @@ const initial = {
   applicants: structuredClone(extra.applicants).map((a) => ({ ...a, ideaId: "i-frame" })) as (Applicant & { ideaId: string })[],
   invites: [] as { ideaId: string; userId: string }[],
   slots: { [seed.season.id]: { ...extra.bookedSlots } } as Record<number, Record<string, string>>, // time → idea title/slug
-  votes: {} as Record<string, NextVote>,
   reports: [] as (ReportInput & { ref: string; at: string })[],
   blocks: [] as string[],
   // fundi module

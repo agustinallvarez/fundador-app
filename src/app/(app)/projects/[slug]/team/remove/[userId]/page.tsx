@@ -6,7 +6,7 @@ import { TopBar } from "@/components/app/top-bar";
 import { loadProject } from "../../../data";
 import { removeMember } from "../../../../actions";
 
-// Figma 14.03 · remove someone: needs a reason. they keep what they vested by week, the rest is split again.
+// Figma 14.03 · remove someone: needs a reason. parts stay equal among whoever is still on the team.
 export default async function Remove({ params }: PageProps<"/projects/[slug]/team/remove/[userId]">) {
   const { slug, userId } = await params;
   const { idea, leader } = await loadProject(slug);
@@ -33,7 +33,7 @@ export default async function Remove({ params }: PageProps<"/projects/[slug]/tea
         </div>
         <div className="mt-4 rounded-card bg-fog p-4">
           <Label>what happens</Label>
-          <p className="t-small mt-1">{first} keeps {p.vestedPct}% ({p.vestedWeeks ? `vested weeks 1–${p.vestedWeeks} of 12` : "no weeks vested yet"}). the rest is split equally again: {p.eachAfter}% each for the {p.ownersAfter} of you. the spot reopens.</p>
+          <p className="t-small mt-1">{first} stops being an owner and keeps their seals. parts stay equal: {p.eachAfter}% each for the {p.ownersAfter} of you until someone new joins. the spot reopens.</p>
         </div>
         <button type="submit" className="mt-5 h-12 w-full rounded-pill border border-line text-[15px] font-medium text-red">remove and reopen the spot</button>
         <p className="t-label mt-3 text-center text-grey">{first} gets a kind note from fundi, not your reason.</p>

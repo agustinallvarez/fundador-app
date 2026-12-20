@@ -1,9 +1,9 @@
 import "server-only";
 import { createClient } from "../supabase/server";
 import { seasonLength } from "../season";
-import { removePreview, SEASON_OPENS_AT, SLOT_MINUTES, SLOTS_CHANGEABLE_UNTIL_WEEK, splitEquity, tally, vestedWeeks, WAVE_SIZE } from "../projects/rules";
+import { removePreview, SEASON_OPENS_AT, SLOT_MINUTES, SLOTS_CHANGEABLE_UNTIL_WEEK, splitEquity, WAVE_SIZE } from "../projects/rules";
 import type { Task } from "../types";
-import type { Applicant, Ballot, DepartedMember, NextVote, RemoveReason, TeamMember, Wave } from "../projects/types";
+import type { Applicant, DepartedMember, RemoveReason, TeamMember, Wave } from "../projects/types";
 import type { ProjectsSource } from "./projects-source";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -21,14 +21,14 @@ function fail(error: { message: string } | null, reasons: string[]) {
 async function membersOf(ideaId: string) {
   const { sb } = await ctx();
   const [{ data: rows }, { data: idea }] = await Promise.all([
-    sb.from("memberships").select("role, skill, joined_at, left_at, vested_weeks, vested_pct, leave_reason, user:profiles(id, name, avatar_url)").eq("idea_id", ideaId),
+    sb.from("memberships").select("role, skill, joined_at, left_at, leave_reason, user:profiles(id, name, avatar_url)").eq("idea_id", ideaId),
     sb.from("ideas").select("slug, invite_code, paused_days, spots:idea_spots(filled_by)").eq("id", ideaId).single(),
   ]);
   const active = (rows ?? []).filter((r) => !r.left_at);
   const departed: DepartedMember[] = (rows ?? []).filter((r) => r.left_at).map((r) => ({
-    user: person(r.user as Row)!, skill: r.skill, leftAt: r.left_at, vestedWeeks: r.vested_weeks ?? 0, vestedPct: Number(r.vested_pct ?? 0), reason: r.leave_reason,
+    user: person(r.user as Row)!, skill: r.skill, leftAt: r.left_at, reason: r.leave_reason,
   }));
-  const each = splitEquity(active.length, departed.map((d) => d.vestedPct));
+  const each = splitEquity(active.length);
   const members: TeamMember[] = active.map((r) => ({ user: person(r.user as Row)!, role: r.role, skill: r.skill, joinedAt: r.joined_at, equityPct: each }));
   return { members, departed, idea: idea as Row, each };
 }
@@ -104,10 +104,9 @@ export const supabaseProjects: ProjectsSource = {
     const { members, departed, idea } = await membersOf(ideaId);
     return { members, departed, inviteCode: idea?.invite_code ?? "", full: (idea?.spots ?? []).every((s: Row) => s.filled_by) };
   },
-  async removePreview(ideaId, userId) {
-    const { members, departed, idea, each } = await membersOf(ideaId);
-    const m = members.find((x) => x.user.id === userId);
-    return removePreview(each, m ? vestedWeeks(m.joinedAt, new Date(), idea?.paused_days ?? 0) : 0, members.length, departed.map((d) => d.vestedPct));
+  async removePreview(ideaId) {
+    const { members } = await membersOf(ideaId);
+    return removePreview(members.length);
   },
   async removeMember(ideaId, userId, reason: RemoveReason) {
     const before = await supabaseProjects.removePreview(ideaId, userId);
@@ -210,31 +209,6 @@ export const supabaseProjects: ProjectsSource = {
     const weeks = seasonLength(season);
     const elapsed = s ? Math.floor((Date.now() - new Date(s.starts_on).getTime()) / 864e5 / 7) + 1 : 0;
     return { weeks, weeksDone: Math.min(weeks, elapsed), tasksDone: done ?? 0, seals: seals ?? 0, reachedDemoDay: !!s && new Date(s.demo_day) <= new Date() };
-  },
-  async nextVote(ideaId) {
-    const { sb } = await ctx();
-    const { data: v } = await sb.from("next_votes").select("*, proposer:profiles!next_votes_proposed_by_fkey(id, name, avatar_url)")
-      .eq("idea_id", ideaId).order("created_at", { ascending: false }).limit(1).maybeSingle();
-    if (!v) return null;
-    const [{ data: ballots }, { members }] = await Promise.all([
-      sb.from("next_ballots").select("user_id, yes").eq("vote_id", v.id),
-      membersOf(ideaId),
-    ]);
-    const list: Ballot[] = members.map((m) => {
-      const b = (ballots ?? []).find((x) => x.user_id === m.user.id);
-      return { user: m.user, vote: b ? (b.yes ? "yes" : "no") : null };
-    });
-    const out: NextVote = { id: v.id, choice: v.choice, proposedBy: person(v.proposer)!, closesAt: v.closes_at, ballots: list, result: "pending" };
-    out.result = v.result ?? tally(v.choice, list, new Date(v.closes_at) <= new Date());
-    return out;
-  },
-  async proposeNext(ideaId, choice) {
-    const { sb } = await ctx();
-    await sb.rpc("propose_next", { p_idea: ideaId, p_choice: choice });
-  },
-  async castVote(ideaId, yes) {
-    const { sb } = await ctx();
-    await sb.rpc("cast_vote", { p_idea: ideaId, p_yes: yes });
   },
 
   // ───────── safety
