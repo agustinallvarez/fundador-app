@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { db } from "@/lib/data";
 import { hasPlan, canPost } from "@/lib/plans";
-import { demoDayPassed, isPaused, projectWeek, weekLabel } from "@/lib/season";
+import { demoDayPassed, isPaused, projectWeek, weekLabel, weekday } from "@/lib/season";
 import { splitEquity } from "@/lib/projects/rules";
 import { Avatar, AvatarStack, Chip, Label, WeekBar } from "@/components/ui/bits";
 import { ButtonLink } from "@/components/ui/button";
-import { FundiMini } from "@/components/ui/fundi-mark";
 import { IconPlus } from "@/components/ui/icons";
+import { T } from "@/components/app/route-transition";
 
 export const metadata = { title: "projects" };
 
@@ -48,31 +48,43 @@ export default async function Projects({ searchParams }: PageProps<"/projects">)
       </div>
 
       {sp.left && <p className="anim-rise t-small mt-4 rounded-card bg-fog px-4 py-3 text-grey">you left the team. your vested part stays yours.</p>}
-      <div className="mt-5 grid gap-3 lg:grid-cols-2">
+      <div className="stagger mt-5 grid gap-3 lg:grid-cols-2">
         {active.map((p, i) => {
           const week = Math.max(1, projectWeek(p));
           const wrapped = demoDayPassed(p.season);
           const late = tasksByIdea[i].filter((t) => t.late).length;
           const me = p.members.find((m) => m.user.id === viewer.id);
+          const mine = tasksByIdea[i].filter((t) => t.owner?.id === viewer.id && t.status === "todo");
+          const next = mine.find((t) => t.late) ?? mine[0];
           return (
-            <Link key={p.id} href={`/projects/${p.slug}`} className={`block rounded-card border p-4 ${i === 0 ? "border-cobalt" : "border-line"}`}>
+            <Link key={p.id} href={`/projects/${p.slug}`} transitionTypes={T.forward} className={`group block rounded-card border bg-white p-4 lg:p-5 ${i === 0 ? "border-cobalt" : "border-line"}`}>
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-[18px] font-medium tracking-tight">{p.title}</p>
+                  <p className="text-[19px] font-medium leading-tight tracking-[-0.03em] transition-colors group-hover:text-cobalt">{p.title}</p>
                   <p className="t-label text-grey">{me?.role === "idea" ? "idea · leader" : me?.skill} · {splitEquity(p.members.length)}%</p>
                 </div>
-                {wrapped ? <Chip tone="dark">demo day done · vote</Chip> : isPaused(p) ? <Chip tone="cobalt">paused</Chip> : late ? <Chip tone="red">● {late} late task{late > 1 ? "s" : ""}</Chip> : <Chip tone="mint"><FundiMini size={10} color="#12935b" />on track</Chip>}
+                {wrapped ? <Chip tone="dark">demo day done · vote</Chip> : isPaused(p) ? <Chip tone="cobalt">paused</Chip> : late ? <Chip tone="red">● {late} late task{late > 1 ? "s" : ""}</Chip> : <Chip tone="mint" live>on track</Chip>}
               </div>
               <div className="mt-4"><WeekBar week={week} weeks={p.season?.weeks ?? 12} /></div>
               <div className="mt-3 flex items-center justify-between">
                 <span className="t-label text-grey">{weekLabel(week, p.season)}</span>
                 <AvatarStack people={p.members.map((m) => m.user)} openSpots={p.spots.filter((s) => !s.filledBy).length} />
               </div>
+              {!wrapped && (
+                <div className="mt-4 flex items-center gap-2 border-t border-line pt-3">
+                  <span className={`size-1.5 shrink-0 rounded-full ${next?.late ? "bg-red" : next ? "bg-cobalt" : "bg-mint"}`} />
+                  <p className="t-small min-w-0 flex-1 truncate">
+                    {next ? <><span className="text-grey">next for you · </span>{next.title}</> : <span className="text-grey">nothing on you this week. nice.</span>}
+                  </p>
+                  {next && <span className={`t-label shrink-0 ${next.late ? "text-red" : "text-grey"}`}>{next.late ? "late" : next.dueOn ? weekday(next.dueOn) : ""}</span>}
+                  <span className="nudge text-grey" aria-hidden>→</span>
+                </div>
+              )}
             </Link>
           );
         })}
-        <Link href={canPost(viewer.plan) ? "/post" : "/plans?for=post"} className="block rounded-card bg-fog p-4">
-          <p className="flex items-center gap-2 text-[15px] font-medium"><IconPlus className="text-cobalt" /> lead your own idea</p>
+        <Link href={canPost(viewer.plan) ? "/post" : "/plans?for=post"} transitionTypes={T.forward} className="group press block rounded-card border border-dashed border-ink/15 p-4 hover:border-cobalt/50 hover:bg-cobalt-tint/40 lg:p-5">
+          <p className="flex items-center gap-2 text-[15px] font-medium"><span className="grid size-7 place-items-center rounded-full bg-cobalt-tint text-cobalt transition-transform duration-300 group-hover:rotate-90"><IconPlus size={16} /></span> lead your own idea</p>
           <p className="t-small mt-1 text-grey">{canPost(viewer.plan) ? "post it, fundi drafts the season and finds your team." : "join another team, or move to founder to post your own idea."}</p>
         </Link>
       </div>
@@ -81,7 +93,7 @@ export default async function Projects({ searchParams }: PageProps<"/projects">)
         <>
           <Label className="mt-8">finished</Label>
           {finished.map((p) => (
-            <Link key={p.id} href={`/projects/${p.slug}`} className="flex items-center gap-3 border-b border-line py-3">
+            <Link key={p.id} href={`/projects/${p.slug}`} transitionTypes={T.forward} className="group flex items-center gap-3 border-b border-line py-3 transition-colors hover:text-cobalt">
               <Avatar src={p.owner.avatarUrl} name={p.owner.name} size={32} />
               <div className="flex-1"><p className="text-[14px]">{p.title}</p><p className="t-label text-grey">{p.season?.name} · {p.status === "archived" ? "archived · case on your profile" : "launched · demo day seal"}</p></div>
             </Link>

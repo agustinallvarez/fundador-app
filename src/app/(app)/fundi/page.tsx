@@ -46,22 +46,22 @@ export default async function Fundi({ searchParams }: PageProps<"/fundi">) {
         const list = access.level === "full" ? all : all.filter((t) => t.owner?.id === viewer.id);
         const done = list.filter((t) => t.status === "done").length;
         return (
-          <Link href={`/projects/${project.idea.slug}/tasks${access.level === "full" ? "" : "?tab=mine"}`} className="mt-6 block rounded-card bg-night2 p-4">
+          <Link href={`/projects/${project.idea.slug}/tasks${access.level === "full" ? "" : "?tab=mine"}`} className="press group mt-6 block rounded-card bg-night2 p-4 hover:bg-[#232329]">
             <div className="flex items-center justify-between">
               <p className="t-label text-mint">{access.level === "full" ? "team" : "your tasks"} · week {pad(week)}</p>
               <p className="t-label text-white/50">{done} of {list.length} done</p>
             </div>
-            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-mint" style={{ width: `${list.length ? Math.round((100 * done) / list.length) : 0}%` }} /></div>
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="bar-fill h-full rounded-full bg-mint shadow-[0_0_12px_rgba(75,227,161,.5)]" style={{ width: `${list.length ? Math.round((100 * done) / list.length) : 0}%` }} /></div>
           </Link>
         );
       })()}
 
       <div className="mt-6 grid grid-cols-2 gap-2">
-        <Link href={`/fundi/roadmap/${project.idea.slug}`} className="rounded-card border border-white/10 p-3">
+        <Link href={`/fundi/roadmap/${project.idea.slug}`} className="press rounded-card border border-white/10 p-3 hover:border-white/25 hover:bg-white/[.03]">
           <p className="t-label text-mint">{project.roadmap ? `${project.roadmap.weeks}-week plan` : "12-week plan"}</p>
           <p className="t-small mt-1 text-white/70">{project.roadmap?.milestones.find((m) => m.week === week)?.title ?? (isLeader ? "draft it with fundi" : "not drafted yet")}</p>
         </Link>
-        <Link href={`/fundi/settings/${project.idea.slug}`} className="rounded-card border border-white/10 p-3">
+        <Link href={`/fundi/settings/${project.idea.slug}`} className="press rounded-card border border-white/10 p-3 hover:border-white/25 hover:bg-white/[.03]">
           <p className="t-label text-white/50">settings</p>
           <p className="t-small mt-1 text-white/70">monday plan, recap, check-ins</p>
         </Link>
@@ -94,16 +94,16 @@ export default async function Fundi({ searchParams }: PageProps<"/fundi">) {
       {projects.length > 1 && (
         <nav className="mt-3 flex gap-2 overflow-x-auto">
           {projects.map((p) => (
-            <Link key={p.id} href={`/fundi?team=${p.slug}`} className={`t-label shrink-0 rounded-pill px-3 py-1.5 ${p.id === project.idea.id ? "bg-mint text-ink" : "bg-night2 text-white/70"}`}>{p.title}</Link>
+            <Link key={p.id} href={`/fundi?team=${p.slug}`} scroll={false} className={`press t-label shrink-0 rounded-pill px-3 py-1.5 ${p.id === project.idea.id ? "bg-mint text-ink" : "bg-night2 text-white/70 hover:bg-[#26262c] hover:text-white"}`}>{p.title}</Link>
           ))}
         </nav>
       )}
 
-      <div className="mt-4 space-y-2.5">
+      <div className="stagger mt-4 space-y-2.5">
         {pending.map((e) => <Pending key={e.id} e={e} />)}
         {!pending.length && <p className="t-small rounded-card bg-night2 p-4 text-white/70">nothing needs you right now. i&apos;ll ping you if something slips.</p>}
         {history.map((e) => (
-          <Link key={e.id} href={e.kind === "recap" ? `/fundi/recap/${e.id}` : "#"} className="block rounded-card bg-night2/60 p-4">
+          <Link key={e.id} href={e.kind === "recap" ? `/fundi/recap/${e.id}` : "#"} className={`block rounded-card bg-night2/60 p-4 transition-colors ${e.kind === "recap" ? "hover:bg-night2" : "pointer-events-none"}`}>
             <p className="t-label text-white/40">{ago(e.createdAt)} · {e.title}</p>
             <p className="t-small mt-1.5 text-white/85">{e.body}</p>
           </Link>
@@ -141,11 +141,11 @@ export default async function Fundi({ searchParams }: PageProps<"/fundi">) {
 function Pending({ e }: { e: FundiEvent }) {
   const detail = e.kind === "plan" ? { href: `/fundi/plan/${e.id}`, cta: "review plan" } : e.kind === "slip" ? { href: `/fundi/slip/${e.id}`, cta: "see options" } : null;
   return (
-    <div className="anim-rise rounded-card bg-night2 p-4">
+    <div className="fundi-edge rounded-card bg-night2 p-4 ring-1 ring-mint/15">
       <p className="t-label flex items-center gap-1.5 text-mint"><FundiMini /> needs you · {e.title}</p>
       <p className="t-body mt-2">{e.body}</p>
       {detail ? (
-        <Link href={detail.href} className="mt-4 inline-flex h-10 items-center rounded-pill bg-mint px-5 text-[14px] font-medium text-ink">{detail.cta}</Link>
+        <Link href={detail.href} transitionTypes={["nav-forward"]} className="press group mt-4 inline-flex h-10 items-center gap-1.5 rounded-pill bg-mint px-5 text-[14px] font-medium text-ink hover:bg-[#3fd894] hover:shadow-[0_8px_22px_-8px_rgba(75,227,161,.65)]">{detail.cta} <span className="nudge">→</span></Link>
       ) : (
         <FundiAction event={e} />
       )}

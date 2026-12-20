@@ -9,6 +9,7 @@ import { FundiMini } from "@/components/ui/fundi-mark";
 import { ButtonLink } from "@/components/ui/button";
 import { IconCheck } from "@/components/ui/icons";
 import { markInboxRead } from "@/app/actions";
+import { Crossfade, T } from "@/components/app/route-transition";
 
 export const metadata = { title: "inbox" };
 
@@ -64,25 +65,25 @@ export default async function Inbox({ searchParams }: PageProps<"/inbox">) {
           return (
             <section key={g.id} className="mt-6">
               <Label>{g.label}</Label>
-              <ul className="mt-1 lg:space-y-1">
+              <ul className="stagger mt-1 lg:space-y-1">
                 {rows.map((n) => {
                   const on = n.id === selected?.id;
                   return (
-                    <li key={n.id} className="relative">
-                      <Link href={n.href ? `/inbox/open/${n.id}` : "#"} className="absolute inset-0 lg:hidden" aria-label={n.title} />
-                      <Link href={`/inbox?n=${n.id}`} scroll={false} className="absolute inset-0 hidden lg:block" aria-label={n.title} />
-                      <div className={clsx("pointer-events-none flex items-center gap-3 border-b border-line py-3.5 lg:rounded-[12px] lg:border-0 lg:px-3", on && "lg:bg-cobalt-tint")}>
+                    <li key={n.id} className="group relative">
+                      <Link href={n.href ? `/inbox/open/${n.id}` : "#"} transitionTypes={T.forward} className="absolute inset-0 z-10 lg:hidden" aria-label={n.title} />
+                      <Link href={`/inbox?n=${n.id}`} scroll={false} className="absolute inset-0 z-10 hidden rounded-[12px] lg:block" aria-label={n.title} />
+                      <div className={clsx("pointer-events-none flex items-center gap-3 border-b border-line py-3.5 transition-colors duration-200 group-active:bg-ink/[.03] lg:rounded-[12px] lg:border-0 lg:px-3", on ? "lg:bg-cobalt-tint" : "lg:group-hover:bg-white")}>
                         <Lead n={n} />
                         <div className="min-w-0 flex-1">
                           <p className={clsx("truncate text-[14px]", !n.read && "font-medium")}>{n.title}</p>
                           {n.body && <p className="t-small truncate text-grey">{n.body}</p>}
                         </div>
                         {!n.read && g.id === "needs_you" ? (
-                          <span className="t-label flex shrink-0 items-center gap-1.5 text-cobalt"><span className="size-1.5 rounded-full bg-red" />new</span>
+                          <span className="t-label flex shrink-0 items-center gap-1.5 text-cobalt"><span className="live-dot size-1.5! text-red" />new</span>
                         ) : (
                           <span className="t-label shrink-0 text-grey">{ago(n.createdAt)}</span>
                         )}
-                        <span className="text-grey lg:hidden" aria-hidden>›</span>
+                        <span className="nudge text-grey transition-transform group-hover:translate-x-0.5 lg:hidden" aria-hidden>›</span>
                       </div>
                     </li>
                   );
@@ -96,12 +97,14 @@ export default async function Inbox({ searchParams }: PageProps<"/inbox">) {
 
       <section className="hidden px-10 pt-[88px] lg:block">
         {selected ? (
+          <Crossfade k={selected.id}>
           <div className="max-w-[640px]">
             <Label tone={selected.kind === "task_late" ? "red" : "cobalt"}>{selected.kind.replace("_", " ")} · {ago(selected.createdAt)}</Label>
             <h2 className="t-display mt-2">{selected.title}</h2>
             {selected.body && <p className="t-body mt-3 text-grey">{selected.body}</p>}
-            {selected.href && <ButtonLink href={`/inbox/open/${selected.id}`} className="mt-8 lg:w-auto lg:px-10">open</ButtonLink>}
+            {selected.href && <ButtonLink href={`/inbox/open/${selected.id}`} className="group mt-8 lg:w-auto lg:px-10">open <span className="nudge" aria-hidden>→</span></ButtonLink>}
           </div>
+          </Crossfade>
         ) : (
           <p className="t-small text-grey">pick something on the left.</p>
         )}
