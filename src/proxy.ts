@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isDemo, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/env";
+import { APP_GATED, isDemo, SUPABASE_ANON_KEY, SUPABASE_URL, WAITLIST_HOME } from "@/lib/env";
 
 // Routes reachable without a session. Cron and webhook routes check their own Bearer secret.
 const PUBLIC = [
@@ -8,6 +8,10 @@ const PUBLIC = [
   "/api/waitlist", "/api/calendar/feed/", "/api/stripe/webhook", "/api/billing/grace", "/api/cron/", "/api/notify/deliver",
   "/manifest.webmanifest", "/sw.js",
 ];
+
+// While the app is closed (APP_GATE=waitlist), signed-out visitors only reach sign-in (for the
+// team), legal pages, wave claim links and the machine routes; everything else goes to the web.
+const GATE_OPEN = ["/signin", "/auth", "/join/", "/privacy", "/terms", "/site", "/api/", "/manifest.webmanifest", "/sw.js"];
 
 // Refreshes the Supabase session cookie and does an optimistic auth redirect.
 // Real authorization happens in the data layer + RLS.
@@ -26,6 +30,9 @@ export async function proxy(request: NextRequest) {
   });
   const { data } = await supabase.auth.getUser();
   const path = request.nextUrl.pathname;
+  if (!data.user && APP_GATED && !GATE_OPEN.some((p) => path.startsWith(p))) {
+    return NextResponse.redirect(new URL(WAITLIST_HOME, request.url));
+  }
   if (!data.user && !PUBLIC.some((p) => path.startsWith(p))) {
     const url = request.nextUrl.clone();
     url.pathname = "/welcome";

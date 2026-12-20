@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { ADMIN_EMAILS, APP_GATED, WAITLIST_HOME } from "@/lib/env";
 
 const AWAY_DAYS = 3; // after this long, returning people land on "welcome back" (Figma 12.06)
 
@@ -15,15 +16,23 @@ export async function GET(request: NextRequest) {
 
   const supabase = await createClient();
   let userId: string | null = null;
+  let email = "";
   if (code) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) userId = data.user?.id ?? null;
+    if (!error) { userId = data.user?.id ?? null; email = data.user?.email ?? ""; }
   } else if (url.searchParams.get("verified")) {
-    userId = (await supabase.auth.getUser()).data.user?.id ?? null;
+    const u = (await supabase.auth.getUser()).data.user;
+    userId = u?.id ?? null;
+    email = u?.email ?? "";
   }
   if (!userId) return go("/signin?mode=login&error=1");
 
   const { data: profile } = await supabase.from("profiles").select("is_adult, onboarded_at, last_seen_at").eq("id", userId).single();
+  // the app is closed until the waitlist reaches 100: new accounts go to the waitlist instead
+  if (APP_GATED && !profile?.onboarded_at && !ADMIN_EMAILS.includes(email.toLowerCase())) {
+    await supabase.auth.signOut();
+    return go(`${WAITLIST_HOME}?closed=1#waitlist`);
+  }
   if (!profile?.is_adult) {
     const jar = await cookies();
     if (jar.get("fundador_adult")?.value === "1") {
