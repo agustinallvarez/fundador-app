@@ -5,6 +5,7 @@ import type { DataSource } from "./source";
 import { liveBilling } from "../billing/live";
 import { supabaseProjects } from "./supabase-projects";
 import { supabaseInbox } from "./supabase-inbox";
+import { supabaseMeetings } from "./supabase-meetings";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const person = (p: Row | null) => (p ? { id: p.id, name: p.name, avatarUrl: p.avatar_url } : null);
@@ -49,6 +50,7 @@ async function uid() {
 
 export const supabaseSource: DataSource = {
   ...supabaseProjects,
+  ...supabaseMeetings,
   async viewer() {
     const { sb, id } = await uid();
     if (!id) return null;

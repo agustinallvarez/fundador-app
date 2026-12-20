@@ -16,6 +16,7 @@ export function ProjectTabs({ slug, title, sub, leader, requests }: { slug: stri
     { href: base, label: "this week", exact: true },
     { href: `${base}/tasks`, label: "tasks" },
     { href: `${base}/chat`, label: "chat" },
+    { href: `${base}/meetings`, label: "meetings" },
     { href: `${base}/team`, label: "team" },
     { href: `${base}/season`, label: "season + demo day", also: [`${base}/demo-day`] },
     { href: `/fundi/roadmap/${slug}`, label: "12-week plan" },

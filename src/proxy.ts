@@ -5,7 +5,7 @@ import { isDemo, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/env";
 // Routes reachable without a session. Cron and webhook routes check their own Bearer secret.
 const PUBLIC = [
   "/welcome", "/signin", "/auth", "/join", "/j/",
-  "/api/waitlist", "/api/stripe/webhook", "/api/billing/grace", "/api/cron/", "/api/notify/deliver",
+  "/api/waitlist", "/api/calendar/feed/", "/api/stripe/webhook", "/api/billing/grace", "/api/cron/", "/api/notify/deliver",
   "/manifest.webmanifest", "/sw.js",
 ];
 

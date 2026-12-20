@@ -1,5 +1,6 @@
 import type { Billing } from "../billing/rules";
 import type { ProjectsSource } from "./projects-source";
+import type { MeetingsSource } from "./meetings-source";
 import type { AwaySummary, Celebration, NotificationPrefs, PublicPerson, PushSubscriptionInput, SealDetail } from "../notify/types";
 import type { FundiEvent, Hours, Idea, Message, Notification, PlanTier, Profile, SealEarned, Skill, Task, WaitlistEntry } from "../types";
 
@@ -30,7 +31,7 @@ export interface CheckinInput {
 }
 
 /** Everything the UI can ask of the backend. Demo and Supabase both implement it. */
-export interface DataSource extends ProjectsSource {
+export interface DataSource extends ProjectsSource, MeetingsSource {
   viewer(): Promise<Profile | null>;
   saveOnboarding(input: OnboardingInput): Promise<void>;
 

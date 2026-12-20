@@ -6,18 +6,20 @@ import { TopBar } from "@/components/app/top-bar";
 import { signOut } from "@/app/actions";
 import { PREFS, readPrefs } from "./prefs";
 import { PrefToggle } from "./toggle";
+import { Calendars } from "./calendars";
 
 export const metadata = { title: "settings" };
 
 const SECTIONS = [
   { id: "notifications", label: "notifications" },
+  { id: "calendars", label: "calendars + meetings" },
   { id: "account", label: "account" },
 ] as const;
 
 // Figma 19.04 · settings. Desktop: sections on the left, the open section on the right.
 export default async function Settings({ searchParams }: PageProps<"/settings">) {
   const sp = await searchParams;
-  const section = sp.s === "account" ? "account" : "notifications";
+  const section = sp.s === "account" ? "account" : sp.s === "calendars" ? "calendars" : "notifications";
   const [viewer, prefs] = await Promise.all([db.viewer(), readPrefs()]);
   const link = "flex h-9 items-center rounded-[10px] px-3 text-[14px]";
 
@@ -36,7 +38,9 @@ export default async function Settings({ searchParams }: PageProps<"/settings">)
       </nav>
 
       <section className="px-5 pb-10 pt-6 lg:max-w-[560px] lg:px-10 lg:pt-[104px]">
-        {section === "notifications" ? (
+        {section === "calendars" ? (
+          <Calendars connected={typeof sp.connected === "string" ? sp.connected : null} failed={typeof sp.calendar_error === "string"} />
+        ) : section === "notifications" ? (
           <>
             <h2 className="t-h2">notifications</h2>
             <ul className="mt-4">

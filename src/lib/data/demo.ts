@@ -8,6 +8,7 @@ import { demoBilling } from "../billing/demo";
 import { store } from "./demo-store";
 import { demoProjects } from "./demo-projects";
 import { demoInbox } from "./demo-inbox";
+import { demoMeetings } from "./demo-meetings";
 const PLAN_COOKIE = "fundador_demo_plan";
 
 async function currentPlan(): Promise<PlanTier> {
@@ -18,6 +19,7 @@ const isMember = (i: Idea) => i.members.some((m) => m.user.id === store.viewer.i
 
 export const demo: DataSource = {
   ...demoProjects,
+  ...demoMeetings,
   async viewer() {
     const b = await demoBilling.read();
     return { ...store.viewer, isAdult: true, plan: b.tier, trialEndsAt: b.status === "trialing" ? b.trialEndsAt : null };

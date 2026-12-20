@@ -11,6 +11,8 @@ import { ResumeButton } from "./resume-button";
 import { loadProject } from "./data";
 import { WeekDesktop } from "./week-desktop";
 import { OwnerIdea, isRunning, setupState } from "@/components/app/idea-setup";
+import { LocalTime } from "@/components/app/local-time";
+import { isPast } from "./meetings/bits";
 
 // Figma 04.02 · the project home: week, who is on track, your tasks first.
 export default async function ProjectWeek({ params, searchParams }: PageProps<"/projects/[slug]">) {
@@ -19,12 +21,16 @@ export default async function ProjectWeek({ params, searchParams }: PageProps<"/
   const base = `/projects/${slug}`;
   const thisWeek = tasks.filter((t) => t.week === week);
   const mine = thisWeek.filter((t) => t.owner?.id === viewer.id);
-  const fundi = (await db.fundiFeed()).find((e) => e.ideaId === idea.id);
+  const [feed, meetings] = await Promise.all([db.fundiFeed(), db.meetings(idea.id)]);
+  const fundi = feed.find((e) => e.ideaId === idea.id);
+  const toAnswer = meetings.find((m) => m.status === "polling" && !m.answered.includes(viewer.id));
+  const nextMeeting = meetings.filter((m) => m.status === "confirmed" && !isPast(m)).sort((a, b) => a.startsAt!.localeCompare(b.startsAt!))[0];
   const closed = idea.status === "archived";
   const after = demoDayPassed(idea.season) || closed;
   const openSpots = idea.spots.filter((s) => !s.filledBy).length;
 
   const menu = [
+    { label: "meetings", href: `${base}/meetings` },
     { label: "season + demo day", href: `${base}/season` },
     { label: "team", href: `${base}/team` },
     ...(leader
@@ -40,6 +46,18 @@ export default async function ProjectWeek({ params, searchParams }: PageProps<"/
             {leader && <ResumeButton slug={slug} />}
           </div>
         )}
+
+        {toAnswer ? (
+          <Link href={`${base}/meetings/${toAnswer.id}`} transitionTypes={T.forward} className="group anim-rise mb-4 flex items-center justify-between gap-3 rounded-card bg-cobalt-tint px-4 py-3">
+            <p className="t-small text-cobalt">{toAnswer.createdBy.name.split(" ")[0]} proposed <b className="font-medium">{toAnswer.title}</b> · pick the times that work for you</p>
+            <span className="nudge text-cobalt">→</span>
+          </Link>
+        ) : nextMeeting ? (
+          <Link href={`${base}/meetings/${nextMeeting.id}`} transitionTypes={T.forward} className="group anim-rise mb-4 flex items-center justify-between gap-3 rounded-card border border-line px-4 py-3">
+            <p className="t-small"><span className="text-grey">next meeting · </span>{nextMeeting.title} · <LocalTime iso={nextMeeting.startsAt!} style="relative" /></p>
+            <span className="nudge text-cobalt">→</span>
+          </Link>
+        ) : null}
 
         {after ? (
           <Link href={closed ? `${base}/next/closed` : `${base}/next`} className="mb-5 block rounded-card bg-night p-4 text-white">
@@ -118,6 +136,10 @@ export default async function ProjectWeek({ params, searchParams }: PageProps<"/
         {fundi && <FundiNote className="mt-5">{fundi.body}</FundiNote>}
 
         <div className="mt-4 grid gap-2 lg:grid-cols-2">
+          <Link href={nextMeeting ? `${base}/meetings` : `${base}/meetings/new`} transitionTypes={T.forward} className="group flex items-center justify-between gap-3 rounded-card border border-line p-4">
+            <div><p className="text-[14px] font-medium">team meeting</p><p className="t-label text-grey">propose a day and a few times. everyone picks, it lands in their calendar.</p></div>
+            <span className="nudge text-cobalt">→</span>
+          </Link>
           <Link href={`${base}/checkin`} transitionTypes={T.forward} className="group flex items-center justify-between gap-3 rounded-card border border-line p-4">
             <div><p className="text-[14px] font-medium">friday check-in · week {pad(week)}</p><p className="t-label text-grey">2 minutes: what you finished, what&apos;s stuck. fundi uses it to plan monday.</p></div>
             <span className="nudge text-cobalt">→</span>
