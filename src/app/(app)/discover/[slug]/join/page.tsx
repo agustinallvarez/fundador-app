@@ -12,15 +12,16 @@ export default async function Join({ params, searchParams }: PageProps<"/discove
   const skill = String(sp.skill ?? "");
   // No plan → the paywall sheet (Figma 20.03). After paying we come straight back here.
   if (!hasPlan(viewer!.plan)) redirect(`/plans?for=join&idea=${slug}&skill=${skill}`);
-  const pct = equityPct(idea.members.length + 1);
+  const pct = equityPct(idea.members.length + Math.max(1, idea.spots.filter((s) => !s.filledBy).length)); // equal parts once the team is full
   const names = idea.members.map((m) => m.user.name);
+  const stillOpen = idea.spots.filter((s) => !s.filledBy).length - 1; // other spots left after yours
 
   return (
     <Sheet>
       <Label tone="cobalt">join {idea.title}</Label>
       <h2 className="t-title mt-1">you&apos;ll own {pct}%.</h2>
       <div className="mt-3"><AvatarStack people={[...idea.members.map((m) => m.user), viewer!]} size={30} /></div>
-      <p className="t-small mt-2 text-grey">{names.join(", ")} and you. equal parts.</p>
+      <p className="t-small mt-2 text-grey">{names.join(", ")} and you{stillOpen > 0 ? `, plus ${stillOpen} more spot${stillOpen > 1 ? "s" : ""} to fill` : ""}. equal parts, {pct}% each.</p>
       <div className="mt-4 divide-y divide-line">
         {[
           ["equal equity", "every member owns the same part, the idea owner too."],
