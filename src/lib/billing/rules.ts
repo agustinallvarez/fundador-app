@@ -72,7 +72,8 @@ export function checkoutTerms(tier: PaidTier, opts: { founding: boolean; trialUs
   if (opts.founding && tier === "builder") {
     return { trialEnd: addMonths(now, FOUNDING_FREE_MONTHS), halfFounder: false, monthly: PLANS.builder.price, freeLabel: `${FOUNDING_FREE_MONTHS} months free` };
   }
-  const trialEnd = opts.trialUsed ? null : addDays(now, TRIAL_DAYS);
+  // studio is earned by finishing a project and paid from day one: no trial
+  const trialEnd = opts.trialUsed || tier === "studio" ? null : addDays(now, TRIAL_DAYS);
   return { trialEnd, halfFounder: opts.founding && tier === "founder", monthly: monthlyFor(tier, opts.founding), freeLabel: trialEnd ? `${TRIAL_DAYS} days free` : null };
 }
 

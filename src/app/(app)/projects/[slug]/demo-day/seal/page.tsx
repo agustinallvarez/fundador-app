@@ -24,7 +24,7 @@ export default async function DemoSeal({ params }: PageProps<"/projects/[slug]/d
         </div>
         <div className="mt-8 space-y-2">
           <ButtonLink href="/profile">add to my profile</ButtonLink>
-          <ButtonLink href={`/projects/${slug}/next`} variant="secondary">what&apos;s next for {idea.title}?</ButtonLink>
+          <ButtonLink href={`/projects/${slug}/next`} variant="secondary">see your season wrapped</ButtonLink>
         </div>
       </div>
     </div>

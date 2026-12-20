@@ -47,7 +47,7 @@ export default async function Projects({ searchParams }: PageProps<"/projects">)
         <Link href="/profile" className="lg:hidden"><Avatar src={viewer.avatarUrl} name={viewer.name} size={34} /></Link>
       </div>
 
-      {sp.left && <p className="anim-rise t-small mt-4 rounded-card bg-fog px-4 py-3 text-grey">you left the team. your vested part stays yours.</p>}
+      {sp.left && <p className="anim-rise t-small mt-4 rounded-card bg-fog px-4 py-3 text-grey">you left the team. your seals stay on your profile.</p>}
       <div className="stagger mt-5 grid gap-3 lg:grid-cols-2">
         {active.map((p, i) => {
           const week = Math.max(1, projectWeek(p));
@@ -63,7 +63,7 @@ export default async function Projects({ searchParams }: PageProps<"/projects">)
                   <p className="text-[19px] font-medium leading-tight tracking-[-0.03em] transition-colors group-hover:text-cobalt">{p.title}</p>
                   <p className="t-label text-grey">{me?.role === "idea" ? "idea · leader" : me?.skill} · {splitEquity(p.members.length)}%</p>
                 </div>
-                {wrapped ? <Chip tone="dark">demo day done · vote</Chip> : isPaused(p) ? <Chip tone="cobalt">paused</Chip> : late ? <Chip tone="red">● {late} late task{late > 1 ? "s" : ""}</Chip> : <Chip tone="mint" live>on track</Chip>}
+                {wrapped ? <Chip tone="dark">season wrapped</Chip> : isPaused(p) ? <Chip tone="cobalt">paused</Chip> : late ? <Chip tone="red">● {late} late task{late > 1 ? "s" : ""}</Chip> : <Chip tone="mint" live>on track</Chip>}
               </div>
               <div className="mt-4"><WeekBar week={week} weeks={p.season?.weeks ?? 12} /></div>
               <div className="mt-3 flex items-center justify-between">

@@ -84,7 +84,7 @@ export const demoBilling: BillingService = {
   async change(tier) {
     const s = await load();
     if (!s.tier) return;
-    const leavingFreeMonths = s.founding && s.tier === "builder" && tier !== "builder" && s.status === "trialing";
+    const leavingFreeMonths = ((s.founding && s.tier === "builder" && tier !== "builder") || tier === "studio") && s.status === "trialing";
     await save({
       ...s, tier, cancelAt: null,
       ...(leavingFreeMonths ? { status: "active", trialEndsAt: null, periodEnd: addMonths(Date.now(), 1).toISOString() } : {}),

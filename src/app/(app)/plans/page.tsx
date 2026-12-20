@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/data";
-import { PLANS, TRIAL_DAYS, type PaidTier } from "@/lib/plans";
+import { PLANS, STUDIO_LOCK, TRIAL_DAYS, type PaidTier } from "@/lib/plans";
+import { studioAccess } from "@/lib/studio";
 import { addDays, checkoutTerms, monthlyFor, REMIND_DAYS_BEFORE, shortDate, money } from "@/lib/billing";
 import { AvatarStack, Label } from "@/components/ui/bits";
 import { TopBar } from "@/components/app/top-bar";
@@ -20,11 +21,12 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
   const reason = String(sp.for ?? "discover");
   const slug = typeof sp.idea === "string" ? sp.idea : null;
   const skill = typeof sp.skill === "string" ? sp.skill : "";
-  const [viewer, b, idea, native] = await Promise.all([db.viewer(), db.billing(), slug ? db.getIdea(slug) : null, isNativeApp()]);
+  const [viewer, b, idea, native, studio] = await Promise.all([db.viewer(), db.billing(), slug ? db.getIdea(slug) : null, isNativeApp(), studioAccess()]);
 
   const subscribed = !!b.subscribedTier && b.status !== "canceled";
   const isFounding = !!b.founding;
-  const preselect: PaidTier = reason === "post" ? "founder" : reason === "change" && b.subscribedTier ? b.subscribedTier : "builder";
+  const studioOpen = studio.unlocked || (subscribed && b.subscribedTier === "studio");
+  const preselect: PaidTier = reason === "studio" && studioOpen ? "studio" : reason === "post" ? "founder" : reason === "change" && b.subscribedTier ? b.subscribedTier : "builder";
   const next = idea ? `/discover/${idea.slug}/join?skill=${skill}` : reason === "post" ? "/post" : reason === "change" ? "/billing" : "/discover";
 
   const plans: PlanOption[] = TIERS.map((t) => {
@@ -32,12 +34,17 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
     const current = subscribed && b.subscribedTier === t;
     const price = monthlyFor(t, isFounding);
     const base = { tier: t, price, was: price !== p.price ? p.price : undefined, blurb: p.blurb, features: [...p.features], current };
+    if (t === "studio" && !studioOpen) {
+      return { ...base, locked: "finish a project to unlock studio", cta: "", note: STUDIO_LOCK.long };
+    }
     if (subscribed) {
       const up = PLANS[t].price > PLANS[b.subscribedTier!].price;
       return {
         ...base,
         cta: `switch to ${t} · ${money(price)}`,
-        note: b.status === "trialing" && !(b.founding?.phase === "free_builder" && t !== "builder")
+        note: t === "studio" && b.status === "trialing"
+          ? "studio has no free days: billing starts today"
+          : b.status === "trialing" && !(b.founding?.phase === "free_builder" && t !== "builder")
           ? `still free until ${shortDate(b.trialEndsAt)}`
           : up ? "you pay the difference for this month" : "the change applies now, credit goes to your next bill",
       };
@@ -47,9 +54,11 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
     const remind = terms.trialEnd ? shortDate(addDays(terms.trialEnd, -REMIND_DAYS_BEFORE)) : null;
     return {
       ...base,
-      tag: isFounding && t === "builder" ? "3 months free" : isFounding && t === "founder" ? "50% for life" : t === "founder" ? "most picked" : undefined,
+      tag: isFounding && t === "builder" ? "3 months free" : isFounding && t === "founder" ? "50% for life" : t === "studio" ? "unlocked" : t === "founder" ? "most picked" : undefined,
       cta: terms.freeLabel ? `start ${terms.freeLabel}${idea ? " and join" : ""}` : `start ${t} · ${money(price)}/mo`,
-      note: firstCharge ? `no charge until ${firstCharge} · we remind you on ${remind}` : "billed monthly · cancel anytime",
+      note: t === "studio" && studio.via
+        ? `unlocked by ${studio.via.title} · billed monthly from today · cancel anytime`
+        : firstCharge ? `no charge until ${firstCharge} · we remind you on ${remind}` : "billed monthly · cancel anytime",
     };
   });
 
@@ -66,7 +75,14 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
           ? { label: `founding 100 · #${String(b.founding!.number).padStart(3, "0")}`, title: "pick how you'll build.", body: "as one of the first 100, builder is free for 3 months and founder is half price, for life." }
           : { label: `${TRIAL_DAYS} days free · then monthly`, title: "pick how you'll build.", body: "fundador is a paid community, so every team is serious. try it 7 days." };
 
-  const skipHref = reason === "change" ? "/billing" : idea ? `/discover/${idea.slug}` : "/discover";
+  const studioHead = reason === "studio" && !subscribed
+    ? studioOpen
+      ? { label: "studio · unlocked", title: "you finished a project.", body: `studio is open to you now: 2 mentorships a month, unlimited ideas and fundi pm on every team. ${money(PLANS.studio.price)} a month, no free trial.` }
+      : { label: "studio · locked", title: "studio is earned.", body: STUDIO_LOCK.long }
+    : null;
+  const top = studioHead ?? head;
+
+  const skipHref = reason === "change" ? "/billing" : reason === "studio" ? "/projects" : idea ? `/discover/${idea.slug}` : "/discover";
 
   return (
     <div>
@@ -75,9 +91,12 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
         {sp.error === "stripe" && (
           <p className="t-small mb-4 rounded-card bg-red-tint p-3 text-red">payments aren&apos;t switched on yet. add the stripe keys to .env (see README).</p>
         )}
-        {head.label && <Label tone="cobalt">{head.label}</Label>}
-        <h1 className="t-title mt-1 lg:t-display">{head.title}</h1>
-        <p className="t-small mt-2 text-grey">{head.body}</p>
+        {sp.error === "studio" && (
+          <p className="t-small mb-4 rounded-card bg-fog p-3">studio opens once you finish a project on fundador. pick builder or founder for now.</p>
+        )}
+        {top.label && <Label tone="cobalt">{top.label}</Label>}
+        <h1 className="t-title mt-1 lg:t-display">{top.title}</h1>
+        <p className="t-small mt-2 text-grey">{top.body}</p>
         {idea && <div className="mt-3"><AvatarStack people={idea.members.map((m) => m.user)} size={30} openSpots={1} /></div>}
 
         {native ? (

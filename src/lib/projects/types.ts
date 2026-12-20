@@ -14,8 +14,6 @@ export interface DepartedMember {
   user: Person;
   skill: Skill | null;
   leftAt: string;
-  vestedWeeks: number;
-  vestedPct: number;
   reason: RemoveReason | "left" | null;
 }
 export interface TeamView {
@@ -34,8 +32,6 @@ export const REMOVE_REASONS = {
 export type RemoveReason = keyof typeof REMOVE_REASONS;
 
 export interface RemovePreview {
-  vestedWeeks: number;
-  vestedPct: number; // what the person keeps
   eachAfter: number; // what each remaining owner holds after
   ownersAfter: number;
 }
@@ -94,22 +90,7 @@ export interface DemoDay {
   watching: number;
 }
 
-// ── after demo day (Figma 15)
-export const NEXT_CHOICES = {
-  keep: { title: "keep building", body: "join the next season with the same team. new 12-week plan." },
-  outside: { title: "take it outside", body: "export everything and keep going on your own." },
-  archive: { title: "archive it", body: "becomes a case on each profile." },
-} as const;
-export type NextChoice = keyof typeof NEXT_CHOICES;
-export interface Ballot { user: Person; vote: "yes" | "no" | null }
-export interface NextVote {
-  id: string;
-  choice: NextChoice;
-  proposedBy: Person;
-  closesAt: string;
-  ballots: Ballot[];
-  result: "pending" | "passed" | "failed";
-}
+// ── after demo day (Figma 12): the season ends there, no vote. the team keeps going outside.
 export interface Wrapped { weeksDone: number; weeks: number; tasksDone: number; seals: number; reachedDemoDay: boolean }
 
 // ── safety (Figma 16)

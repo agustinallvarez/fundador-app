@@ -4,10 +4,10 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/data";
 import { SKILLS } from "@/lib/types";
-import { NEXT_CHOICES, REMOVE_REASONS, REPORT_REASONS, TEAM_PROBLEMS } from "@/lib/projects/types";
+import { REMOVE_REASONS, REPORT_REASONS, TEAM_PROBLEMS } from "@/lib/projects/types";
 
-// Server actions for the projects module: tasks, leader tools, demo day,
-// after demo day and safety. Every write goes through `db`.
+// Server actions for the projects module: tasks, leader tools, demo day
+// and safety. Every write goes through `db`.
 
 const keys = <T extends object>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];
 const slugPath = (slug: string) => `/projects/${slug}`;
@@ -151,22 +151,6 @@ export async function bookDemoSlot(slug: string, time: string) {
   revalidatePath(slugPath(slug), "layout");
   if (res.ok) redirect(`${slugPath(slug)}/season?booked=${time}`);
   return res;
-}
-
-// ───────── after demo day
-export async function proposeNext(form: FormData) {
-  const input = z.object({ slug: z.string(), choice: z.enum(keys(NEXT_CHOICES)) }).parse(Object.fromEntries(form));
-  const { idea } = await asMember(input.slug);
-  await db.proposeNext(idea.id, input.choice);
-  revalidatePath(slugPath(input.slug), "layout");
-  redirect(`${slugPath(input.slug)}/next/vote`);
-}
-
-export async function castVote(slug: string, yes: boolean) {
-  const { idea } = await asMember(slug);
-  await db.castVote(idea.id, yes);
-  revalidatePath("/", "layout");
-  redirect(yes ? `${slugPath(slug)}/next/vote` : "/projects?left=1");
 }
 
 // ───────── safety

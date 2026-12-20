@@ -62,8 +62,8 @@ export default async function ProjectWeek({ params, searchParams }: PageProps<"/
         {after ? (
           <Link href={closed ? `${base}/next/closed` : `${base}/next`} className="mb-5 block rounded-card bg-night p-4 text-white">
             <Label tone="mint">{closed ? "closed" : `${idea.season?.name} · wrapped`}</Label>
-            <p className="t-h2 mt-1">{closed ? `${idea.title} stopped at week ${pad(week)}.` : `what's next for ${idea.title}?`}</p>
-            <p className="t-label mt-2 text-white/60">{closed ? "see what you built →" : "the team decides together →"}</p>
+            <p className="t-h2 mt-1">{closed ? `${idea.title} stopped at week ${pad(week)}.` : `${idea.title} is ready for market.`}</p>
+            <p className="t-label mt-2 text-white/60">{closed ? "see what you built →" : "see the season and take it with you →"}</p>
           </Link>
         ) : null}
       </>

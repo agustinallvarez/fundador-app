@@ -6,7 +6,7 @@ import { DEMO_SCENARIOS } from "@/lib/billing/demo";
 import { isDemo } from "@/lib/env";
 import { Label } from "@/components/ui/bits";
 import { TopBar } from "@/components/app/top-bar";
-import { demoScenario, openPortal, resumePlan } from "./actions";
+import { demoScenario, demoStudio, openPortal, resumePlan } from "./actions";
 import { Row } from "./ui";
 
 export const metadata = { title: "plan + billing" };
@@ -80,6 +80,14 @@ export default async function Billing({ searchParams }: PageProps<"/billing">) {
               {DEMO_SCENARIOS.map((s) => (
                 <form key={s} action={demoScenario.bind(null, s)}>
                   <button className="t-label rounded-pill bg-fog px-2.5 py-1.5 hover:bg-line">{s}</button>
+                </form>
+              ))}
+            </div>
+            <Label className="mt-4 block">demo · studio (needs a finished project)</Label>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {(["locked", "unlocked"] as const).map((s) => (
+                <form key={s} action={demoStudio.bind(null, s)}>
+                  <button className="t-label rounded-pill bg-fog px-2.5 py-1.5 hover:bg-line">studio {s}</button>
                 </form>
               ))}
             </div>

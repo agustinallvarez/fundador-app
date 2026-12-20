@@ -1,13 +1,12 @@
 import "server-only";
 import { store } from "./demo-store";
 import * as extra from "../demo/seed-projects";
-import { MAX_PAUSE_DAYS, pausedDaysOf, projectWeek, seasonLength } from "../season";
-import { removePreview, splitEquity, SLOTS_CHANGEABLE_UNTIL_WEEK, SLOT_MINUTES, SEASON_OPENS_AT, tally, VOTE_HOURS, vestedWeeks } from "../projects/rules";
+import { MAX_PAUSE_DAYS, projectWeek, seasonLength } from "../season";
+import { removePreview, splitEquity, SLOTS_CHANGEABLE_UNTIL_WEEK, SLOT_MINUTES, SEASON_OPENS_AT } from "../projects/rules";
 import type { Idea, Skill, Task } from "../types";
 import type { ProjectsSource } from "./projects-source";
 import type { DemoSlot, RemovePreview, RemoveReason } from "../projects/types";
 
-const me = () => ({ id: store.viewer.id, name: store.viewer.name, avatarUrl: store.viewer.avatarUrl });
 const now = () => new Date().toISOString();
 const idea = (id: string) => store.ideas.find((i) => i.id === id);
 const leads = (i: Idea | undefined) => !!i && i.owner.id === store.viewer.id;
@@ -21,24 +20,22 @@ function fundiSays(ideaId: string, body: string) {
   store.messages.push({ id: `m${Date.now()}`, ideaId, user: null, body, createdAt: now() });
 }
 
-function preview(i: Idea, userId: string): RemovePreview {
-  const owners = i.members.length;
-  const each = splitEquity(owners, departedOf(i.id).map((d) => d.vestedPct));
-  return removePreview(each, vestedWeeks(joined(i, userId), new Date(), pausedDaysOf(i)), owners, departedOf(i.id).map((d) => d.vestedPct));
+function preview(i: Idea): RemovePreview {
+  return removePreview(i.members.length);
 }
 
 function drop(i: Idea, userId: string, reason: RemoveReason | "left") {
-  const p = preview(i, userId);
+  const p = preview(i);
   const m = i.members.find((x) => x.user.id === userId);
   if (!m || m.role === "idea") return p;
   i.members = i.members.filter((x) => x.user.id !== userId);
   const spot = i.spots.find((s) => s.filledBy?.id === userId);
   if (spot) spot.filledBy = null;
   if (i.status === "forming") i.status = "open";
-  store.departed.push({ ideaId: i.id, user: m.user, skill: m.skill, leftAt: now(), vestedWeeks: p.vestedWeeks, vestedPct: p.vestedPct, reason });
+  store.departed.push({ ideaId: i.id, user: m.user, skill: m.skill, leftAt: now(), reason });
   // their open tasks go back to the leader; fundi re-plans monday
   store.tasks.filter((t) => t.ideaId === i.id && t.owner?.id === userId && t.status !== "done").forEach((t) => (t.owner = i.owner));
-  fundiSays(i.id, `${m.user.name} left the team and keeps ${p.vestedPct}% (${p.vestedWeeks} of 12 weeks vested). the ${m.skill ?? ""} spot is open again and i moved their open tasks to ${i.owner.name} until someone joins.`);
+  fundiSays(i.id, `${m.user.name} left the team. the ${m.skill ?? ""} spot is open again, the ${p.ownersAfter} of you hold ${p.eachAfter}% each, and i moved their open tasks to ${i.owner.name} until someone joins.`);
   return p;
 }
 
@@ -104,20 +101,20 @@ export const demoProjects: ProjectsSource = {
   async team(ideaId) {
     const i = idea(ideaId)!;
     const dep = departedOf(ideaId);
-    const each = splitEquity(i.members.length, dep.map((d) => d.vestedPct));
+    const each = splitEquity(i.members.length);
     return {
       members: i.members.map((m) => ({ ...m, joinedAt: joined(i, m.user.id), equityPct: each })),
       departed: dep, inviteCode: `${i.slug}-7k2`, full: i.spots.every((s) => s.filledBy),
     };
   },
-  async removePreview(ideaId, userId) {
-    return preview(idea(ideaId)!, userId);
+  async removePreview(ideaId) {
+    return preview(idea(ideaId)!);
   },
   async removeMember(ideaId, userId, reason) {
     const i = idea(ideaId)!;
     if (!leads(i)) throw new Error("not_leader");
     const p = drop(i, userId, reason);
-    notify(`you're no longer on ${i.title}`, `you keep ${p.vestedPct}%. thanks for the weeks you put in.`, null);
+    notify(`you're no longer on ${i.title}`, "your seals stay on your profile. thanks for the weeks you put in.", null);
     return p;
   },
   async leaveProject(ideaId) {
@@ -190,7 +187,7 @@ export const demoProjects: ProjectsSource = {
     if (!leads(i)) return;
     i.status = "archived";
     i.closedAt = now();
-    fundiSays(i.id, `${i.owner.name} closed ${i.title}${note ? `: "${note}"` : ""}. everyone keeps their seals and vested parts.`);
+    fundiSays(i.id, `${i.owner.name} closed ${i.title}${note ? `: "${note}"` : ""}. everyone keeps their seals and what they built on their profile.`);
     i.members.filter((m) => m.user.id !== store.viewer.id).forEach(() => notify(`${i.title} was closed`, note || null, `/projects/${i.slug}/next/closed`));
   },
   async updateIdea(ideaId, patch) {
@@ -242,31 +239,6 @@ export const demoProjects: ProjectsSource = {
     const weeks = seasonLength(i.season);
     const reached = !!i.season && new Date(i.season.demoDay) <= new Date();
     return { weeks, weeksDone: Math.min(weeks, projectWeek(i)), tasksDone: tasks.filter((t) => t.status === "done").length + (i.id === "i-sunday" ? 27 : 0), seals: 3, reachedDemoDay: reached };
-  },
-  async nextVote(ideaId) {
-    const v = store.votes[ideaId];
-    if (!v) return null;
-    const closed = new Date(v.closesAt) <= new Date();
-    return { ...v, result: tally(v.choice, v.ballots, closed) };
-  },
-  async proposeNext(ideaId, choice) {
-    const i = idea(ideaId)!;
-    store.votes[ideaId] = {
-      id: `v${Date.now()}`, choice, proposedBy: me(), closesAt: new Date(Date.now() + VOTE_HOURS * 36e5).toISOString(),
-      ballots: i.members.map((m) => ({
-        user: m.user,
-        // demo: the proposer votes yes, two teammates already answered
-        vote: m.user.id === store.viewer.id ? "yes" : m.role === "idea" ? "yes" : m.user.id === "u-leo" ? "yes" : null,
-      })),
-      result: "pending",
-    };
-    i.members.filter((m) => m.user.id !== store.viewer.id).forEach(() => notify(`vote on what's next for ${i.title}`, "48 h to answer. majority wins.", `/projects/${i.slug}/next/vote`));
-  },
-  async castVote(ideaId, yes) {
-    const v = store.votes[ideaId];
-    const b = v?.ballots.find((x) => x.user.id === store.viewer.id);
-    if (b) b.vote = yes ? "yes" : "no";
-    if (v && !yes) await demoProjects.leaveProject(ideaId); // saying no means stepping out with your vested part
   },
 
   // ───────── safety

@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { db } from "@/lib/data";
 import { splitEquity } from "@/lib/projects/rules";
 
-// Figma 15.05 · take it outside. Members only: plan + tasks (csv), chat (txt),
+// Take it to market after the season. Members only: plan + tasks (csv), chat (txt),
 // the equal-parts agreement (markdown, for the lawyer) or all of it in one file.
 const csv = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
 
@@ -16,7 +16,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/projects/[sl
 
   const tasksCsv = ["week,title,owner,hours,due,status", ...tasks.map((t) => [t.week, t.title, t.owner?.name, t.hours, t.dueOn, t.status].map(csv).join(","))].join("\n");
   const chat = messages.map((m) => `[${m.createdAt}] ${m.user?.name ?? "fundi"}: ${m.body}`).join("\n");
-  const each = splitEquity(team.members.length, team.departed.map((d) => d.vestedPct));
+  const each = splitEquity(team.members.length);
   const agreement = [
     `# ${idea.title} · equal-parts agreement (draft)`,
     "",
@@ -26,7 +26,6 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/projects/[sl
     "",
     "## owners",
     ...team.members.map((m) => `- ${m.user.name} · ${m.role === "idea" ? "idea" : m.skill} · ${each}%`),
-    ...(team.departed.length ? ["", "## former members (vested parts)", ...team.departed.map((d) => `- ${d.user.name} · ${d.vestedPct}% · ${d.vestedWeeks} of 12 weeks vested`)] : []),
     "",
     "every active owner holds an equal part. this draft is a starting point for a lawyer, not legal advice.",
   ].join("\n");
