@@ -16,6 +16,8 @@ export type PlanOption = {
   cta: string;
   note: string;
   current?: boolean;
+  /** studio before you've finished a project: shown, can't be picked yet */
+  locked?: string;
 };
 
 // Figma 13.01 / 20.01–20.04: one card list, one button. Copy changes per selected plan.
@@ -38,11 +40,12 @@ export function PlanPicker({ plans, preselect, next }: { plans: PlanOption[]; pr
               <p className="text-[15px] font-medium">
                 {p.tier}
                 {p.current && <span className="t-label ml-2 rounded-pill bg-fog px-2 py-0.5 text-grey">your plan</span>}
-                {!p.current && p.tag && <span className="t-label ml-2 rounded-pill bg-cobalt-tint px-2 py-0.5 text-cobalt">{p.tag}</span>}
+                {!p.current && p.locked && <span className="t-label ml-2 inline-flex items-center gap-1 rounded-pill bg-fog px-2 py-0.5 text-grey"><LockIcon />locked</span>}
+                {!p.current && !p.locked && p.tag && <span className="t-label ml-2 rounded-pill bg-cobalt-tint px-2 py-0.5 text-cobalt">{p.tag}</span>}
               </p>
               <p className="t-label mt-0.5 text-grey lg:min-h-[30px]">{p.blurb}</p>
             </div>
-            <p className="text-right text-[22px] font-medium tracking-tight lg:mt-5 lg:text-left lg:text-[40px]">
+            <p className={clsx("text-right text-[22px] font-medium tracking-tight lg:mt-5 lg:text-left lg:text-[40px]", p.locked && "text-grey")}>
               {p.was && <span className="t-label mr-1.5 text-grey line-through">${p.was}</span>}
               {money(p.price)}<span className="t-label ml-1 text-grey">/mo</span>
             </p>
@@ -54,10 +57,19 @@ export function PlanPicker({ plans, preselect, next }: { plans: PlanOption[]; pr
       <ul className="t-small mt-4 space-y-1 text-grey lg:hidden">
         {sel.features.map((f) => <li key={f}>· {f}</li>)}
       </ul>
-      <Button className="mt-6 lg:mx-auto lg:flex lg:max-w-[360px]" disabled={pending || sel.current} onClick={() => start(() => startTrial(sel.tier, next))}>
-        {pending ? "one sec…" : sel.current ? "this is your plan" : sel.cta}
+      <Button className="mt-6 lg:mx-auto lg:flex lg:max-w-[360px]" disabled={pending || sel.current || !!sel.locked} onClick={() => start(() => startTrial(sel.tier, next))}>
+        {pending ? "one sec…" : sel.current ? "this is your plan" : sel.locked ? sel.locked : sel.cta}
       </Button>
       <p className="t-label mt-3 text-center text-grey">{sel.note}</p>
     </>
+  );
+}
+
+function LockIcon() {
+  return (
+    <svg width="9" height="10" viewBox="0 0 9 10" fill="none" aria-hidden="true">
+      <rect x="0.5" y="4.5" width="8" height="5" rx="1.2" stroke="currentColor" />
+      <path d="M2.3 4.5V3a2.2 2.2 0 0 1 4.4 0v1.5" stroke="currentColor" />
+    </svg>
   );
 }

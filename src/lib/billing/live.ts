@@ -150,7 +150,8 @@ export const liveBilling: BillingService = {
       proration_behavior: "create_prorations",
       cancel_at_period_end: false,
       // a founding member leaving the free builder months for founder starts paying now
-      ...(sub.founding && sub.tier === "builder" && tier !== "builder" && s.status === "trialing" ? { trial_end: "now" as const } : {}),
+      // studio is paid from day one, so a trial ends when you switch to it
+      ...(((sub.founding && sub.tier === "builder" && tier !== "builder") || tier === "studio") && s.status === "trialing" ? { trial_end: "now" as const } : {}),
       metadata: { ...s.metadata, tier },
     });
   },

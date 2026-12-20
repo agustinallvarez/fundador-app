@@ -41,6 +41,11 @@ export default async function Wrapped({ params }: PageProps<"/projects/[slug]/ne
             keep building it together outside fundador, in equal parts like you started. take the plan, the tasks and the chat with you.
           </p>
         </div>
+        <Link href="/plans?for=studio" transitionTypes={T.forward} className="press mt-3 block rounded-card border border-mint/40 p-4">
+          <Label tone="mint">studio · unlocked</Label>
+          <p className="mt-1 text-[14px]">you finished a project, so studio is open to you.</p>
+          <p className="t-small mt-1 text-white/60">2 mentorships a month for your next idea, unlimited ideas and fundi pm on every team. →</p>
+        </Link>
         <div className="mt-auto grid gap-2 pt-8">
           <ButtonLink href="/profile/seals" variant="mint">your seals are on your profile</ButtonLink>
           <Link href={`/projects/${slug}/next/export`} transitionTypes={T.forward} className="press t-small py-3 text-center text-white/70 hover:text-white">
