@@ -63,9 +63,19 @@ export default async function Discover({ searchParams }: PageProps<"/discover">)
           return <IdeaCard key={idea.id} idea={idea} highlight={on} cta={on ? "join" : "view"} desktopHref={q({ idea: idea.slug })} />;
         })}
         {visible.length === 0 && (
-          <div className="rounded-card border border-dashed border-line p-8 text-center">
-            <p className="t-h2">no open {skill} spots here yet.</p>
-            <p className="t-small mt-1 text-grey">try another city, or post your own idea.</p>
+          <div className="anim-rise flex flex-col items-center rounded-card border border-dashed border-ink/15 px-6 py-14 text-center">
+            <span aria-hidden className="relative mb-7 grid size-20 place-items-center rounded-full border border-dashed border-cobalt/50">
+              <span className="size-10 rounded-full border border-cobalt/40" />
+              <span className="absolute -right-0.5 top-2 size-2.5 rounded-full bg-mint" />
+            </span>
+            <p className="t-h2">no team is looking for {skill} yet.</p>
+            <p className="t-small mt-2 max-w-[320px] text-grey">new ideas land here as soon as they're posted. try another skill or city, or be the first: post your idea and fundi finds your team.</p>
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
+              <ButtonLink href="/post" size="sm" className="h-10 px-5">post your idea</ButtonLink>
+              {SKILLS.filter((s) => s !== skill).slice(0, 2).map((s) => (
+                <ButtonLink key={s} href={q({ skill: s })} variant="secondary" size="sm" className="h-10 px-5">see {s}</ButtonLink>
+              ))}
+            </div>
           </div>
         )}
       </div>
