@@ -8,7 +8,8 @@ import { ButtonLink } from "@/components/ui/button";
 export function ideaFor(idea: Idea, viewer: Profile) {
   const open = idea.spots.filter((s) => !s.filledBy);
   const mySpot = open.find((s) => viewer.skills.includes(s.skill)) ?? open[0] ?? null;
-  const pct = equityPct(idea.members.length + (mySpot ? 1 : 0));
+  // equal parts across the whole team: everyone here now + every open spot (so the circles always add up to 100%)
+  const pct = equityPct(idea.members.length + open.length);
   const member = idea.members.some((m) => m.user.id === viewer.id);
   return { open, mySpot, pct, member };
 }
