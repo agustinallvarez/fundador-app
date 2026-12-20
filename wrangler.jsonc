@@ -21,7 +21,10 @@
     "WAITLIST_ALLOWED_ORIGINS": "https://fundador-app.dark-shape-3da2.workers.dev,http://localhost:3000",
     // meetings: oauth client ids are public; the *_CLIENT_SECRET values go in the dashboard as secrets
     "GOOGLE_CLIENT_ID": "865533859227-6b04o6mftn78ilk67bvcid7i5vhjhcrd.apps.googleusercontent.com",
-    "WAITLIST_SHARE_BASE": "https://fundador-app.dark-shape-3da2.workers.dev/waitlist?ref="
+    "WAITLIST_SHARE_BASE": "https://fundador-app.dark-shape-3da2.workers.dev/site/?ref=",
+    // app closed until the waitlist reaches 100 (Agustin, 2026-12-20): set to "" to open it
+    "APP_GATE": "waitlist",
+    "WAITLIST_HOME": "/site/"
   }
   // secrets (SUPABASE_SERVICE_ROLE_KEY, STRIPE_*, ANTHROPIC_API_KEY, CRON_SECRET…) go in
   // Cloudflare → Workers → fundador-app → Settings → Variables, never in this file.

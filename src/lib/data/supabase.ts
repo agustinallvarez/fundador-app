@@ -48,13 +48,16 @@ async function uid() {
   return { sb, id: data.user?.id ?? null };
 }
 
+// email, stripe_customer_id and trial_used are server-only (migration 0012)
+const VIEWER_COLUMNS = "id, name, handle, avatar_url, city, skills, hours, plan, founding_number, onboarded_at, is_adult";
+
 export const supabaseSource: DataSource = {
   ...supabaseProjects,
   ...supabaseMeetings,
   async viewer() {
     const { sb, id } = await uid();
     if (!id) return null;
-    const { data: p } = await sb.from("profiles").select("*").eq("id", id).single();
+    const { data: p } = await sb.from("profiles").select(VIEWER_COLUMNS).eq("id", id).single();
     if (!p) return null;
     const { data: sub } = await sb.from("subscriptions").select("trial_ends_at").eq("user_id", id).in("status", ["trialing", "active"]).maybeSingle();
     const profile: Profile = {
@@ -132,7 +135,7 @@ export const supabaseSource: DataSource = {
   },
   async submitCheckin(input) {
     const { sb, id } = await uid();
-    await sb.from("checkins").upsert({ idea_id: input.ideaId, user_id: id, week: input.week, feeling: input.feeling, stuck: input.stuck });
+    await sb.from("checkins").upsert({ idea_id: input.ideaId, user_id: id, week: input.week, feeling: input.feeling, stuck: input.stuck }, { onConflict: "idea_id,user_id,week" }); // sending again the same week updates it
   },
 
   async fundiFeed() {
@@ -175,10 +178,10 @@ export const supabaseSource: DataSource = {
     const { sb, id } = await uid();
     const { data: w } = await sb.from("waitlist").select("*").eq("user_id", id!).maybeSingle();
     if (!w) return null;
-    const { data: pos } = await sb.from("waitlist_positions").select("place").eq("id", w.id).maybeSingle();
+    const { data: place } = await sb.rpc("my_waitlist_place"); // the view itself is server-only (0012)
     const { count: founding } = await sb.from("profiles").select("id", { count: "exact", head: true }).not("founding_number", "is", null);
     return {
-      email: w.email, position: pos?.place ?? 0, refCode: w.ref_code, invites: [],
+      email: w.email, position: (place as number | null) ?? 0, refCode: w.ref_code, invites: [],
       foundingSpotsLeft: Math.max(0, 100 - (founding ?? 0)), nextWave: "", stats: { people: 0, ideas: 0, seasonStart: "" },
     };
   },

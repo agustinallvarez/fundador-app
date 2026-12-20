@@ -11,7 +11,17 @@ import { TopBar } from "@/components/app/top-bar";
 export default async function SeasonPage({ searchParams }: PageProps<"/season">) {
   const sp = await searchParams;
   const o = await db.seasonOverview();
-  if (!o) return <div className="px-5 pt-10"><p className="t-h2">no season yet.</p></div>;
+  if (!o) return (
+    <div>
+      <TopBar back="/projects" title="season i" />
+      <div className="px-5 pb-10 lg:px-10">
+        <Label tone="cobalt">season i · forming</Label>
+        <h1 className="t-title mt-1">the first season starts soon.</h1>
+        <p className="t-small mt-2 text-grey">season i opens when the first 100 builders are in. then every team gets 8 to 12 weeks to build, and demo day lands between week 12 and 16.</p>
+        <ButtonLink href="/discover" className="mt-6">find a team</ButtonLink>
+      </div>
+    </div>
+  );
   const forming = !o.started || (isDemo && sp.view === "forming");
   const week = seasonWeek(o.season);
   return (

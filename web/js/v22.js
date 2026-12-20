@@ -442,3 +442,15 @@ Stipple($('#heroCv'), { params: HERO, colors: [COB, COB, COB, COB], alphas: [0.8
   try { const d = JSON.parse(localStorage.getItem('fdWaitlist2') || 'null'); if (d && d.email && d.shareUrl) show(d); } catch (x) { /* ignore */ }
 }
 
+
+/* legal pages live in the app (same origin as the waitlist api) */
+{
+  const base = ((document.querySelector('meta[name="fundador-api"]') || {}).content || '').replace(/\/$/, '');
+  document.querySelectorAll('a[data-app]').forEach(a => { a.href = base + a.getAttribute('href'); });
+}
+
+/* someone tried to sign up in the app while it's closed: tell them why they're here */
+if (new URLSearchParams(location.search).has('closed')) {
+  const f = document.getElementById('wqForm');
+  if (f) { const n = document.createElement('p'); n.className = 'm wq-fine'; n.textContent = 'the app opens when the first 100 are in. join the waitlist and we\'ll email you.'; f.prepend(n); }
+}

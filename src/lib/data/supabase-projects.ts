@@ -249,11 +249,12 @@ export const supabaseProjects: ProjectsSource = {
   },
   async report(input) {
     const { sb, id } = await ctx();
-    const { data } = await sb.from("reports").insert({
+    const { data, error } = await sb.from("reports").insert({
       reporter_id: id, target_user: input.targetUser ?? null, target_idea: input.targetIdea ?? null,
       target_message: input.targetMessage ?? null, reason: input.reason, details: input.details || null,
     }).select("ref").single();
-    return { ref: `R-${data?.ref ?? "0"}` };
+    if (error) throw new Error("report_failed"); // never tell someone a report was sent when it wasn't
+    return { ref: `R-${data.ref}` };
   },
   async block(userId) {
     const { sb, id } = await ctx();

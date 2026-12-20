@@ -26,7 +26,7 @@ export function IdeaCard({ idea, highlight, blurred, cta = "view", desktopHref }
 
       <div className="flex items-center gap-2">
         <Avatar src={idea.owner.avatarUrl} name={idea.owner.name} size={22} />
-        <p className="t-label min-w-0 flex-1 truncate text-grey">{idea.owner.name}&apos;s idea · {idea.city ?? "remote"}</p>
+        <p className="t-label min-w-0 flex-1 truncate text-grey">{idea.owner.name ? <>{idea.owner.name}&apos;s idea</> : "an idea"} · {idea.city ?? "remote"}</p>
         {open ? <Chip tone="mint" live>{openSpots.length === 1 ? `${openSpots[0].skill} wanted` : `${openSpots.length} spots open`}</Chip> : <Chip>team full</Chip>}
       </div>
 

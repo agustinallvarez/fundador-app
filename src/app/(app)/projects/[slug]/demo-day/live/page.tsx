@@ -4,12 +4,14 @@ import { AvatarStack, Label } from "@/components/ui/bits";
 import { ButtonLink } from "@/components/ui/button";
 import { Phi } from "@/components/ui/phi";
 import { TopBar } from "@/components/app/top-bar";
+import { NoSeason } from "../../no-season";
 import { loadProject } from "../../data";
 
 // Figma 06.04 · demo day live: teams, mentors and first users watch. next team gets a heads-up.
 export default async function Live({ params }: PageProps<"/projects/[slug]/demo-day/live">) {
   const { slug } = await params;
   const { idea } = await loadProject(slug);
+  if (!idea.season) return <NoSeason slug={slug} />;
   const demo = await db.demoDay(idea.id);
   const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
   const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
