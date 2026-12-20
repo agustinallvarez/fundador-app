@@ -69,7 +69,7 @@ export default async function Discover({ searchParams }: PageProps<"/discover">)
               <span className="absolute -right-0.5 top-2 size-2.5 rounded-full bg-mint" />
             </span>
             <p className="t-h2">no team is looking for {skill} yet.</p>
-            <p className="t-small mt-2 max-w-[320px] text-grey">new ideas land here as soon as they're posted. try another skill or city, or be the first: post your idea and fundi finds your team.</p>
+            <p className="t-small mt-2 max-w-[320px] text-grey">new ideas land here as soon as they&apos;re posted. try another skill or city, or be the first: post your idea and fundi finds your team.</p>
             <div className="mt-6 flex flex-wrap justify-center gap-2">
               <ButtonLink href="/post" size="sm" className="h-10 px-5">post your idea</ButtonLink>
               {SKILLS.filter((s) => s !== skill).slice(0, 2).map((s) => (

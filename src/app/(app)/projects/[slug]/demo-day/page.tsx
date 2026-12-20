@@ -1,6 +1,7 @@
 import { db } from "@/lib/data";
 import { TopBar } from "@/components/app/top-bar";
 import { Label } from "@/components/ui/bits";
+import { NoSeason } from "../no-season";
 import { loadProject } from "../data";
 import { SlotPicker } from "./slot-picker";
 
@@ -8,6 +9,7 @@ import { SlotPicker } from "./slot-picker";
 export default async function BookSlot({ params }: PageProps<"/projects/[slug]/demo-day">) {
   const { slug } = await params;
   const { idea, week } = await loadProject(slug);
+  if (!idea.season) return <NoSeason slug={slug} />;
   const demo = await db.demoDay(idea.id);
   const locked = week > demo.changeableUntilWeek;
   return (

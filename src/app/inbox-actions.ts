@@ -81,7 +81,8 @@ export async function requestRecovery(_: unknown, form: FormData): Promise<{ ok:
     website: z.string().max(0).optional(), // honeypot
   }).safeParse(Object.fromEntries(form));
   if (!parsed.success) return { ok: false, error: "check the email address." };
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  const h = await headers();
+  const ip = h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local"; // cloudflare sets cf-connecting-ip; x-forwarded-for can be spoofed
   const now = Date.now();
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < 3600_000);
   if (recent.length >= 3) return { ok: false, error: "too many requests. try again in an hour." };

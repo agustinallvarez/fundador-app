@@ -64,7 +64,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
   if (limited(ip)) return cors(req, NextResponse.json({ error: "slow_down" }, { status: 429 }));
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return cors(req, NextResponse.json({ error: "invalid" }, { status: 400 }));

@@ -21,7 +21,7 @@ export default async function Settings({ searchParams }: PageProps<"/settings">)
   const sp = await searchParams;
   const section = sp.s === "account" ? "account" : sp.s === "calendars" ? "calendars" : "notifications";
   const [viewer, prefs] = await Promise.all([db.viewer(), readPrefs()]);
-  const link = "flex h-9 items-center rounded-[10px] px-3 text-[14px]";
+  const link = "flex h-9 shrink-0 items-center whitespace-nowrap rounded-[10px] px-3 text-[14px]";
 
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[240px_minmax(0,1fr)]">
@@ -30,10 +30,10 @@ export default async function Settings({ searchParams }: PageProps<"/settings">)
         <h1 className="t-display hidden px-3 lg:block">settings</h1>
         <ul className="no-scrollbar -mx-5 flex gap-1 overflow-x-auto px-5 lg:mx-0 lg:mt-8 lg:block lg:space-y-1 lg:px-0">
           {SECTIONS.map((s) => (
-            <li key={s.id}><Link href={`/settings?s=${s.id}`} className={clsx(link, section === s.id ? "bg-cobalt-tint text-cobalt" : "text-ink hover:bg-fog")}>{s.label}</Link></li>
+            <li key={s.id} className="shrink-0"><Link href={`/settings?s=${s.id}`} className={clsx(link, section === s.id ? "bg-cobalt-tint text-cobalt" : "text-ink hover:bg-fog")}>{s.label}</Link></li>
           ))}
-          <li><Link href="/plans" className={clsx(link, "text-ink hover:bg-fog")}>plan + billing</Link></li>
-          <li><form action={signOut}><button className={clsx(link, "w-full text-grey hover:bg-fog")}>sign out</button></form></li>
+          <li className="shrink-0"><Link href="/plans" className={clsx(link, "text-ink hover:bg-fog")}>plan + billing</Link></li>
+          <li className="shrink-0"><form action={signOut}><button className={clsx(link, "w-full text-grey hover:bg-fog")}>sign out</button></form></li>
         </ul>
       </nav>
 

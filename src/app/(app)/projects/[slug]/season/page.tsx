@@ -4,6 +4,7 @@ import { db } from "@/lib/data";
 import { daysToDemoDay, pad, phaseOf, phases, seasonLength, shortDate } from "@/lib/season";
 import { Label, WeekBar } from "@/components/ui/bits";
 import { TopBar } from "@/components/app/top-bar";
+import { NoSeason } from "../no-season";
 import { loadProject } from "../data";
 
 const PHASE_LABEL = { kickoff: "kickoff", build: "build", test: "test", launch: "launch" } as const;
@@ -12,7 +13,8 @@ const PHASE_LABEL = { kickoff: "kickoff", build: "build", test: "test", launch: 
 export default async function SeasonHub({ params, searchParams }: PageProps<"/projects/[slug]/season">) {
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const { idea, week } = await loadProject(slug);
-  const s = idea.season!;
+  if (!idea.season) return <NoSeason slug={slug} />;
+  const s = idea.season;
   const demo = await db.demoDay(idea.id);
   const current = phaseOf(week, s);
   const base = `/projects/${slug}`;
