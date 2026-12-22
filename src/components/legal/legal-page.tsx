@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export const LEGAL_CONTACT = "contact@avaz.studio";
-export const LEGAL_UPDATED = "december 20, 2026";
+export const LEGAL_UPDATED = "december 22, 2026";
 
 export function LegalPage({ title, children }: { title: string; children: React.ReactNode }) {
   return (

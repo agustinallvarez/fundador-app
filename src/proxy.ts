@@ -4,14 +4,14 @@ import { APP_GATED, isDemo, SUPABASE_ANON_KEY, SUPABASE_URL, WAITLIST_HOME } fro
 
 // Routes reachable without a session. Cron and webhook routes check their own Bearer secret.
 const PUBLIC = [
-  "/welcome", "/privacy", "/terms", "/signin", "/auth", "/join", "/j/",
+  "/welcome", "/privacy", "/terms", "/support", "/signin", "/auth", "/join", "/j/",
   "/api/waitlist", "/api/calendar/feed/", "/api/stripe/webhook", "/api/apple/webhook", "/api/billing/grace", "/api/cron/", "/api/notify/deliver",
   "/manifest.webmanifest", "/sw.js",
 ];
 
 // While the app is closed (APP_GATE=waitlist), signed-out visitors only reach sign-in (for the
 // team), legal pages, wave claim links and the machine routes; everything else goes to the web.
-const GATE_OPEN = ["/signin", "/auth", "/join/", "/privacy", "/terms", "/site", "/api/", "/manifest.webmanifest", "/sw.js"];
+const GATE_OPEN = ["/signin", "/auth", "/join/", "/privacy", "/terms", "/support", "/site", "/api/", "/manifest.webmanifest", "/sw.js"];
 
 // Refreshes the Supabase session cookie and does an optimistic auth redirect.
 // Real authorization happens in the data layer + RLS.
