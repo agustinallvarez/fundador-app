@@ -1,6 +1,8 @@
 // Dot-style tab icons (Figma "icon/dots"): built from small circles to match the stipple identity.
 type P = { size?: number; className?: string };
-const dot = (cx: number, cy: number, r = 1.4) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} />;
+// rounded so server and browser render the same numbers (Math.cos/sin can differ in the last digit → hydration warning)
+const r3 = (n: number) => Math.round(n * 1000) / 1000;
+const dot = (cx: number, cy: number, r = 1.4) => <circle key={`${r3(cx)}-${r3(cy)}`} cx={r3(cx)} cy={r3(cy)} r={r} />;
 
 export function IconDiscover({ size = 22, className }: P) {
   const ring = Array.from({ length: 12 }, (_, i) => {

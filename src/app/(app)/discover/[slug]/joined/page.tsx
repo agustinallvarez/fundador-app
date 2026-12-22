@@ -6,11 +6,26 @@ import { ButtonLink } from "@/components/ui/button";
 import { FundiMini } from "@/components/ui/fundi-mark";
 
 // Figma 02.05 "you're in" — full cobalt moment.
-export default async function Joined({ params }: PageProps<"/discover/[slug]/joined">) {
-  const { slug } = await params;
+export default async function Joined({ params, searchParams }: PageProps<"/discover/[slug]/joined">) {
+  const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const [idea, viewer] = await Promise.all([db.getIdea(slug), db.viewer()]);
   if (!idea) notFound();
+  if (sp.requested) {
+    // founder idea with "choose who joins" on: the leader answers within 3 days
+    return (
+      <div className="px-5 pt-16 lg:px-10">
+        <p className="t-label text-cobalt">{idea.title} · request sent</p>
+        <h1 className="t-title mt-1">{idea.owner.name} picks who joins.</h1>
+        <p className="t-small mt-3 max-w-[320px] text-grey">you&apos;ll hear back within 3 days. if there&apos;s no answer, the request closes and the spot stays open.</p>
+        <div className="mt-8 space-y-2">
+          <ButtonLink href="/discover">see more ideas</ButtonLink>
+          <ButtonLink href={`/discover/${slug}`} variant="secondary">back to {idea.title}</ButtonLink>
+        </div>
+      </div>
+    );
+  }
   const pct = equityPct(idea.members.length);
+  const myTasks = (await db.tasks(idea.id)).filter((t) => t.owner?.id === viewer!.id && t.status !== "done").slice(0, 3);
   const others = idea.members.filter((m) => m.user.id !== viewer!.id).map((m) => m.user.name);
   const mine = idea.members.find((m) => m.user.id === viewer!.id);
   return (
@@ -28,17 +43,19 @@ export default async function Joined({ params }: PageProps<"/discover/[slug]/joi
           ))}
         </div>
         <div className="mt-8 rounded-card bg-white p-4 text-ink">
-          <p className="t-label text-cobalt">week 1 · ready for you</p>
-          {["moodboard + names", "logo first pass", "landing wireframe"].map((t, i) => (
-            <div key={t} className="flex items-center gap-3 border-b border-line py-3 last:border-0">
+          <p className="t-label text-cobalt">{myTasks.length ? "ready for you" : "your first tasks"}</p>
+          {myTasks.length ? myTasks.map((t) => (
+            <div key={t.id} className="flex items-center gap-3 border-b border-line py-3 last:border-0">
               <span className="size-5 rounded-full border border-line" />
-              <span className="flex-1 text-[14px]">{t}</span>
-              <span className="t-label rounded-pill bg-fog px-2 text-grey">{[2, 3, 1][i]}h</span>
+              <span className="flex-1 text-[14px]">{t.title}</span>
+              <span className="t-label rounded-pill bg-fog px-2 text-grey">{t.hours}h</span>
             </div>
-          ))}
+          )) : (
+            <p className="t-small py-3 text-grey">fundi plans the team&apos;s week every monday. yours will show up here and in {idea.title}.</p>
+          )}
         </div>
         <div className="mt-auto">
-          <p className="mx-auto mb-3 flex w-fit items-center gap-2 rounded-pill bg-night px-3 py-1.5 text-[12px]"><FundiMini /> fundi drafted your week 1</p>
+          <p className="mx-auto mb-3 flex w-fit items-center gap-2 rounded-pill bg-night px-3 py-1.5 text-[12px]"><FundiMini /> {myTasks.length ? "fundi drafted your week" : "fundi is on it"}</p>
           <ButtonLink href={`/projects/${idea.slug}`} variant="white">open {idea.title}</ButtonLink>
         </div>
       </div>

@@ -5,12 +5,25 @@ import { z } from "zod";
 import { db } from "@/lib/data";
 import { isDemo } from "@/lib/env";
 import { HOURS, SKILLS, type PlanTier } from "@/lib/types";
+import { startPlan } from "./(app)/billing/actions";
 
 const skill = z.enum(SKILLS);
 
-export async function saveOnboarding(input: { skills: string[]; hours: string; city: string }) {
-  const parsed = z.object({ skills: z.array(skill).min(1).max(2), hours: z.enum(HOURS), city: z.string().max(80) }).parse(input);
+export async function saveOnboarding(input: { name?: string; skills: string[]; hours: string; city: string }) {
+  const parsed = z.object({ name: z.string().trim().max(60).optional(), skills: z.array(skill).min(1).max(2), hours: z.enum(HOURS), city: z.string().trim().max(80) }).parse(input);
   await db.saveOnboarding(parsed);
+}
+
+/** Edit profile (name, city, time, skills). */
+export async function updateProfile(form: FormData) {
+  const parsed = z.object({
+    name: z.string().trim().min(1).max(60), city: z.string().trim().max(80), hours: z.enum(HOURS),
+    skills: z.array(skill).min(1).max(2),
+  }).safeParse({ name: form.get("name"), city: form.get("city") ?? "", hours: form.get("hours"), skills: form.getAll("skills") });
+  if (!parsed.success) redirect(`/profile/edit?error=${String(parsed.error.issues[0]?.path[0] ?? "form")}`);
+  await db.saveOnboarding(parsed.data);
+  revalidatePath("/", "layout");
+  redirect("/profile?saved=1");
 }
 
 export async function joinIdea(slug: string, skillName: string) {
@@ -20,20 +33,23 @@ export async function joinIdea(slug: string, skillName: string) {
     return res;
   }
   revalidatePath("/", "layout");
-  redirect(`/discover/${slug}/joined`);
+  redirect(res.requested ? `/discover/${slug}/joined?requested=1` : `/discover/${slug}/joined`);
 }
 
 export async function postIdea(form: FormData) {
-  const input = z.object({
+  const parsed = z.object({
     title: z.string().min(2).max(40),
     pitch: z.string().min(10).max(160),
     city: z.string().max(60).optional().transform((v) => v || null),
     spots: z.array(skill).min(1).max(3),
-  }).parse({ title: form.get("title"), pitch: form.get("pitch"), city: form.get("city"), spots: form.getAll("spots") });
+  }).safeParse({ title: form.get("title"), pitch: form.get("pitch"), city: form.get("city"), spots: form.getAll("spots") });
+  if (!parsed.success) redirect(`/post?error=${String(parsed.error.issues[0]?.path[0] ?? "form")}`);
+  const input = parsed.data;
   const res = await db.postIdea(input);
   if (!res.ok) redirect("/plans?for=post");
   revalidatePath("/", "layout");
-  redirect(`/projects/${res.slug}`);
+  // fundi drafts the 12 weeks right after posting (fundi module, onboarding interview)
+  redirect(`/fundi/interview/${res.slug}`);
 }
 
 export async function toggleTask(taskId: string, done: boolean, path: string) {
@@ -50,7 +66,7 @@ export async function sendMessage(ideaId: string, body: string, path: string) {
 
 export async function sendCheckin(form: FormData) {
   const input = z.object({
-    ideaId: z.string(), slug: z.string(), week: z.coerce.number().int().min(1).max(8),
+    ideaId: z.string(), slug: z.string(), week: z.coerce.number().int().min(1).max(16),
     feeling: z.enum(["heavy", "ok", "good", "great"]), stuck: z.string().max(500).default(""),
   }).parse(Object.fromEntries(form));
   await db.submitCheckin(input);
@@ -67,18 +83,9 @@ export async function markInboxRead() {
   revalidatePath("/", "layout");
 }
 
-/**
- * Start a 7-day trial. Demo: flips a cookie. Live: creates a Stripe Checkout
- * session (owned by the payments module, see /src/app/api/stripe).
- */
+/** Start a plan from any paywall. Owned by the payments module (src/lib/billing). */
 export async function startTrial(tier: Exclude<PlanTier, "none">, next: string) {
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/discover";
-  if (isDemo) {
-    await db.setPlan!(tier);
-    revalidatePath("/", "layout");
-    redirect(safeNext);
-  }
-  redirect(`/api/stripe/checkout?tier=${tier}&next=${encodeURIComponent(safeNext)}`);
+  await startPlan(tier, next);
 }
 
 export async function signOut() {

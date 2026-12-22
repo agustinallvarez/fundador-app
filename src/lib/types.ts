@@ -17,6 +17,8 @@ export interface Profile {
   trialEndsAt: string | null;
   foundingNumber: number | null;
   onboarded: boolean;
+  /** 18+ confirmed once at sign-up (only the yes/no is kept, never the date). */
+  isAdult?: boolean;
 }
 
 export interface Spot {
@@ -43,8 +45,15 @@ export interface Idea {
   members: Member[];
   spots: Spot[];
   season: Season | null;
-  plan: { week: number; title: string }[]; // 8-week outline, grouped
+  plan: { week: number; title: string }[]; // season outline, grouped
   createdAt: string;
+  // projects module (leader tools). Optional so older callers keep working.
+  approval?: boolean; // leader picks who joins (founder+); off = instant join
+  pausedUntil?: string | null; // season clock stopped for this team until this date
+  pausedDays?: number; // days already paused this season (max 14)
+  pauseNote?: string | null;
+  closedAt?: string | null;
+  editedAt?: string | null;
 }
 
 export interface Season {
@@ -52,7 +61,8 @@ export interface Season {
   name: string;
   startsOn: string;
   demoDay: string;
-  weeks: number;
+  weeks: number; // build + test weeks (8..12). launch runs until demo day
+  demoDayWeek?: number; // 12..16, defaults to 16
 }
 
 export interface Task {
@@ -89,14 +99,20 @@ export interface FundiEvent {
   payload?: Record<string, unknown>;
 }
 
+export type NotificationKind =
+  | "join" | "spot_filled" | "member_left" | "mention" | "task_due" | "task_late" | "checkin" | "fundi"
+  | "wave_open" | "demo_day" | "new_idea" | "seal" | "badge" | "system";
 export interface Notification {
   id: string;
-  kind: "join" | "spot_filled" | "task_due" | "task_late" | "checkin" | "fundi" | "wave_open" | "seal" | "system";
+  kind: NotificationKind;
   title: string;
   body: string | null;
   href: string | null;
   read: boolean;
   createdAt: string;
+  actor?: Pick<Profile, "id" | "name" | "avatarUrl"> | null;
+  ideaId?: string | null;
+  fundiKind?: FundiKind | null;
 }
 
 export interface SealEarned {
@@ -105,6 +121,7 @@ export interface SealEarned {
   image: string;
   ideaTitle: string | null;
   earnedAt: string;
+  serial?: string | null;
 }
 
 export interface WaitlistEntry {

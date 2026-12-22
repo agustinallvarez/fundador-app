@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { Capacitor } from "@capacitor/core";
 
 /**
- * Runs only inside the iOS/Android shell: registers for push, opens the right
+ * Runs only inside the iOS/Android shell: refreshes the push token if permission was given, opens the right
  * screen when a notification is tapped, and wires the Android back button.
  */
 export function NativeBridge() {
@@ -30,8 +30,9 @@ export function NativeBridge() {
       const back = await App.addListener("backButton", ({ canGoBack }) => (canGoBack ? window.history.back() : App.minimizeApp()));
       cleanups.push(() => reg.remove(), () => tap.remove(), () => back.remove());
 
-      let perm = await PushNotifications.checkPermissions();
-      if (perm.receive === "prompt") perm = await PushNotifications.requestPermissions();
+      // never ask on launch: the ask comes after the first-team seal (/inbox/allow, components/inbox/push.ts).
+      // if they already said yes, refresh the token.
+      const perm = await PushNotifications.checkPermissions();
       if (perm.receive === "granted") await PushNotifications.register();
     })();
     return () => cleanups.forEach((fn) => fn());

@@ -18,7 +18,7 @@ export function WebBilling({ canLink, webUrl }: { canLink: boolean; webUrl: stri
             } else window.open(webUrl, "_blank");
           }}
         >
-          continue on fundador.ai
+          continue on thefundador.com
         </Button>
       )}
     </div>

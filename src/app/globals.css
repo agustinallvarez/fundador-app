@@ -20,6 +20,11 @@
 
   --radius-card: 14px;
   --radius-pill: 999px;
+
+  /* motion: one set of curves for the whole app */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
 }
 
 :root {
@@ -35,13 +40,13 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* type scale */
-.t-display { font-size: 40px; line-height: 1.02; letter-spacing: -0.05em; font-weight: 500; }
-.t-title { font-size: 28px; line-height: 1.08; letter-spacing: -0.04em; font-weight: 500; }
-.t-h2 { font-size: 20px; line-height: 1.15; letter-spacing: -0.03em; font-weight: 500; }
-.t-body { font-size: 15px; line-height: 1.45; }
-.t-small { font-size: 13px; line-height: 1.4; }
-.t-label { font-family: var(--font-mono); font-size: 11px; line-height: 1.3; letter-spacing: 0.01em; text-transform: lowercase; }
+/* type scale (utilities, so lg:t-display etc. work on desktop) */
+@utility t-display { font-size: 40px; line-height: 1.02; letter-spacing: -0.05em; font-weight: 500; }
+@utility t-title { font-size: 28px; line-height: 1.08; letter-spacing: -0.04em; font-weight: 500; }
+@utility t-h2 { font-size: 20px; line-height: 1.15; letter-spacing: -0.03em; font-weight: 500; }
+@utility t-body { font-size: 15px; line-height: 1.45; }
+@utility t-small { font-size: 13px; line-height: 1.4; }
+@utility t-label { font-family: var(--font-mono); font-size: 11px; line-height: 1.3; letter-spacing: 0.01em; text-transform: lowercase; }
 
 .dark-surface { background: var(--color-night); color: #fff; }
 
@@ -49,13 +54,138 @@ body {
 @keyframes sheet-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.anim-sheet { animation: sheet-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.anim-sheet { animation: sheet-in 0.42s var(--ease-out); }
 .anim-fade { animation: fade-in 0.25s ease-out; }
-.anim-rise { animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.anim-rise { animation: rise 0.45s var(--ease-out) both; }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+
+/* desktop: sheets open as a centered dialog, not a slide from the bottom of the screen */
+@keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (min-width: 1024px) { .anim-sheet { animation: pop-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); } }
+/* desktop (Figma 11): fog canvas, white cards and fields */
+@media (min-width: 1024px) {
+  .app-desk main .rounded-card.border:not([class*="bg-"]) { background: #fff; }
+  .app-desk main :is(input, textarea, select)[class*="bg-fog"] { background: #fff; }
+  .app-desk main .rounded-pill.border:not([class*="bg-"]) { background: #fff; }
 }
+/* desktop: detail screens (the ones with a top bar) read as one column, not stretched across the screen */
+@media (min-width: 1024px) {
+  main :has(> header.topbar):not(.desk-wide):not(.dark-surface) { max-width: 880px; }
+}
+
+/* ------------------------------------------------------------------ */
+/* motion + micro-interactions (one system, used everywhere)           */
+/* ------------------------------------------------------------------ */
+
+/* keyboard focus: one cobalt ring, never on mouse click */
+:focus-visible { outline: 2px solid var(--color-cobalt); outline-offset: 2px; border-radius: 10px; }
+.dark-surface :focus-visible, .bg-night :focus-visible { outline-color: var(--color-mint); }
+::selection { background: var(--color-cobalt-tint); color: var(--color-cobalt); }
+
+/* press: anything tappable gives a little under the finger */
+.press { transition: transform 0.16s var(--ease-out), background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.25s var(--ease-out); }
+.press:active { transform: scale(0.97); transition-duration: 0.08s; }
+
+/* cards that open something: hairline darkens, card lifts 1px, soft shadow */
+.card-i, main a.rounded-card {
+  transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out), border-color 0.2s, background-color 0.2s;
+}
+@media (hover: hover) {
+  .card-i:hover, main a.rounded-card.border:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in oklab, var(--color-ink) 22%, transparent);
+    box-shadow: 0 1px 2px rgba(11, 11, 13, 0.04), 0 12px 32px -18px rgba(11, 11, 13, 0.22);
+  }
+  .card-i:hover .nudge, a:hover > .nudge, a:hover .nudge { transform: translateX(3px); }
+}
+.card-i:active, main a.rounded-card:active { transform: scale(0.99); transition-duration: 0.1s; }
+.nudge { display: inline-block; transition: transform 0.3s var(--ease-out); }
+
+/* lists arrive in order, 40ms apart (first 12 items) */
+.stagger > * { animation: rise 0.5s var(--ease-out) both; }
+.stagger > :nth-child(2) { animation-delay: 40ms; }
+.stagger > :nth-child(3) { animation-delay: 80ms; }
+.stagger > :nth-child(4) { animation-delay: 120ms; }
+.stagger > :nth-child(5) { animation-delay: 160ms; }
+.stagger > :nth-child(6) { animation-delay: 200ms; }
+.stagger > :nth-child(7) { animation-delay: 240ms; }
+.stagger > :nth-child(8) { animation-delay: 280ms; }
+.stagger > :nth-child(9) { animation-delay: 320ms; }
+.stagger > :nth-child(n + 10) { animation-delay: 360ms; }
+
+/* week bars fill left to right */
+@keyframes bar-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.bar-fill { transform-origin: left center; animation: bar-fill 0.6s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 45ms + 120ms); }
+@keyframes bar-now { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+.bar-now { animation: bar-fill 0.6s var(--ease-out) both, bar-now 2.4s ease-in-out 1.2s infinite; animation-delay: calc(var(--i, 0) * 45ms + 120ms), 1.2s; transform-origin: left center; }
+
+/* live dot: a team that is still looking for someone */
+@keyframes live-ring { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(2.6); opacity: 0; } }
+.live-dot { position: relative; display: inline-block; width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
+.live-dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; animation: live-ring 1.8s var(--ease-out) infinite; }
+
+/* task check: pop + ring, title fades to grey */
+@keyframes check-pop { 0% { transform: scale(0.6); } 55% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes check-ring { from { transform: scale(0.8); opacity: 0.5; } to { transform: scale(1.9); opacity: 0; } }
+@keyframes check-draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+.check-on { animation: check-pop 0.42s var(--ease-spring); }
+.check-on::after { content: ""; position: absolute; inset: -1px; border-radius: 999px; border: 1.5px solid var(--color-cobalt); animation: check-ring 0.55s var(--ease-out) forwards; pointer-events: none; }
+.check-on svg path { stroke-dasharray: 24; animation: check-draw 0.32s var(--ease-out) 0.06s both; }
+
+/* skeletons while a screen loads */
+@keyframes shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.skeleton { border-radius: 10px; background: linear-gradient(90deg, var(--color-fog) 30%, #f8f8fa 50%, var(--color-fog) 70%) 0 0 / 200% 100%; animation: shimmer 1.4s linear infinite; }
+.dark-surface .skeleton, .skeleton.dark { background-image: linear-gradient(90deg, var(--color-night2) 30%, #26262c 50%, var(--color-night2) 70%); }
+
+/* active tab indicator that slides between tabs */
+.tab-ind { transition: transform 0.45s var(--ease-out), width 0.45s var(--ease-out), opacity 0.2s; will-change: transform; }
+
+/* fundi notes breathe a little light at the top edge */
+@keyframes fundi-scan { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.fundi-edge { position: relative; overflow: hidden; }
+.fundi-edge::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--color-mint) 80%, transparent), transparent); animation: fundi-scan 3.2s var(--ease-in-out) infinite; }
+
+/* ------------------------------------------------------------------ */
+/* page transitions (React <ViewTransition>, see route-transition.tsx) */
+/* ------------------------------------------------------------------ */
+::view-transition { pointer-events: none; }
+::view-transition-group(root) { animation-duration: 0.2s; }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; } }
+@keyframes vt-rise { from { transform: translateY(10px); } }
+@keyframes vt-slide { from { transform: translateX(var(--vt-x)); } }
+@keyframes vt-slide-out { to { transform: translateX(var(--vt-x)); } }
+
+/* switching modules (tab bar / sidebar): old fades fast, new rises in */
+::view-transition-old(.vt-module) { animation: 0.12s ease-in both vt-fade-out; }
+::view-transition-new(.vt-module) { animation: 0.32s var(--ease-out) 0.06s both vt-fade-in, 0.42s var(--ease-out) both vt-rise; }
+/* going deeper: content moves left */
+::view-transition-old(.vt-forward) { --vt-x: -28px; animation: 0.14s ease-in both vt-fade-out, 0.3s var(--ease-in-out) both vt-slide-out; }
+::view-transition-new(.vt-forward) { --vt-x: 36px; animation: 0.3s var(--ease-out) 0.08s both vt-fade-in, 0.42s var(--ease-out) both vt-slide; }
+/* coming back: content moves right */
+::view-transition-old(.vt-back) { --vt-x: 28px; animation: 0.14s ease-in both vt-fade-out, 0.3s var(--ease-in-out) both vt-slide-out; }
+::view-transition-new(.vt-back) { --vt-x: -36px; animation: 0.3s var(--ease-out) 0.08s both vt-fade-in, 0.42s var(--ease-out) both vt-slide; }
+/* anything else (forms, redirects, project tabs): a quick crossfade */
+::view-transition-old(.vt-fade) { animation: 0.12s ease-in both vt-fade-out; }
+::view-transition-new(.vt-fade) { animation: 0.24s var(--ease-out) 0.04s both vt-fade-in; }
+/* the project header and the desktop side panel stay put while content changes */
+::view-transition-group(project-head) { animation: none; z-index: 10; }
+::view-transition-old(project-head) { display: none; }
+::view-transition-new(project-head) { animation: none; }
+::view-transition-old(.vt-panel) { animation: 0.12s ease-in both vt-fade-out; }
+::view-transition-new(.vt-panel) { animation: 0.3s var(--ease-out) 0.05s both vt-fade-in, 0.36s var(--ease-out) both vt-rise; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
+}
+
+/* progress ring around an avatar draws in */
+@keyframes ring-draw { from { stroke-dashoffset: var(--c); } }
+.ring-draw { animation: ring-draw 0.9s var(--ease-out) 0.2s both; transition: stroke-dashoffset 0.5s var(--ease-out); }
+
+/* loading skeletons wait 160ms before showing, so fast screens never flash a skeleton */
+.skeleton-delay { animation: fade-in 0.3s ease-out 0.16s both; }

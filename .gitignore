@@ -41,3 +41,10 @@ yarn-error.log*
 next-env.d.ts
 
 !.env.example
+!.env.production
+
+# cloudflare
+.open-next
+.wrangler
+.dev.vars
+/public/site

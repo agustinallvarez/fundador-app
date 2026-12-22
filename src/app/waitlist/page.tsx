@@ -11,7 +11,8 @@ export const metadata = { title: "you're on the list" };
 export default async function Waitlist() {
   const w = await db.waitlist();
   if (!w) redirect("/welcome");
-  const share = `fundador.ai/w/${w.refCode}`;
+  // same link the web hands out (see /api/waitlist), shown without https://
+  const share = `${process.env.WAITLIST_SHARE_BASE ?? "https://thefundador.com/?ref="}${w.refCode}`.replace(/^https?:\/\//, "");
   return (
     <div className="mx-auto flex min-h-dvh max-w-[440px] flex-col px-6 pb-8">
       <div className="flex justify-center pt-8"><Phi size={140} /></div>
