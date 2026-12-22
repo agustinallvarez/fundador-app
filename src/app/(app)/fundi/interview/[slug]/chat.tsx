@@ -47,7 +47,7 @@ export function InterviewChat({ slug, turns, done }: { slug: string; turns: Inte
         )}
         <div ref={end} />
       </div>
-      <div className="sticky bottom-[84px] bg-night pb-3 pt-2 lg:bottom-0">
+      <div className="sticky bottom-[max(84px,calc(60px+env(safe-area-inset-bottom)))] bg-night pb-3 pt-2 lg:bottom-0">
         {done ? (
           <Link href={`/fundi/roadmap/${slug}`} className="flex h-12 items-center justify-center rounded-pill bg-mint text-[15px] font-medium text-ink">see the 12-week plan</Link>
         ) : (

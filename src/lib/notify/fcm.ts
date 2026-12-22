@@ -1,8 +1,8 @@
 import "server-only";
 import { createSign } from "node:crypto";
 
-// Native push for the Capacitor shell (tokens in `push_tokens`) through FCM HTTP v1.
-// iOS goes through FCM too once the APNs key is uploaded to Firebase. No SDK: a service-account JWT.
+// Native push for the Android shell (tokens in `push_tokens`) through FCM HTTP v1.
+// iPhone goes straight to Apple (apns.ts). No SDK: a service-account JWT.
 let cached: { token: string; exp: number } | null = null;
 
 function creds() {
@@ -46,7 +46,6 @@ export async function sendFcm(token: string, msg: { title: string; body: string;
         notification: { title: msg.title, body: msg.body },
         data: { href: msg.href },
         android: { notification: { tag: msg.tag } },
-        apns: { headers: msg.tag ? { "apns-collapse-id": msg.tag.slice(0, 64) } : {} },
       },
     }),
   });

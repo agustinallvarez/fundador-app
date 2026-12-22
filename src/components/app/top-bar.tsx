@@ -10,7 +10,7 @@ import { T } from "./route-transition";
 export function TopBar({ back, title, right, close, dark }: { back?: string; title?: string; right?: ReactNode; close?: boolean; dark?: boolean }) {
   return (
     <header
-      className={`topbar sticky top-0 z-30 grid h-14 grid-cols-[44px_1fr_44px] items-center px-2 lg:static lg:flex lg:h-auto lg:gap-1 lg:px-8 lg:pb-1 lg:pt-8 ${dark ? "bg-night/90 backdrop-blur-xl lg:bg-transparent lg:backdrop-blur-none" : "bg-white/85 backdrop-blur-xl lg:bg-transparent lg:backdrop-blur-none"}`}
+      className={`topbar sticky top-[env(safe-area-inset-top)] z-30 grid h-14 grid-cols-[44px_1fr_44px] items-center px-2 lg:static lg:flex lg:h-auto lg:gap-1 lg:px-8 lg:pb-1 lg:pt-8 ${dark ? "bg-night/90 backdrop-blur-xl lg:bg-transparent lg:backdrop-blur-none" : "bg-white/85 backdrop-blur-xl lg:bg-transparent lg:backdrop-blur-none"}`}
     >
       {back ? (
         <Link href={back} transitionTypes={T.back} aria-label={close ? "close" : "back"} className={`group grid size-11 place-items-center rounded-full transition-colors active:scale-90 lg:size-9 ${dark ? "text-white lg:hover:bg-white/10" : "lg:hover:bg-ink/5"}`}>

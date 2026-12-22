@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/data";
 import { isDemo } from "@/lib/env";
+import { isObjectionable } from "@/lib/moderation";
 import { HOURS, SKILLS, type PlanTier } from "@/lib/types";
 import { startPlan } from "./(app)/billing/actions";
 
@@ -11,6 +12,7 @@ const skill = z.enum(SKILLS);
 
 export async function saveOnboarding(input: { name?: string; skills: string[]; hours: string; city: string }) {
   const parsed = z.object({ name: z.string().trim().max(60).optional(), skills: z.array(skill).min(1).max(2), hours: z.enum(HOURS), city: z.string().trim().max(80) }).parse(input);
+  if (isObjectionable(parsed.name, parsed.city)) throw new Error("name not allowed");
   await db.saveOnboarding(parsed);
 }
 
@@ -21,6 +23,7 @@ export async function updateProfile(form: FormData) {
     skills: z.array(skill).min(1).max(2),
   }).safeParse({ name: form.get("name"), city: form.get("city") ?? "", hours: form.get("hours"), skills: form.getAll("skills") });
   if (!parsed.success) redirect(`/profile/edit?error=${String(parsed.error.issues[0]?.path[0] ?? "form")}`);
+  if (isObjectionable(parsed.data.name, parsed.data.city)) redirect("/profile/edit?error=blocked");
   await db.saveOnboarding(parsed.data);
   revalidatePath("/", "layout");
   redirect("/profile?saved=1");
@@ -45,6 +48,7 @@ export async function postIdea(form: FormData) {
   }).safeParse({ title: form.get("title"), pitch: form.get("pitch"), city: form.get("city"), spots: form.getAll("spots") });
   if (!parsed.success) redirect(`/post?error=${String(parsed.error.issues[0]?.path[0] ?? "form")}`);
   const input = parsed.data;
+  if (isObjectionable(input.title, input.pitch, input.city)) redirect("/post?error=blocked");
   const res = await db.postIdea(input);
   if (!res.ok) redirect("/plans?for=post");
   revalidatePath("/", "layout");
@@ -59,9 +63,11 @@ export async function toggleTask(taskId: string, done: boolean, path: string) {
 
 export async function sendMessage(ideaId: string, body: string, path: string) {
   const text = body.trim().slice(0, 2000);
-  if (!text) return;
+  if (!text) return { ok: true as const };
+  if (isObjectionable(text)) return { ok: false as const };
   await db.postMessage(ideaId, text);
   revalidatePath(path);
+  return { ok: true as const };
 }
 
 export async function sendCheckin(form: FormData) {

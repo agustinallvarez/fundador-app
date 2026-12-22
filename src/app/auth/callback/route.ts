@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { isNativeApp } from "@/lib/native";
 import { ADMIN_EMAILS, APP_GATED, WAITLIST_HOME } from "@/lib/env";
 
 const AWAY_DAYS = 3; // after this long, returning people land on "welcome back" (Figma 12.06)
@@ -31,7 +32,7 @@ export async function GET(request: NextRequest) {
   // the app is closed until the waitlist reaches 100: new accounts go to the waitlist instead
   if (APP_GATED && !profile?.onboarded_at && !ADMIN_EMAILS.includes(email.toLowerCase())) {
     await supabase.auth.signOut();
-    return go(`${WAITLIST_HOME}?closed=1#waitlist`);
+    return go((await isNativeApp()) ? "/welcome?closed=1" : `${WAITLIST_HOME}?closed=1#waitlist`);
   }
   if (!profile?.is_adult) {
     const jar = await cookies();

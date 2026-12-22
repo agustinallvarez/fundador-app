@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/data";
+import { aiConsent, saveAiConsent } from "@/lib/ai-consent";
 import { isDemo } from "@/lib/env";
 import { canInterview, CAPS, projectFundi } from "@/lib/fundi/access";
 import { draftRoadmapAI, interviewNext } from "@/lib/fundi/ai";
@@ -76,14 +77,15 @@ export async function saveFundiSettings(ideaId: string, input: z.infer<typeof se
 }
 
 // ───────────── onboarding interview (founder drafts the 12-week plan for their idea)
-export async function startInterview(slug: string) {
+export async function startInterview(slug: string, allowAi?: boolean) {
+  if (allowAi !== undefined) await saveAiConsent(allowAi === true);
   const viewer = await db.viewer();
   const project = await fundiDb.projectBySlug(slug);
   if (!viewer || !project || project.idea.owner.id !== viewer.id) redirect("/fundi");
   if (!canInterview(viewer.plan)) redirect("/plans?for=fundi");
   const existing = await fundiDb.interview(project.idea.id);
   if (!existing?.turns.length) {
-    const first = await interviewNext(project.idea, []);
+    const first = await interviewNext(project.idea, [], false);
     await fundiDb.saveInterview(project.idea.id, [{ role: "fundi", text: first.question }], false);
   }
   revalidatePath(`/fundi/interview/${slug}`);
@@ -97,10 +99,11 @@ export async function answerInterview(slug: string, text: string) {
   const iv = await fundiDb.interview(project.idea.id);
   if (iv?.doneAt) return { ok: true as const, done: true };
   const turns = [...(iv?.turns ?? []), { role: "you" as const, text: answer }];
-  const next = await interviewNext(project.idea, turns);
+  const allowed = (await aiConsent()) === true;
+  const next = await interviewNext(project.idea, turns, allowed);
   if (next.done) {
     const weeks = DEFAULT_WEEKS; // 12 build weeks; demo day follows (season module)
-    const milestones = await draftRoadmapAI(project.idea, skillsOf(project).length ? skillsOf(project) : project.idea.spots.map((s) => s.skill), turns, weeks);
+    const milestones = await draftRoadmapAI(project.idea, skillsOf(project).length ? skillsOf(project) : project.idea.spots.map((s) => s.skill), turns, weeks, allowed);
     turns.push({ role: "fundi", text: `thanks. here's your ${weeks}-week plan. change anything, then approve it.` });
     await fundiDb.saveRoadmap(project.idea.id, milestones, weeks, false);
     await fundiDb.saveInterview(project.idea.id, turns, true);

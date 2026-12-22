@@ -20,7 +20,8 @@ async function origin() {
   return host ? `${h.get("x-forwarded-proto") ?? "https"}://${host}` : SITE_URL;
 }
 async function needStripe() {
-  if (await isNativeApp()) redirect("/plans"); // store apps: billing only on the web
+  if (await isNativeApp()) redirect("/plans"); // store apps sell with the store's own purchase
+  if ((await billing.read()).provider === "apple") redirect("/billing"); // apple owns this plan: no second one on top
   if (!isDemo && !stripeConfigured()) redirect("/plans?error=stripe");
 }
 

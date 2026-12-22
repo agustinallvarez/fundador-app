@@ -1,0 +1,70 @@
+# Pull requests: builds the iPhone app and opens it in a simulator (no Apple account needed).
+# Tag ios-v1.0.0: signs it and uploads it to TestFlight (needs the four Apple secrets, see README).
+name: ios
+on:
+  pull_request:
+    paths: ["ios/**", "native-shell/**", "capacitor.config.ts", "package-lock.json", ".github/workflows/ios.yml"]
+  push:
+    tags: ["ios-v*"]
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.event_name == 'pull_request'
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx cap sync ios
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee xcodebuild.log | grep -E "error:|warning: .*App/App|BUILD" || { tail -60 xcodebuild.log; exit 1; }
+      - name: Open it
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in sorted(d, reverse=True) if 'iOS' in r for x in d[r] if 'Pro Max' in x['name']))")
+          xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID"
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/App.app
+          mkdir -p shots
+          xcrun simctl launch "$UDID" com.thefundador.app
+          sleep 25
+          xcrun simctl io "$UDID" screenshot shots/launch.png
+          xcrun simctl spawn "$UDID" launchctl list | grep com.thefundador.app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-simulator, path: "shots\nxcodebuild.log", retention-days: 7 }
+
+  testflight:
+    if: github.event_name == 'push'
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx cap sync ios
+      - name: Archive and upload
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for v in TEAM KEY_ID ISSUER KEY_P8; do [ -n "${!v}" ] || { echo "::error::missing secret for $v (README, iOS)"; exit 1; }; done
+          KEY="$RUNNER_TEMP/asc.p8"; printf '%s' "$KEY_P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath build/App.xcarchive DEVELOPMENT_TEAM="$TEAM" \
+            MARKETING_VERSION="${GITHUB_REF_NAME#ios-v}" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" "${AUTH[@]}" archive
+          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist ios/ExportOptions.plist -exportPath build/export "${AUTH[@]}"
+          rm -f "$KEY"

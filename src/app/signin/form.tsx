@@ -2,10 +2,13 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { isDemo, SITE_URL } from "@/lib/env";
+import { isReviewEmail } from "./review-actions";
+import { AUTH_PROVIDERS, isDemo, SITE_URL } from "@/lib/env";
 
 // apple, google or email. Email sends a 6-digit code (the link in the same email works too).
-export function SignInForm({ next, mode }: { next: string; mode: "login" | "create" }) {
+// Store apps get email only: Google blocks its sign-in inside app web views.
+export function SignInForm({ next, mode, native }: { next: string; mode: "login" | "create"; native: boolean }) {
+  const has = (p: "apple" | "google") => !native && (isDemo || AUTH_PROVIDERS.includes(p));
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [showEmail, setShowEmail] = useState(false);
@@ -23,6 +26,7 @@ export function SignInForm({ next, mode }: { next: string; mode: "login" | "crea
     const code = `/signin/code?email=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`;
     if (isDemo) return router.push(code);
     setState("sending");
+    if (await isReviewEmail(email)) return router.push(code);
     const { createClient } = await import("@/lib/supabase/client");
     const { error } = await createClient().auth.signInWithOtp({
       email,
@@ -34,8 +38,8 @@ export function SignInForm({ next, mode }: { next: string; mode: "login" | "crea
 
   return (
     <div className="mt-8 space-y-2.5">
-      <Button variant="dark" onClick={() => oauth("apple")}>continue with apple</Button>
-      <Button variant="secondary" onClick={() => oauth("google")}>continue with google</Button>
+      {has("apple") && <Button variant="dark" onClick={() => oauth("apple")}>continue with apple</Button>}
+      {has("google") && <Button variant="secondary" onClick={() => oauth("google")}>continue with google</Button>}
       {!showEmail ? (
         <Button variant="secondary" onClick={() => setShowEmail(true)}>continue with email</Button>
       ) : (

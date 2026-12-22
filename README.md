@@ -24,16 +24,26 @@ Next 16 notes: middleware is now `src/proxy.ts`; `cookies()`, `params` and `sear
 
 ## iOS + Android (Capacitor)
 
-The store apps are a native shell (Capacitor 9) around the live web app: one codebase, `ios/` and `android/` are generated projects. The shell loads `CAP_SERVER_URL` (default `https://app.fundador.ai`), adds `FundadorApp/1` to the user agent so the server knows it's the app, registers for native push (`src/components/app/native-bridge.tsx` → `/api/push/register` → `push_tokens`), opens the right screen when a notification is tapped, and handles the Android back button.
+The store apps are a native shell (Capacitor 9) around the live web app: one codebase, with the projects in `ios/` and `android/`. The shell loads `CAP_SERVER_URL` (default `https://thefundador.com`) and adds `FundadorApp/1` to the user agent, so the server knows it's the app (`src/lib/native.ts`). App id: `com.thefundador.app`. The Capacitor CLI needs Node 24, and iOS needs Xcode 27.
 
-**Billing stays on the web.** Subscriptions are sold with Stripe on the website only. Inside the store apps the paywall never shows prices or a checkout: it says the membership isn't active and, where the store allows linking out, opens fundador.ai in the browser. That switch is `NATIVE_EXTERNAL_PURCHASE_LINK=1` and must be checked per country before publishing (Apple allows external purchase links in the US storefront since 2025; elsewhere rules differ, and Google Play has its own). Members who pay on the web sign in to the app with the same account.
+| part | where |
+| --- | --- |
+| push, status bar, links | `src/components/app/native-bridge.tsx` → `/api/push/register`; iPhones get APNs directly (`src/lib/notify/apns.ts`), Android gets FCM |
+| purchases on iPhone | `StorePlugin.swift` (StoreKit 2) ↔ `src/lib/store.ts` → `/api/apple/sync`; renewals and refunds arrive at `/api/apple/webhook` |
+| offline page | `native-shell/index.html` |
+| icon + splash | `python3 scripts/ios-assets.py` |
 
-### What Agustin needs to build and publish
+**Billing.** On the iPhone app the membership is sold with Apple In-App Purchase in every country; on the web, with Stripe. It is the same account, and each subscription is managed where it was bought. The server never trusts the phone: it asks Apple for the transaction (`src/lib/billing/apple.ts`). Studio is not sold on iPhone, because Apple lets people move up within a subscription group from Settings, which would skip the "finish a project first" rule. The founding 100 offer is claimed on the web.
 
-- **iOS:** a Mac with Xcode (latest) and CocoaPods, plus an Apple Developer account ($99/year). Then `npm install && CAP_SERVER_URL=https://app.fundador.ai npm run ios`, set the signing team in Xcode, enable the **Push Notifications** capability, upload an APNs key to the push provider, and archive → App Store Connect.
-- **Android:** Android Studio and a Google Play Console account ($25 once). `npm run android`, add `google-services.json` from Firebase for push, build a signed AAB and upload it to Play Console.
-- **Both:** the web app must be deployed first (the shell loads it), app icons and splash in the native projects, a privacy policy URL, and store listing screenshots. Review notes should explain that membership is bought on the web.
-- Local testing on a phone: run `npm run dev`, then `CAP_SERVER_URL=http://<your-lan-ip>:3000 npx cap sync` and run from Xcode / Android Studio.
+**App Store rules in the code.** Delete account (`src/lib/account.ts`), consent before anything is sent to the AI (`src/lib/ai-consent.ts`), a filter for posted text (`src/lib/moderation.ts`) next to report + block, and a fixed-code sign-in for the reviewer (`REVIEW_EMAIL` + `REVIEW_CODE`, off when unset).
+
+### Publish to TestFlight
+
+`.github/workflows/ios.yml` builds the app on a Mac in the cloud. A pull request that touches the shell gets a simulator build; pushing a tag such as `ios-v1.0.0` signs it and uploads it to TestFlight. It needs these GitHub secrets: `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8` (an App Store Connect API key with the Admin role, for cloud signing).
+
+The server needs the Apple variables listed in `.env.example`. In App Store Connect: the products `com.thefundador.app.builder.monthly` and `com.thefundador.app.founder.monthly` in one group, and `https://thefundador.com/api/apple/webhook` as the notification URL (version 2) for production and sandbox.
+
+To test on your own phone: `npm run dev`, then `CAP_SERVER_URL=http://<your-lan-ip>:3000 npx cap sync` and run from Xcode or Android Studio. Android still needs `google-services.json` and a Play Console account, and must not be published before its billing is decided.
 
 ## Map
 

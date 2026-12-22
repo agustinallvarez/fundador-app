@@ -17,6 +17,7 @@ const ERRORS: Record<string, string> = {
   pitch: "write one line, 10 to 160 characters.",
   spots: "pick 1 to 3 skills you're missing.",
   city: "keep the city under 60 characters.",
+  blocked: "that can't be posted here. keep it respectful.",
 };
 
 export default async function Post({ searchParams }: PageProps<"/post">) {

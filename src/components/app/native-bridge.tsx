@@ -1,7 +1,8 @@
 "use client";
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Capacitor } from "@capacitor/core";
+import { Store, syncPurchases } from "@/lib/store";
 
 /**
  * Runs only inside the iOS/Android shell: refreshes the push token if permission was given, opens the right
@@ -9,6 +10,13 @@ import { Capacitor } from "@capacitor/core";
  */
 export function NativeBridge() {
   const router = useRouter();
+  const path = usePathname();
+  // black screens (fundi, demo day) need a white status bar
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    import("@capacitor/status-bar").then(({ StatusBar, Style }) =>
+      StatusBar.setStyle({ style: document.querySelector("main .dark-surface") ? Style.Dark : Style.Light })).catch(() => {});
+  }, [path]);
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     const cleanups: (() => void)[] = [];
@@ -29,6 +37,14 @@ export function NativeBridge() {
       });
       const back = await App.addListener("backButton", ({ canGoBack }) => (canGoBack ? window.history.back() : App.minimizeApp()));
       cleanups.push(() => reg.remove(), () => tap.remove(), () => back.remove());
+
+      if (Capacitor.getPlatform() === "ios") {
+        // renewals and purchases that finished outside the paywall (approved later, app closed halfway)
+        const sync = (ids: string[]) => syncPurchases(ids).then((ok) => ok && router.refresh()).catch(() => {});
+        const tx = await Store.addListener("transaction", ({ id }) => void sync([id]));
+        cleanups.push(() => tx.remove());
+        void Store.unfinished().then(({ ids }) => sync(ids)).catch(() => {});
+      }
 
       // never ask on launch: the ask comes after the first-team seal (/inbox/allow, components/inbox/push.ts).
       // if they already said yes, refresh the token.

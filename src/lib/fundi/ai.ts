@@ -8,7 +8,7 @@ import type { FundiLevel, FundiProject, InterviewTurn, Milestone, TaskChange } f
 
 // Claude behind fundi. v1 fundi is a pm only: the interview, the 12-week plan and polishing
 // its own weekly messages. No open questions (that is v2). Every function has a no-key fallback so demo mode and local
-// dev work without ANTHROPIC_API_KEY. Model is configurable with FUNDI_MODEL.
+// dev work without ANTHROPIC_API_KEY. The same fallback runs when a member didn't allow ai (ai-consent.ts). Model is configurable with FUNDI_MODEL.
 export const MODEL = process.env.FUNDI_MODEL ?? "claude-sonnet-5-5";
 export const hasKey = () => !!process.env.ANTHROPIC_API_KEY;
 // Refusal fallbacks: if the model declines, the API re-runs the request on a fallback model.
@@ -58,7 +58,8 @@ export const isConfused = (text: string) => CONFUSED.test(text);
 const nextSchema = z.object({ done: z.boolean(), help: z.boolean(), question: z.string().max(320) });
 
 /** Next interview turn: a new question, or the same question explained again when the founder didn't get it. */
-export async function interviewNext(idea: Pick<Idea, "title" | "pitch">, turns: InterviewTurn[]): Promise<{ done: boolean; question: string; help?: boolean }> {
+export async function interviewNext(idea: Pick<Idea, "title" | "pitch">, turns: InterviewTurn[], allowed: boolean): Promise<{ done: boolean; question: string; help?: boolean }> {
+  const ai = allowed && hasKey();
   const asked = questionsAsked(turns);
   const last = turns.at(-1);
   const helpsOnThis = (() => { let n = 0; for (let i = turns.length - 1; i >= 0 && !(turns[i].role === "fundi" && !turns[i].help); i--) if (turns[i].help) n++; return n; })();
@@ -66,10 +67,10 @@ export async function interviewNext(idea: Pick<Idea, "title" | "pitch">, turns: 
   // Didn't get the question: explain it with an example and ask again (twice at most, then move on).
   if (asked > 0 && last?.role === "you" && isConfused(last.text) && helpsOnThis < 2) {
     const q = INTERVIEW[asked - 1];
-    if (!hasKey()) return { done: false, help: true, question: helpsOnThis ? `no worries, any short answer works, even "not sure yet". ${q.help(t)}` : q.help(t) };
+    if (!ai) return { done: false, help: true, question: helpsOnThis ? `no worries, any short answer works, even "not sure yet". ${q.help(t)}` : q.help(t) };
   }
   if (asked >= INTERVIEW.length && !(last?.role === "you" && isConfused(last.text) && helpsOnThis < 2)) return { done: true, question: "" };
-  if (!hasKey() || asked === 0) return { done: false, question: asked === 0 ? INTERVIEW[0].ask(t) : `got it. ${INTERVIEW[asked].ask(t)}` };
+  if (!ai || asked === 0) return { done: false, question: asked === 0 ? INTERVIEW[0].ask(t) : `got it. ${INTERVIEW[asked].ask(t)}` };
   try {
     const res = await client().beta.messages.parse({
       model: MODEL, max_tokens: 2000, ...FALLBACK,
@@ -100,9 +101,9 @@ const roadmapSchema = z.object({
 });
 
 /** Drafts the 12-week plan from the idea, the team's skills and the interview. Falls back to the template. */
-export async function draftRoadmapAI(idea: Pick<Idea, "title" | "pitch">, skills: Skill[], turns: InterviewTurn[], weeks: number): Promise<Milestone[]> {
+export async function draftRoadmapAI(idea: Pick<Idea, "title" | "pitch">, skills: Skill[], turns: InterviewTurn[], weeks: number, allowed: boolean): Promise<Milestone[]> {
   const base = draftRoadmap(skills, weeks);
-  if (!hasKey()) return base;
+  if (!allowed || !hasKey()) return base;
   try {
     const res = await client().beta.messages.parse({
       model: MODEL, max_tokens: 6000, ...FALLBACK,

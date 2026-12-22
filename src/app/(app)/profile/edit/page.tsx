@@ -6,7 +6,7 @@ import { updateProfile } from "@/app/actions";
 
 export const metadata = { title: "edit profile" };
 
-const ERRORS: Record<string, string> = { name: "add your name.", skills: "pick one or two skills.", hours: "pick your time per week.", form: "something's missing. check the fields." };
+const ERRORS: Record<string, string> = { blocked: "that can't be posted here. keep it respectful.", name: "add your name.", skills: "pick one or two skills.", hours: "pick your time per week.", form: "something's missing. check the fields." };
 
 export default async function EditProfile({ searchParams }: PageProps<"/profile/edit">) {
   const viewer = (await db.viewer())!;
