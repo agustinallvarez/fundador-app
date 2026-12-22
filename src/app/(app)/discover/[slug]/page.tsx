@@ -46,7 +46,7 @@ export default async function IdeaDetail({ params }: PageProps<"/discover/[slug]
         </aside>
       </div>
 
-      <div className="fixed inset-x-0 bottom-[60px] z-30 bg-gradient-to-t from-white via-white to-white/0 px-5 pb-4 pt-6 lg:hidden">
+      <div className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-30 bg-gradient-to-t from-white via-white to-white/0 px-5 pb-4 pt-6 lg:hidden">
         <div className="mx-auto max-w-[440px]">
           <IdeaCta idea={idea} viewer={viewer!} />
         </div>

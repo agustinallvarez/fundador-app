@@ -22,7 +22,7 @@ export function RoadmapEditor({ slug, milestones }: { slug: string; milestones: 
           </li>
         ))}
       </ol>
-      <div className="sticky bottom-[84px] bg-night pb-3 pt-4 lg:bottom-0">
+      <div className="sticky bottom-[max(84px,calc(60px+env(safe-area-inset-bottom)))] bg-night pb-3 pt-4 lg:bottom-0">
         <button disabled={pending} onClick={() => start(() => approveRoadmap(slug, list))} className="h-12 w-full rounded-pill bg-mint text-[15px] font-medium text-ink disabled:opacity-40">{pending ? "saving…" : "approve plan"}</button>
       </div>
     </>

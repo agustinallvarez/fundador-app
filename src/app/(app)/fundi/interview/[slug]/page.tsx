@@ -26,7 +26,7 @@ export default async function InterviewPage({ params }: PageProps<"/fundi/interv
     return (
       <div className="dark-surface flex min-h-dvh flex-col">
         <TopBar dark back="/fundi" close />
-        <div className="flex flex-1 flex-col px-5 pb-[108px] lg:pb-8">
+        <div className="flex flex-1 flex-col px-5 pb-6 lg:pb-8">
           <div className="flex justify-center py-4"><FundiFigure state="forming" size={240} /></div>
           <Label tone="mint">{project.idea.title} · plan with fundi</Label>
           <h1 className="t-title mt-2">five questions, then your 12 weeks.</h1>

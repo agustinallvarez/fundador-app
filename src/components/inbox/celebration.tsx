@@ -33,7 +33,7 @@ export function Celebration({ item, askPush }: { item: C; askPush: boolean }) {
 
   if (item.type === "nudge") {
     return (
-      <div className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/35 p-4 pb-[88px] lg:items-center lg:pb-4" role="dialog" aria-modal aria-label={item.title}>
+      <div className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/35 p-4 pb-[calc(88px+env(safe-area-inset-bottom))] lg:items-center lg:pb-4" role="dialog" aria-modal aria-label={item.title}>
         <div className="anim-rise w-full max-w-[360px] rounded-[20px] bg-white p-5 text-center shadow-xl">
           <div className="flex justify-center"><Phi size={56} color="#4be3a1" dots={260} /></div>
           <p className="t-h2 mt-2">{item.title}</p>
@@ -47,7 +47,7 @@ export function Celebration({ item, askPush }: { item: C; askPush: boolean }) {
   if (item.type === "badge") {
     const reached = item.levels.filter((l) => l <= item.level);
     return (
-      <div className="anim-fade fixed inset-0 z-[60] flex flex-col bg-night px-6 pb-8 pt-12 text-white lg:left-[240px]" role="dialog" aria-modal aria-label={item.title}>
+      <div className="anim-fade fixed inset-0 z-[60] flex flex-col bg-night px-6 pb-[calc(32px+env(safe-area-inset-bottom))] pt-[calc(48px+env(safe-area-inset-top))] text-white lg:left-[240px]" role="dialog" aria-modal aria-label={item.title}>
         <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col">
           <div className="flex justify-center"><SealBuild size={260} tone="dark" onDone={() => setBuilt(true)} /></div>
           <div className={clsx("mt-auto transition-opacity duration-500", built ? "opacity-100" : "opacity-0")}>
@@ -72,7 +72,7 @@ export function Celebration({ item, askPush }: { item: C; askPush: boolean }) {
   const pct = item.owners ? Math.round(100 / item.owners) : null;
   const next = askPush && item.code === "first_team" ? `/inbox/allow?next=${encodeURIComponent(item.ideaSlug ? `/projects/${item.ideaSlug}` : path)}` : undefined;
   return (
-    <div className="anim-fade fixed inset-0 z-[60] flex flex-col bg-white/95 px-6 pb-8 pt-10 backdrop-blur-md lg:left-[240px] lg:justify-center" role="dialog" aria-modal aria-label={`seal unlocked · ${item.label}`}>
+    <div className="anim-fade fixed inset-0 z-[60] flex flex-col bg-white/95 px-6 pb-[calc(32px+env(safe-area-inset-bottom))] pt-[calc(40px+env(safe-area-inset-top))] backdrop-blur-md lg:left-[240px] lg:justify-center" role="dialog" aria-modal aria-label={`seal unlocked · ${item.label}`}>
       <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col lg:flex-none">
         <div className="flex flex-1 items-center justify-center lg:flex-none"><SealBuild size={300} onDone={() => setBuilt(true)} /></div>
         <div className={clsx("text-center transition-all duration-500", built ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0")}>

@@ -29,7 +29,7 @@ export default async function Joined({ params, searchParams }: PageProps<"/disco
   const others = idea.members.filter((m) => m.user.id !== viewer!.id).map((m) => m.user.name);
   const mine = idea.members.find((m) => m.user.id === viewer!.id);
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-cobalt px-6 pb-8 pt-16 text-white lg:left-[232px]">
+    <div className="fixed inset-0 z-50 flex flex-col bg-cobalt px-6 pb-[calc(32px+env(safe-area-inset-bottom))] pt-[calc(64px+env(safe-area-inset-top))] text-white lg:left-[232px]">
       <div className="anim-rise mx-auto flex w-full max-w-[440px] flex-1 flex-col">
         <h1 className="text-[44px] font-medium leading-none tracking-[-0.05em]">you&apos;re in.</h1>
         <p className="t-body mt-3 text-white/80">{idea.title} now has a {mine?.skill ?? "new member"}. {others.join(", ")} just got the news.</p>

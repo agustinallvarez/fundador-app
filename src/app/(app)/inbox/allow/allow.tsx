@@ -16,7 +16,7 @@ export function AllowPush({ next }: { next: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-white px-6 pb-8 pt-10 lg:left-[232px]">
+    <div className="fixed inset-0 z-50 flex flex-col bg-white px-6 pb-[calc(32px+env(safe-area-inset-bottom))] pt-[calc(40px+env(safe-area-inset-top))] lg:left-[232px]">
       <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col">
         <div className="flex flex-1 items-center justify-center"><Phi size={200} color="#4be3a1" dots={900} /></div>
         <h1 className="t-title">want fundi to tap you on the shoulder?</h1>

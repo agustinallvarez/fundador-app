@@ -23,7 +23,7 @@ export default async function SomeoneJoined({ params }: PageProps<"/inbox/joined
   const owners = idea.members.length;
   const others = idea.members.filter((m) => m.user.id !== user);
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-white lg:left-[232px]">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-white pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] lg:left-[232px]">
       <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col pb-8">
         <TopBar back="/inbox" close />
         <div className="flex flex-1 flex-col px-6">
