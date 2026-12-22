@@ -6,6 +6,11 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
+  // thefundador.com (zone on Cloudflare since 2026-12-22): site + app on the same worker
+  "routes": [
+    { "pattern": "thefundador.com", "custom_domain": true },
+    { "pattern": "www.thefundador.com", "custom_domain": true }
+  ],
   "triggers": { "crons": ["0 7 * * *", "0 8 * * *", "0 17 * * 5"] },
   // keep the secrets and variables set in the dashboard when deploying
   "keep_vars": true,

@@ -16,6 +16,14 @@ const GATE_OPEN = ["/signin", "/auth", "/join/", "/privacy", "/terms", "/site", 
 // Refreshes the Supabase session cookie and does an optimistic auth redirect.
 // Real authorization happens in the data layer + RLS.
 export async function proxy(request: NextRequest) {
+  // one canonical host: www.thefundador.com → thefundador.com
+  const host = request.headers.get("host") ?? "";
+  if (host.startsWith("www.")) {
+    const url = request.nextUrl.clone();
+    url.host = host.slice(4);
+    url.port = "";
+    return NextResponse.redirect(url, 308);
+  }
   if (isDemo) return NextResponse.next();
   let response = NextResponse.next({ request });
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
