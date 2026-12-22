@@ -5,7 +5,7 @@ import { APP_GATED, isDemo, SUPABASE_ANON_KEY, SUPABASE_URL, WAITLIST_HOME } fro
 // Routes reachable without a session. Cron and webhook routes check their own Bearer secret.
 const PUBLIC = [
   "/welcome", "/privacy", "/terms", "/signin", "/auth", "/join", "/j/",
-  "/api/waitlist", "/api/calendar/feed/", "/api/stripe/webhook", "/api/billing/grace", "/api/cron/", "/api/notify/deliver",
+  "/api/waitlist", "/api/calendar/feed/", "/api/stripe/webhook", "/api/apple/webhook", "/api/billing/grace", "/api/cron/", "/api/notify/deliver",
   "/manifest.webmanifest", "/sw.js",
 ];
 
@@ -38,7 +38,9 @@ export async function proxy(request: NextRequest) {
   });
   const { data } = await supabase.auth.getUser();
   const path = request.nextUrl.pathname;
-  if (!data.user && APP_GATED && !GATE_OPEN.some((p) => path.startsWith(p))) {
+  // the store apps never land on the marketing site: signed out means /welcome
+  const native = (request.headers.get("user-agent") ?? "").includes("FundadorApp/");
+  if (!data.user && APP_GATED && !native && !GATE_OPEN.some((p) => path.startsWith(p))) {
     // keep the query (?ref=code from a friend's link) on the way to the site
     const home = new URL(WAITLIST_HOME, request.url);
     home.search = request.nextUrl.search;

@@ -38,7 +38,7 @@
   },
   "devDependencies": {
     "@capacitor/android": "^9.2.0",
-    "@capacitor/cli": "^8.7.1",
+    "@capacitor/cli": "^9.2.0",
     "@capacitor/ios": "^9.2.0",
     "@opennextjs/cloudflare": "^1.21.2",
     "@tailwindcss/turbopack": "4.3.3",

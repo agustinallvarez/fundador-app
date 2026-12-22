@@ -7,6 +7,9 @@ import { signOut } from "@/app/actions";
 import { PREFS, readPrefs } from "./prefs";
 import { PrefToggle } from "./toggle";
 import { Calendars } from "./calendars";
+import { AiToggle } from "./ai-toggle";
+import { aiConsent } from "@/lib/ai-consent";
+import { isNativeApp } from "@/lib/native";
 
 export const metadata = { title: "settings" };
 
@@ -20,7 +23,7 @@ const SECTIONS = [
 export default async function Settings({ searchParams }: PageProps<"/settings">) {
   const sp = await searchParams;
   const section = sp.s === "account" ? "account" : sp.s === "calendars" ? "calendars" : "notifications";
-  const [viewer, prefs] = await Promise.all([db.viewer(), readPrefs()]);
+  const [viewer, prefs, ai, native] = await Promise.all([db.viewer(), readPrefs(), aiConsent(), isNativeApp()]);
   const link = "flex h-9 shrink-0 items-center whitespace-nowrap rounded-[10px] px-3 text-[14px]";
 
   return (
@@ -65,7 +68,7 @@ export default async function Settings({ searchParams }: PageProps<"/settings">)
                 ["city", viewer!.city],
                 ["time per week", `${viewer!.hours} h`],
                 ["skills", viewer!.skills.join(", ")],
-                ["plan", hasPlan(viewer!.plan) ? `${viewer!.plan} · $${PLANS[viewer!.plan].price}/mo` : "no plan"],
+                ["plan", hasPlan(viewer!.plan) ? native ? viewer!.plan : `${viewer!.plan} · $${PLANS[viewer!.plan].price}/mo` : "no plan"],
                 ["founding", viewer!.foundingNumber ? `#${String(viewer!.foundingNumber).padStart(3, "0")}` : "—"],
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between border-b border-line py-3.5">
@@ -74,7 +77,15 @@ export default async function Settings({ searchParams }: PageProps<"/settings">)
                 </div>
               ))}
             </dl>
+            <div className="flex items-center gap-4 border-b border-line py-3.5">
+              <div className="flex-1">
+                <p className="text-[14px]">fundi uses ai</p>
+                <p className="t-label text-grey">sends your idea, answers, name and tasks to anthropic (claude) to write plans and recaps. off = fundi works from templates.</p>
+              </div>
+              <AiToggle on={ai === true} />
+            </div>
             <Link href="/profile/edit" className="t-small mt-5 inline-flex h-10 items-center rounded-pill border border-line px-6 font-medium hover:border-ink/30">edit profile</Link>
+            <Link href="/settings/delete" className="t-small mt-8 block text-red">delete account</Link>
           </>
         )}
       </section>

@@ -73,6 +73,7 @@ export default async function Profile({ searchParams }: PageProps<"/profile">) {
               <span className="text-cobalt">→</span>
             </Link>
 
+            <Link href="/settings?s=account" className="mt-3 flex items-center justify-between rounded-card border border-line p-4 lg:hidden"><span className="text-[15px] font-medium">account + settings</span><span className="text-grey">→</span></Link>
             <Link href="/inbox/settings" className="mt-3 flex items-center justify-between rounded-card border border-line p-4">
               <p className="text-[15px]">notifications</p>
               <span className="text-cobalt">→</span>

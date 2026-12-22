@@ -3,10 +3,13 @@ import { Phi } from "@/components/ui/phi";
 import { ButtonLink } from "@/components/ui/button";
 
 // Figma 01.02 · the web promise in one screen.
-export default function Welcome() {
+export default async function Welcome({ searchParams }: PageProps<"/welcome">) {
+  const { closed, deleted } = await searchParams;
+  const note = deleted ? "your account and everything in it is deleted." : closed ? "fundador opens in waves and your spot isn't open yet. we'll email you when it is." : null;
   return (
     <div className="mx-auto flex min-h-dvh max-w-[440px] flex-col overflow-x-clip px-6 pb-8">
       <div className="-mr-16 flex justify-end pt-10"><Phi size={260} /></div>
+      {note && <p role="status" className="t-small mt-6 rounded-[12px] bg-cobalt-tint p-3 text-cobalt">{note}</p>}
       <h1 className="t-display mt-auto">
         join an idea.<br />
         <span className="bg-cobalt px-1.5 text-white">build a business.</span>

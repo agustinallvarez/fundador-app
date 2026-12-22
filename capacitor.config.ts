@@ -6,17 +6,18 @@ import type { CapacitorConfig } from "@capacitor/cli";
 const url = process.env.CAP_SERVER_URL ?? "https://thefundador.com";
 
 const config: CapacitorConfig = {
-  appId: "ai.fundador.app",
+  appId: "com.thefundador.app",
   appName: "fundador",
-  webDir: "native-shell", // offline fallback page only
+  webDir: "native-shell", // offline page only (server.errorPath)
   // lets the server tell the native shell apart (billing + push UI)
   appendUserAgent: "FundadorApp/1",
   server: {
     url,
+    errorPath: "index.html", // no connection: branded page with a retry button
     cleartext: url.startsWith("http://"),
     allowNavigation: ["thefundador.com", "www.thefundador.com", "*.supabase.co"],
   },
-  ios: { contentInset: "never", scheme: "fundador" },
+  ios: { contentInset: "never" },
   android: { allowMixedContent: false },
   plugins: {
     SplashScreen: { launchShowDuration: 800, backgroundColor: "#ffffff", showSpinner: false },

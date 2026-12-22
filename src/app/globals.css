@@ -40,6 +40,13 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* phones with a notch, inside the store app: content starts under the status bar, which keeps the screen's color.
+   env() is 0 in browsers, so nothing moves there. */
+body { padding-top: env(safe-area-inset-top); }
+body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: env(safe-area-inset-top); z-index: 35; background: #fff; }
+body:has(main .dark-surface)::before { background: var(--color-night); }
+.min-h-dvh { min-height: calc(100dvh - env(safe-area-inset-top)); }
+
 /* type scale (utilities, so lg:t-display etc. work on desktop) */
 @utility t-display { font-size: 40px; line-height: 1.02; letter-spacing: -0.05em; font-weight: 500; }
 @utility t-title { font-size: 28px; line-height: 1.08; letter-spacing: -0.04em; font-weight: 500; }

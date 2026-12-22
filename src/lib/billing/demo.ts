@@ -53,7 +53,7 @@ export const demoBilling: BillingService = {
     const s = await load();
     const halfFounder = s.founding && s.tier === "founder";
     return {
-      tier: effectiveTier(s), subscribedTier: s.tier, status: s.status, trialEndsAt: s.trialEndsAt, periodEnd: s.periodEnd,
+      tier: effectiveTier(s), subscribedTier: s.tier, provider: s.tier ? "stripe" : null, status: s.status, trialEndsAt: s.trialEndsAt, periodEnd: s.periodEnd,
       cancelAt: s.cancelAt, graceUntil: s.graceUntil, trialUsed: s.trialUsed,
       founding: foundingNumber && s.member100
         ? { number: foundingNumber, phase: !s.founding ? null : halfFounder ? "half_founder" : s.status === "trialing" ? "free_builder" : "builder", freeUntil: s.founding && s.tier === "builder" ? s.trialEndsAt : null }

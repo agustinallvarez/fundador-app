@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { SignInForm } from "./form";
 import { TopBar } from "@/components/app/top-bar";
 import { Phi } from "@/components/ui/phi";
+import { isNativeApp } from "@/lib/native";
 
 export const metadata = { title: "sign in" };
 
@@ -38,7 +39,7 @@ export default async function SignIn({ searchParams }: PageProps<"/signin">) {
           </>
         )}
         {sp.error && <p className="t-small mt-4 rounded-[12px] bg-red-tint p-3 text-red">that link or code expired. try again.</p>}
-        <SignInForm next={next} mode={login ? "login" : "create"} />
+        <SignInForm next={next} mode={login ? "login" : "create"} native={await isNativeApp()} />
         <div className="mt-6 space-y-3 text-center">
           {login ? (
             <Link href="/signin" className="t-small block text-cobalt">new here? create an account</Link>
@@ -47,7 +48,7 @@ export default async function SignIn({ searchParams }: PageProps<"/signin">) {
           )}
           <Link href="/signin/trouble" className="t-label block text-grey">trouble signing in?</Link>
         </div>
-        {!login && <p className="t-label mt-8 text-center text-grey">by continuing you accept the terms and privacy policy.</p>}
+        <p className="t-label mt-8 text-center text-grey">by continuing you accept the <Link href="/terms" className="underline">terms</Link> and <Link href="/privacy" className="underline">privacy policy</Link>. no tolerance for abusive content or people.</p>
       </div>
     </div>
   );

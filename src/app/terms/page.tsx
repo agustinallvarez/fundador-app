@@ -19,7 +19,7 @@ export default function Terms() {
       </ul>
 
       <h2>plans and payments</h2>
-      <p>paid plans are billed through stripe on the web. trials, renewals and cancellations follow what is shown at checkout. you can cancel any time; access continues until the end of the paid period.</p>
+      <p>paid plans are billed through stripe on the web or by apple in the iphone app. plans bought in the iphone app are charged to your apple id, renew every month and are cancelled in your apple id settings. trials, renewals and cancellations follow what is shown at checkout. you can cancel any time; access continues until the end of the paid period.</p>
 
       <h2>teams and ideas</h2>
       <ul>
@@ -31,7 +31,7 @@ export default function Terms() {
       <p>if you connect google, fundador acts on your behalf only to create and manage the meetings you organize. see the <Link className="underline" href="/privacy">privacy policy</Link>.</p>
 
       <h2>acceptable use</h2>
-      <p>no harassment, spam, illegal content or attempts to break or misuse the service. we may suspend accounts that break these rules.</p>
+      <p>no harassment, spam, illegal content or attempts to break or misuse the service. there is no tolerance for objectionable content or abusive people. you can report and block anyone in the app; we review reports within 24 hours, remove the content and close the accounts that break these rules.</p>
 
       <h2>disclaimers</h2>
       <p>the service is provided as is. to the extent the law allows, fundador is not liable for indirect losses or for the outcome of any project built by a team.</p>

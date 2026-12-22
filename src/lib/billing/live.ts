@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { createClient, createServiceClient } from "../supabase/server";
 import type { PaidTier } from "../plans";
 import { addDays, checkoutTerms, effectiveTier, GRACE_DAYS, isPaidTier, monthlyFor, NO_BILLING, type Billing, type BillingStatus } from "./rules";
+import { isAppleSub } from "./apple-products";
 import { foundingCoupon, priceId, stripe, stripeConfigured, stripeTestMode, tierFromPrice } from "./stripe";
 import type { BillingService, PortalKind } from "./service";
 
@@ -85,10 +86,11 @@ export const liveBilling: BillingService = {
     if (!sub) return base;
 
     const tier = sub.tier as PaidTier;
+    const apple = isAppleSub(sub.id);
     const halfFounder = sub.founding && tier === "founder";
     let paymentMethod: string | null = null;
     let invoices = 0;
-    if (opts?.details) try {
+    if (opts?.details && !apple) try {
       const s = await stripe().subscriptions.retrieve(sub.id, { expand: ["default_payment_method"] });
       const pm = s.default_payment_method as Stripe.PaymentMethod | null;
       if (pm?.card) paymentMethod = `${pm.card.brand} ··· ${pm.card.last4}`;
@@ -98,7 +100,7 @@ export const liveBilling: BillingService = {
 
     return {
       ...base,
-      tier: profile.plan, subscribedTier: tier, status: sub.status, trialEndsAt: sub.trial_ends_at, periodEnd: sub.current_period_end,
+      tier: profile.plan, subscribedTier: tier, provider: apple ? "apple" : "stripe", status: sub.status, trialEndsAt: sub.trial_ends_at, periodEnd: sub.current_period_end,
       cancelAt: sub.cancel_at, graceUntil: sub.grace_until, paymentMethod, invoices, monthly: monthlyFor(tier, halfFounder),
       founding: founding && sub.founding
         ? { ...founding, phase: halfFounder ? "half_founder" : sub.status === "trialing" ? "free_builder" : "builder", freeUntil: tier === "builder" ? sub.trial_ends_at : null }

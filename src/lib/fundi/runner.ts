@@ -1,6 +1,7 @@
 import "server-only";
+import { teamAllowsAi } from "../ai-consent";
 import { fundiLevel } from "../plans";
-import { sayBetter } from "./ai";
+import { hasKey, sayBetter } from "./ai";
 import { cheers, draftWeekTasks, fundiWeek, followUps, isoDate, planEvent, recapEvent } from "./engine";
 import { fundiDb } from "./store";
 import type { FundiProject, NewFundiEvent } from "./types";
@@ -32,7 +33,7 @@ export async function runTick(job: TickJob, now = new Date(), opts: { projects?:
     } else {
       if (level === "full" && p.settings.fridayRecap) {
         const e = recapEvent(p, week);
-        e.body = await sayBetter(p, week, e.body);
+        if (hasKey() && (await teamAllowsAi(p.idea.members.map((m) => m.user.id)))) e.body = await sayBetter(p, week, e.body);
         events.push(e);
       }
       if (p.settings.checkinsInChat) await fundiDb.say(p.idea.id, "friday check-in is open. two minutes: what moved, what's stuck, how heavy was the week?");

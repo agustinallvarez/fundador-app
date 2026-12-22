@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">fundador</string>
     <string name="title_activity_main">fundador</string>
-    <string name="package_name">ai.fundador.app</string>
-    <string name="custom_url_scheme">ai.fundador.app</string>
+    <string name="package_name">com.thefundador.app</string>
+    <string name="custom_url_scheme">com.thefundador.app</string>
 </resources>

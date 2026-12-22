@@ -3,7 +3,7 @@ import { z } from "zod";
 import { isDemo } from "@/lib/env";
 
 // Stores the device token from the native shell. Sending lives in the notifications module
-// (FCM HTTP v1 for Android; APNs directly or via FCM for iOS).
+// (FCM HTTP v1 for Android, APNs for iPhone).
 export async function POST(req: NextRequest) {
   const body = z.object({ token: z.string().min(10).max(4096), platform: z.enum(["ios", "android"]) }).safeParse(await req.json().catch(() => null));
   if (!body.success) return NextResponse.json({ error: "invalid" }, { status: 400 });

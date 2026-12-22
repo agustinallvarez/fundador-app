@@ -6,9 +6,8 @@ import { addDays, checkoutTerms, monthlyFor, REMIND_DAYS_BEFORE, shortDate, mone
 import { AvatarStack, Label } from "@/components/ui/bits";
 import { TopBar } from "@/components/app/top-bar";
 import { PlanPicker, type PlanOption } from "./plan-picker";
-import { WebBilling } from "./web-billing";
-import { isNativeApp, nativeCanLinkToWebCheckout } from "@/lib/native";
-import { SITE_URL } from "@/lib/env";
+import { ApplePlans } from "./apple-plans";
+import { isNativeApp } from "@/lib/native";
 
 export const metadata = { title: "plans" };
 
@@ -28,6 +27,9 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
   const studioOpen = studio.unlocked || (subscribed && b.subscribedTier === "studio");
   const preselect: PaidTier = reason === "studio" && studioOpen ? "studio" : reason === "post" ? "founder" : reason === "change" && b.subscribedTier ? b.subscribedTier : "builder";
   const next = idea ? `/discover/${idea.slug}/join?skill=${skill}` : reason === "post" ? "/post" : reason === "change" ? "/billing" : "/discover";
+
+  // a plan paid somewhere else can't be changed here
+  const elsewhere = subscribed && b.provider !== (native ? "apple" : "stripe");
 
   const plans: PlanOption[] = TIERS.map((t) => {
     const p = PLANS[t];
@@ -65,17 +67,19 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
   const pct = idea ? Math.round(100 / (idea.members.length + 1)) : 0;
   const head = subscribed
     ? reason === "post"
-      ? { label: "posting needs founder", title: "lead your own idea.", body: `founder lets you post and lead up to 10 ideas, with the full fundi pm.${isFounding ? " founding 100 pays half, for life." : ""}` }
+      ? { label: "posting needs founder", title: "lead your own idea.", body: `founder lets you post and lead up to 10 ideas, with the full fundi pm.${isFounding && !native ? " founding 100 pays half, for life." : ""}` }
       : { label: `your plan · ${b.subscribedTier}`, title: "change plan.", body: "switch any time. your teams, seals and parts stay." }
     : idea
       ? { label: `join ${idea.title}`, title: `join ${idea.title} as ${skill}`, body: `own ${pct}% · ${viewer?.hours ?? "6-10"} h a week · starts monday` }
       : reason === "post"
         ? { label: null, title: "post your idea on founder", body: "fundi drafts the 12 weeks, finds your team and runs it." }
+        : isFounding && native
+          ? { label: `founding 100 · #${String(b.founding!.number).padStart(3, "0")}`, title: "you're one of the first 100.", body: "your founding offer is in the email we sent you. claim it there before you pick a plan here." }
         : isFounding
           ? { label: `founding 100 · #${String(b.founding!.number).padStart(3, "0")}`, title: "pick how you'll build.", body: "as one of the first 100, builder is free for 3 months and founder is half price, for life." }
           : { label: `${TRIAL_DAYS} days free · then monthly`, title: "pick how you'll build.", body: "fundador is a paid community, so every team is serious. try it 7 days." };
 
-  const studioHead = reason === "studio" && !subscribed
+  const studioHead = reason === "studio" && !subscribed && !native
     ? studioOpen
       ? { label: "studio · unlocked", title: "you finished a project.", body: `studio is open to you now: 2 mentorships a month, unlimited ideas and fundi pm on every team. ${money(PLANS.studio.price)} a month, no free trial.` }
       : { label: "studio · locked", title: "studio is earned.", body: STUDIO_LOCK.long }
@@ -99,9 +103,13 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
         <p className="t-small mt-2 text-grey">{top.body}</p>
         {idea && <div className="mt-3"><AvatarStack people={idea.members.map((m) => m.user)} size={30} openSpots={1} /></div>}
 
-        {native ? (
-          // store apps never show prices or checkout: billing happens on the web (see src/lib/native.ts)
-          <WebBilling canLink={nativeCanLinkToWebCheckout} webUrl={`${SITE_URL}/plans?for=${reason}`} />
+        {elsewhere ? (
+          <p className="t-small mt-6 rounded-card bg-fog p-4">{native ? "this plan wasn't bought in the app. manage it where you signed up." : "apple bills your plan. change or cancel it in settings on your iphone → your name → subscriptions."}</p>
+        ) : native ? (
+          <ApplePlans
+            plans={(["builder", "founder"] as const).map((t) => ({ tier: t, blurb: PLANS[t].blurb, features: [...PLANS[t].features], current: subscribed && b.subscribedTier === t }))}
+            preselect={preselect === "builder" ? "builder" : "founder"} userId={viewer!.id} next={next}
+          />
         ) : (
           <PlanPicker plans={plans} preselect={preselect} next={next} />
         )}

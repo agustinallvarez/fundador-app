@@ -4,6 +4,8 @@
 export const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/(rest|auth)\/v1\/?$/, "").replace(/\/+$/, "");
 export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 export const isDemo = !SUPABASE_URL || !SUPABASE_ANON_KEY;
+// Sign-in buttons beyond email, comma separated ("google,apple"). List one only once it is on in Supabase Auth.
+export const AUTH_PROVIDERS = (process.env.NEXT_PUBLIC_AUTH_PROVIDERS ?? "").split(",").map((p) => p.trim());
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 // Launch gate (Agustin, 2026-12-20): until the waitlist reaches 100 the app stays closed.

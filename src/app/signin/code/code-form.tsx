@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
 import { Button } from "@/components/ui/button";
 import { isDemo } from "@/lib/env";
+import { isReviewEmail, reviewSignIn } from "../review-actions";
 
 export function CodeForm({ email, next }: { email: string; next: string }) {
   const router = useRouter();
@@ -22,9 +23,13 @@ export function CodeForm({ email, next }: { email: string; next: string }) {
   async function verify(code: string) {
     setState("checking");
     if (isDemo) return router.push(next);
-    const { createClient } = await import("@/lib/supabase/client");
-    const { error } = await createClient().auth.verifyOtp({ email, token: code, type: "email" });
-    if (error) {
+    let ok: boolean;
+    if (await isReviewEmail(email)) ok = await reviewSignIn(email, code);
+    else {
+      const { createClient } = await import("@/lib/supabase/client");
+      ok = !(await createClient().auth.verifyOtp({ email, token: code, type: "email" })).error;
+    }
+    if (!ok) {
       setState("error");
       setDigits(Array(6).fill(""));
       refs.current[0]?.focus();

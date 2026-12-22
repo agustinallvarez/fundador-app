@@ -12,7 +12,7 @@ export default function Privacy() {
       <ul>
         <li>account data: your email, name, age confirmation, skills and profile details you add.</li>
         <li>project data: ideas you post or join, tasks, check-ins, chat messages and meetings inside your teams.</li>
-        <li>billing data: your plan and subscription status. payments are processed by stripe; we never see or store your card number.</li>
+        <li>billing data: your plan and subscription status. payments are processed by stripe on the web and by apple in the iphone app; we never see or store your card number.</li>
         <li>device data: push notification tokens and basic technical logs needed to run the service.</li>
       </ul>
 
@@ -24,16 +24,16 @@ export default function Privacy() {
       <h2>how we use data</h2>
       <ul>
         <li>to run the app: match people with ideas, run team workspaces, send reminders and notifications.</li>
-        <li>fundi, our ai project manager, uses your team&apos;s project data to draft plans, reminders and weekly recaps for that team only.</li>
+        <li>fundi, our ai project manager, uses your team&apos;s project data to draft plans, reminders and weekly recaps for that team only. the ai part runs on claude, by anthropic: your idea, answers, names and tasks are sent there only if you allow it, and you can turn it off in settings → account.</li>
         <li>to handle billing, security, abuse reports and support.</li>
       </ul>
 
       <h2>who we share it with</h2>
-      <p>we use service providers to run fundador: supabase (database and sign-in), cloudflare (hosting), stripe (payments), anthropic (ai for fundi) and, only if you connect it, google, and jitsi for free video calls. other members of your team see what you share inside that team. we never sell personal data.</p>
+      <p>we use service providers to run fundador: supabase (database and sign-in), cloudflare (hosting), stripe and apple (payments), anthropic (ai for fundi) and, only if you connect it, google, and jitsi for free video calls. other members of your team see what you share inside that team. we never sell personal data.</p>
 
       <h2>your choices</h2>
       <ul>
-        <li>edit your profile, disconnect calendars or delete your account at any time.</li>
+        <li>edit your profile, disconnect calendars or delete your account at any time, in settings → account → delete account.</li>
         <li>ask us for a copy of your data or to delete it by writing to {LEGAL_CONTACT}.</li>
       </ul>
 

@@ -14,6 +14,8 @@ export interface Billing {
   tier: PlanTier;
   /** What they're subscribed to, even when access is off (past grace). */
   subscribedTier: PaidTier | null;
+  /** who charges them: Stripe on the web, Apple on iPhone */
+  provider: "stripe" | "apple" | null;
   status: BillingStatus;
   trialEndsAt: string | null;
   /** Next charge, or when access ends if cancelAt is set. */
@@ -32,7 +34,7 @@ export interface Billing {
 }
 
 export const NO_BILLING: Billing = {
-  tier: "none", subscribedTier: null, status: "none", trialEndsAt: null, periodEnd: null, cancelAt: null, graceUntil: null,
+  tier: "none", subscribedTier: null, provider: null, status: "none", trialEndsAt: null, periodEnd: null, cancelAt: null, graceUntil: null,
   founding: null, trialUsed: false, paymentMethod: null, invoices: 0, email: null, monthly: 0, testMode: true,
 };
 
