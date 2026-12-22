@@ -4,9 +4,9 @@ Static site (Figma home v22, from `/mnt/project-files/web/proto-v22`). Everythin
 
 ## Deploy
 
-1. Host this folder as-is (Vercel/Netlify/Cloudflare Pages, no build step) on `fundador.ai`.
-2. In `index.html`, `<meta name="fundador-api" content="https://app.fundador.ai">` must point at the deployed app. Leave it empty if the site and the app share an origin.
-3. On the app, set `WAITLIST_ALLOWED_ORIGINS` to the site's origins (e.g. `https://fundador.ai,https://www.fundador.ai`) and `WAITLIST_SHARE_BASE=https://fundador.ai/?ref=`.
+1. Host this folder as-is (Vercel/Netlify/Cloudflare Pages, no build step) on `thefundador.com`.
+2. In `index.html`, `<meta name="fundador-api" content="https://thefundador.com">` must point at the deployed app. Leave it empty if the site and the app share an origin.
+3. On the app, set `WAITLIST_ALLOWED_ORIGINS` to the site's origins (e.g. `https://thefundador.com,https://www.thefundador.com`) and `WAITLIST_SHARE_BASE=https://thefundador.com/?ref=`.
 
 ## What the form does
 

@@ -4,7 +4,7 @@ import "server-only";
 // Without RESEND_API_KEY we log instead, so local and demo runs never fail.
 export async function sendEmail({ to, subject, text, html }: { to: string; subject: string; text: string; html?: string }) {
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM ?? "fundador <hello@fundador.ai>";
+  const from = process.env.EMAIL_FROM ?? "fundador <hello@thefundador.com>";
   if (!key) {
     console.info(`[email:dry-run] to=${to} subject=${subject}`);
     return { ok: true, dryRun: true };

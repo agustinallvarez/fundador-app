@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isDemo } from "@/lib/env";
 import { createServiceClient } from "@/lib/supabase/server";
 
-// Team invite links (fundador.ai/j/<code>) open the idea's page in discover.
+// Team invite links (thefundador.com/j/<code>) open the idea's page in discover.
 export async function GET(request: NextRequest, { params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   let slug: string | null = null;

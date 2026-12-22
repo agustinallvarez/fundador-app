@@ -11,17 +11,17 @@
   "keep_vars": true,
   // public, non-secret runtime values (test mode). Secrets go in the dashboard as "Secret".
   "vars": {
-    "NEXT_PUBLIC_SITE_URL": "https://fundador-app.dark-shape-3da2.workers.dev",
+    "NEXT_PUBLIC_SITE_URL": "https://thefundador.com",
     "NEXT_PUBLIC_SUPABASE_URL": "https://tisaabgexskrmtmczvoh.supabase.co",
     "FUNDI_MODEL": "claude-sonnet-5-5",
     "STRIPE_PRICE_BUILDER": "price_1UoMI8EEADae70zFDW1OAOkl",
     "STRIPE_PRICE_FOUNDER": "price_1UoMI8EEADae70zF3HIvl5pV",
     "STRIPE_PRICE_STUDIO": "price_1UoMI9EEADae70zF96206F6N",
     "STRIPE_COUPON_FOUNDING": "founding-100",
-    "WAITLIST_ALLOWED_ORIGINS": "https://fundador-app.dark-shape-3da2.workers.dev,http://localhost:3000",
+    "WAITLIST_ALLOWED_ORIGINS": "https://thefundador.com,https://www.thefundador.com,https://fundador-app.dark-shape-3da2.workers.dev,http://localhost:3000",
     // meetings: oauth client ids are public; the *_CLIENT_SECRET values go in the dashboard as secrets
     "GOOGLE_CLIENT_ID": "865533859227-6b04o6mftn78ilk67bvcid7i5vhjhcrd.apps.googleusercontent.com",
-    "WAITLIST_SHARE_BASE": "https://fundador-app.dark-shape-3da2.workers.dev/site/?ref=",
+    "WAITLIST_SHARE_BASE": "https://thefundador.com/?ref=",
     // app closed until the waitlist reaches 100 (Agustin, 2026-12-20): set to "" to open it
     "APP_GATE": "waitlist",
     "WAITLIST_HOME": "/site/"

@@ -31,7 +31,10 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getUser();
   const path = request.nextUrl.pathname;
   if (!data.user && APP_GATED && !GATE_OPEN.some((p) => path.startsWith(p))) {
-    return NextResponse.redirect(new URL(WAITLIST_HOME, request.url));
+    // keep the query (?ref=code from a friend's link) on the way to the site
+    const home = new URL(WAITLIST_HOME, request.url);
+    home.search = request.nextUrl.search;
+    return NextResponse.redirect(home);
   }
   if (!data.user && !PUBLIC.some((p) => path.startsWith(p))) {
     const url = request.nextUrl.clone();

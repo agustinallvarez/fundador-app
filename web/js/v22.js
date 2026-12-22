@@ -352,7 +352,7 @@ Stipple($('#heroCv'), { params: HERO, colors: [COB, COB, COB, COB], alphas: [0.8
   new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { seen = true; $('#wqBar').style.width = TAKEN + '%'; o.disconnect(); } }), { threshold: 0.3 }).observe(sec);
   // live counter
   fetch(API).then(r => r.ok ? r.json() : null).then(d => { if (d && typeof d.foundingLeft === 'number') setTaken(100 - d.foundingLeft); }).catch(() => {});
-  // a friend's link: fundador.ai/?ref=code (kept for the session)
+  // a friend's link: thefundador.com/?ref=code (kept for the session)
   const refIn = new URLSearchParams(location.search).get('ref');
   try { if (refIn && /^[a-z0-9]{4,32}$/i.test(refIn)) sessionStorage.setItem('fdRef', refIn); } catch (x) { /* ignore */ }
   const ref = () => { try { return sessionStorage.getItem('fdRef') || undefined; } catch (x) { return undefined; } };

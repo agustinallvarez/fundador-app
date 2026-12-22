@@ -25,7 +25,7 @@ export function vevent(m: Meeting & { projectTitle: string; projectUrl: string }
   const desc = [m.note, where && `join: ${where}`, `project: ${m.projectTitle} · ${m.projectUrl}`].filter(Boolean).join("\n\n");
   return [
     "BEGIN:VEVENT",
-    `UID:meeting-${m.id}@fundador.ai`,
+    `UID:meeting-${m.id}@thefundador.com`,
     `DTSTAMP:${stamp(new Date().toISOString())}`,
     `DTSTART:${stamp(m.startsAt)}`,
     `DTEND:${stamp(endOf(m.startsAt, m.durationMin))}`,

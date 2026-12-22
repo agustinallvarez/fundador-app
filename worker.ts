@@ -14,7 +14,7 @@ const JOBS: Record<string, string[]> = {
 export default {
   fetch: handler.fetch,
   async scheduled(event: { cron: string }, env: Env, ctx: { waitUntil(p: Promise<unknown>): void }) {
-    const base = env.NEXT_PUBLIC_SITE_URL ?? "https://app.fundador.ai";
+    const base = env.NEXT_PUBLIC_SITE_URL ?? "https://thefundador.com";
     for (const path of JOBS[event.cron] ?? []) {
       const req = new Request(new URL(path, base), { headers: { authorization: `Bearer ${env.CRON_SECRET ?? ""}` } });
       ctx.waitUntil(handler.fetch(req, env, ctx));

@@ -11,8 +11,8 @@ import { FOUNDING_LIMIT } from "@/lib/plans";
 // the first 100 of the line are the Founding 100; the app opens when the list reaches 100.
 // GET → { foundingLeft, total } for the live counter.
 
-const ALLOWED = (process.env.WAITLIST_ALLOWED_ORIGINS ?? "https://fundador.ai,https://www.fundador.ai,http://localhost:3000").split(",");
-const SHARE_BASE = process.env.WAITLIST_SHARE_BASE ?? "https://fundador.ai/?ref=";
+const ALLOWED = (process.env.WAITLIST_ALLOWED_ORIGINS ?? "https://thefundador.com,https://www.thefundador.com,http://localhost:3000").split(",");
+const SHARE_BASE = process.env.WAITLIST_SHARE_BASE ?? "https://thefundador.com/?ref=";
 
 function cors(req: NextRequest, res: NextResponse) {
   const origin = req.headers.get("origin");

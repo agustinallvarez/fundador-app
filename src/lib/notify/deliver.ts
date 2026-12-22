@@ -14,7 +14,7 @@ function vapid() {
   const pub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const priv = process.env.VAPID_PRIVATE_KEY;
   if (!pub || !priv) return false;
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? "mailto:hello@fundador.ai", pub, priv);
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? "mailto:hello@thefundador.com", pub, priv);
   vapidReady = true;
   return true;
 }
